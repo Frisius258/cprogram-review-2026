@@ -756,6 +756,9 @@ kbd {
 /* 桌面端磨砂玻璃侧栏 */
 @media (min-width: 981px) {
   .sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: color-mix(in srgb, var(--paper) 58%, transparent);
     border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
     border-radius: 18px;
@@ -764,6 +767,7 @@ kbd {
     backdrop-filter: blur(18px) saturate(1.2);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
   }
+  .sidebar-scroll { flex: 1 1 auto; min-height: 0; max-height: none; }
 }
 
 /* 多套试卷切换 */
