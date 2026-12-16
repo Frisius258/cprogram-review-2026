@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "problems": [
+    {
+      "id": "m1",
+      "title": "素数区间",
+      "timeLimitMs": 1500,
+      "tests": [
+        {
+          "sample": true,
+          "input": "10 30\n",
+          "output": "11 13 17 19 23\n29\ncount=6"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n",
+          "output": "2\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "14 16\n",
+          "output": "count=0"
+        },
+        {
+          "sample": false,
+          "input": "2 30\n",
+          "output": "2 3 5 7 11\n13 17 19 23 29\ncount=10"
+        },
+        {
+          "sample": false,
+          "input": "2 100\n",
+          "output": "2 3 5 7 11\n13 17 19 23 29\n31 37 41 43 47\n53 59 61 67 71\n73 79 83 89 97\ncount=25"
+        },
+        {
+          "sample": false,
+          "input": "99990 100000\n",
+          "output": "99991\ncount=1"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "矩阵转置",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "2 3\n1 2 3\n4 5 6\n",
+          "output": "1 4\n2 5\n3 6"
+        },
+        {
+          "sample": false,
+          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+          "output": "1 4 7\n2 5 8\n3 6 9\ndiag1=15 diag2=15"
+        },
+        {
+          "sample": false,
+          "input": "1 4\n1 2 3 4\n",
+          "output": "1\n2\n3\n4"
+        },
+        {
+          "sample": false,
+          "input": "4 1\n5\n6\n7\n8\n",
+          "output": "5 6 7 8"
+        },
+        {
+          "sample": false,
+          "input": "1 1\n5\n",
+          "output": "5\ndiag1=5 diag2=5"
+        },
+        {
+          "sample": false,
+          "input": "3 3\n-1 2 0\n3 4 5\n6 7 8\n",
+          "output": "-1 3 6\n2 4 7\n0 5 8\ndiag1=11 diag2=10"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "title": "单词整理",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "hELLO   wORLD this IS a Test\n",
+          "output": "Hello   World This Is A Test\nwords=6 letters=21\nlongest=Hello"
+        },
+        {
+          "sample": false,
+          "input": "C\n",
+          "output": "C\nwords=1 letters=1\nlongest=C"
+        },
+        {
+          "sample": false,
+          "input": "a B c\n",
+          "output": "A B C\nwords=3 letters=3\nlongest=A"
+        },
+        {
+          "sample": false,
+          "input": "one   two  THREE\n",
+          "output": "One   Two  Three\nwords=3 letters=11\nlongest=Three"
+        },
+        {
+          "sample": false,
+          "input": "aBc dEf GhI\n",
+          "output": "Abc Def Ghi\nwords=3 letters=9\nlongest=Abc"
+        },
+        {
+          "sample": false,
+          "input": "longestword short word\n",
+          "output": "Longestword Short Word\nwords=3 letters=20\nlongest=Longestword"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "title": "成绩文件",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "",
+          "output": "1003 Carol 277 92.33\n1002 Bob 258 86.00\n1001 Alice 255 85.00\n1004 David 210 70.00",
+          "files": {
+            "scores.txt": "4\n1001 Alice 90 85 80\n1002 Bob 78 92 88\n1003 Carol 95 90 92\n1004 David 70 70 70\n"
+          },
+          "checkFiles": {
+            "result.txt": "1003 Carol 277 92.33\n1002 Bob 258 86.00\n1001 Alice 255 85.00\n1004 David 210 70.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "2004 Dave 210 70.00\n2001 Alice 180 60.00\n2002 Bob 180 60.00\n2003 Carol 180 60.00",
+          "files": {
+            "scores.txt": "4\n2002 Bob 60 60 60\n2001 Alice 80 50 50\n2003 Carol 50 50 80\n2004 Dave 70 70 70\n"
+          },
+          "checkFiles": {
+            "result.txt": "2004 Dave 210 70.00\n2001 Alice 180 60.00\n2002 Bob 180 60.00\n2003 Carol 180 60.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "3001 Solo 300 100.00",
+          "files": {
+            "scores.txt": "1\n3001 Solo 100 100 100\n"
+          },
+          "checkFiles": {
+            "result.txt": "3001 Solo 300 100.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "4002 B 300 100.00\n4003 C 210 70.00\n4001 A 0 0.00",
+          "files": {
+            "scores.txt": "3\n4001 A 0 0 0\n4002 B 100 100 100\n4003 C 60 70 80\n"
+          },
+          "checkFiles": {
+            "result.txt": "4002 B 300 100.00\n4003 C 210 70.00\n4001 A 0 0.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "5001 Ann 240 80.00\n5002 Ben 240 80.00\n5003 Carl 240 80.00\n5004 Dan 240 80.00\n5005 Eve 240 80.00",
+          "files": {
+            "scores.txt": "5\n5005 Eve 80 80 80\n5003 Carl 90 70 80\n5001 Ann 70 90 80\n5004 Dan 80 90 70\n5002 Ben 60 90 90\n"
+          },
+          "checkFiles": {
+            "result.txt": "5001 Ann 240 80.00\n5002 Ben 240 80.00\n5003 Carl 240 80.00\n5004 Dan 240 80.00\n5005 Eve 240 80.00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "title": "链表筛选逆置",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "12 5 9 7 15 8 -1\n",
+          "output": "count=3\n8 7 5"
+        },
+        {
+          "sample": false,
+          "input": "-1\n",
+          "output": "count=0\nempty"
+        },
+        {
+          "sample": false,
+          "input": "3 6 9 -1\n",
+          "output": "count=0\nempty"
+        },
+        {
+          "sample": false,
+          "input": "1 -3 4 -6 7 -1\n",
+          "output": "count=3\n7 4 1"
+        },
+        {
+          "sample": false,
+          "input": "5 -1\n",
+          "output": "count=1\n5"
+        },
+        {
+          "sample": false,
+          "input": "0 1 2 3 4 5 -1\n",
+          "output": "count=4\n5 4 2 1"
+        },
+        {
+          "sample": false,
+          "input": "2 2 2 -1\n",
+          "output": "count=3\n2 2 2"
+        }
+      ]
+    },
+    {
+      "id": "n1",
+      "title": "回文素数",
+      "timeLimitMs": 1500,
+      "tests": [
+        {
+          "sample": true,
+          "input": "10 200\n",
+          "output": "11\n101\n131\n151\n181\n191\ncount=6"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n",
+          "output": "2\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "1 10\n",
+          "output": "2\n3\n5\n7\ncount=4"
+        },
+        {
+          "sample": false,
+          "input": "200 500\n",
+          "output": "313\n353\n373\n383\ncount=4"
+        },
+        {
+          "sample": false,
+          "input": "900 1000\n",
+          "output": "919\n929\ncount=2"
+        },
+        {
+          "sample": false,
+          "input": "99990 100000\n",
+          "output": "count=0"
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "title": "矩阵鞍点",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+          "output": "row=3 col=1 value=7"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n1 2\n2 1\n",
+          "output": "none"
+        },
+        {
+          "sample": false,
+          "input": "1 1\n5\n",
+          "output": "row=1 col=1 value=5"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n1 1\n1 1\n",
+          "output": "row=1 col=1 value=1"
+        },
+        {
+          "sample": false,
+          "input": "2 3\n1 2 3\n4 5 6\n",
+          "output": "row=2 col=1 value=4"
+        },
+        {
+          "sample": false,
+          "input": "3 3\n9 8 7\n6 5 4\n3 2 1\n",
+          "output": "row=1 col=3 value=7"
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "title": "字符串替换",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "aaaa aa b\n",
+          "output": "bb"
+        },
+        {
+          "sample": false,
+          "input": "abcabc x y\n",
+          "output": "abcabc"
+        },
+        {
+          "sample": false,
+          "input": "hello l L\n",
+          "output": "heLLo"
+        },
+        {
+          "sample": false,
+          "input": "aaaaa aa b\n",
+          "output": "bba"
+        },
+        {
+          "sample": false,
+          "input": "abcab ab X\n",
+          "output": "XcX"
+        },
+        {
+          "sample": false,
+          "input": "abc b ab\n",
+          "output": "aabc"
+        }
+      ]
+    },
+    {
+      "id": "n4",
+      "title": "销售数据文件",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "",
+          "output": "Book 79.80\nBag 59.00\nCup 30.00\nPen 25.00",
+          "files": {
+            "sales.txt": "4\nPen 10 2.5\nBook 2 39.9\nBag 1 59.0\nCup 5 6.0\n"
+          },
+          "checkFiles": {
+            "report.txt": "Book 79.80\nBag 59.00\nCup 30.00\nPen 25.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "A 10.00\nB 10.00\nC 10.00",
+          "files": {
+            "sales.txt": "3\nB 2 5.0\nA 1 10.0\nC 5 2.0\n"
+          },
+          "checkFiles": {
+            "report.txt": "A 10.00\nB 10.00\nC 10.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "Solo 22.50",
+          "files": {
+            "sales.txt": "1\nSolo 3 7.5\n"
+          },
+          "checkFiles": {
+            "report.txt": "Solo 22.50"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "Y 4.69\nX 3.70",
+          "files": {
+            "sales.txt": "2\nX 3 1.234\nY 2 2.345\n"
+          },
+          "checkFiles": {
+            "report.txt": "Y 4.69\nX 3.70"
+          }
+        }
+      ]
+    },
+    {
+      "id": "n5",
+      "title": "有序链表插入",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "5\n1 2 2 5 8\n2\n",
+          "output": "1 2 2 2 5 8"
+        },
+        {
+          "sample": false,
+          "input": "0\n\n5\n",
+          "output": "5"
+        },
+        {
+          "sample": false,
+          "input": "3\n2 4 6\n1\n",
+          "output": "1 2 4 6"
+        },
+        {
+          "sample": false,
+          "input": "3\n1 3 5\n7\n",
+          "output": "1 3 5 7"
+        },
+        {
+          "sample": false,
+          "input": "4\n2 2 2 5\n2\n",
+          "output": "2 2 2 2 5"
+        },
+        {
+          "sample": false,
+          "input": "1\n10\n10\n",
+          "output": "10 10"
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "title": "自幂数",
+      "timeLimitMs": 1500,
+      "tests": [
+        {
+          "sample": true,
+          "input": "100 500\n",
+          "output": "153\n370\n371\n407\ncount=4"
+        },
+        {
+          "sample": false,
+          "input": "100 999\n",
+          "output": "153\n370\n371\n407\ncount=4"
+        },
+        {
+          "sample": false,
+          "input": "1000 9999\n",
+          "output": "1634\n8208\n9474\ncount=3"
+        },
+        {
+          "sample": false,
+          "input": "10000 99999\n",
+          "output": "54748\n92727\n93084\ncount=3"
+        },
+        {
+          "sample": false,
+          "input": "100000 999999\n",
+          "output": "548834\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "100 100\n",
+          "output": "count=0"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "矩阵顺时针旋转",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "2 3\n1 2 3\n4 5 6\n",
+          "output": "4 1\n5 2\n6 3"
+        },
+        {
+          "sample": false,
+          "input": "1 1\n5\n",
+          "output": "5"
+        },
+        {
+          "sample": false,
+          "input": "1 4\n1 2 3 4\n",
+          "output": "1\n2\n3\n4"
+        },
+        {
+          "sample": false,
+          "input": "4 1\n1\n2\n3\n4\n",
+          "output": "4 3 2 1"
+        },
+        {
+          "sample": false,
+          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+          "output": "7 4 1\n8 5 2\n9 6 3"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "变位词判断",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "listen silent\n",
+          "output": "YES"
+        },
+        {
+          "sample": false,
+          "input": "apple pale\n",
+          "output": "NO"
+        },
+        {
+          "sample": false,
+          "input": "aabb bbaa\n",
+          "output": "YES"
+        },
+        {
+          "sample": false,
+          "input": "abc abc\n",
+          "output": "YES"
+        },
+        {
+          "sample": false,
+          "input": "abcd abce\n",
+          "output": "NO"
+        },
+        {
+          "sample": false,
+          "input": "aab abc\n",
+          "output": "NO"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "员工工资文件",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "",
+          "output": "1001 Alice 800.00\n1003 Carol 750.00\n1004 David 660.00\n1002 Bob 475.00",
+          "files": {
+            "employees.txt": "4\n1001 Alice 40 20.0\n1002 Bob 45 10.0\n1003 Carol 30 25.0\n1004 David 50 12.0\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1001 Alice 800.00\n1003 Carol 750.00\n1004 David 660.00\n1002 Bob 475.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 100.00\n1002 B 100.00\n1003 C 100.00",
+          "files": {
+            "employees.txt": "3\n1003 C 10 10.0\n1001 A 5 20.0\n1002 B 20 5.0\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1001 A 100.00\n1002 B 100.00\n1003 C 100.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "2002 Y 1000.00\n2001 X 950.00",
+          "files": {
+            "employees.txt": "2\n2001 X 45 20\n2002 Y 40 25\n"
+          },
+          "checkFiles": {
+            "salary.txt": "2002 Y 1000.00\n2001 X 950.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "3001 Z 0.00",
+          "files": {
+            "employees.txt": "1\n3001 Z 0 30\n"
+          },
+          "checkFiles": {
+            "salary.txt": "3001 Z 0.00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "链表去重",
+      "timeLimitMs": 1000,
+      "tests": [
+        {
+          "sample": true,
+          "input": "1 2 1 3 2 4 -1\n",
+          "output": "count=4\n1 2 3 4"
+        },
+        {
+          "sample": false,
+          "input": "-1\n",
+          "output": "count=0\nempty"
+        },
+        {
+          "sample": false,
+          "input": "1 1 1 -1\n",
+          "output": "count=1\n1"
+        },
+        {
+          "sample": false,
+          "input": "5 4 3 2 1 -1\n",
+          "output": "count=5\n5 4 3 2 1"
+        },
+        {
+          "sample": false,
+          "input": "1 2 3 4 5 -1\n",
+          "output": "count=5\n1 2 3 4 5"
+        },
+        {
+          "sample": false,
+          "input": "2 2 3 3 4 -1\n",
+          "output": "count=3\n2 3 4"
+        }
+      ]
+    }
+  ]
+}

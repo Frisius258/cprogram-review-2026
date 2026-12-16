@@ -1,0 +1,6 @@
+.judge/
+node_modules/
+*.exe
+*.obj
+.DS_Store
+Thumbs.db
