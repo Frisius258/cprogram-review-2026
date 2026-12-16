@@ -339,7 +339,7 @@
     toc.innerHTML = groups.map((g) => {
       const items = g.items.map((it) => {
         const read = it.id && state.read[it.id] ? '<span class="toc-check">✓</span>' : '';
-        return `<a class="toc-link${it.exam ? ' exam-link' : ''}" href="${it.href}" data-toc="${it.id || ''}"><span class="toc-num">${esc(it.num || '')}</span><span class="toc-title">${esc(it.title)}</span>${read}</a>`;
+        return `<a class="toc-link${it.exam ? ' exam-link' : ''}" href="${it.href}" data-toc="${it.id || ''}" title="${esc(it.title)}"><span class="toc-num">${esc(it.num || '')}</span><span class="toc-title">${esc(it.title)}</span>${read}</a>`;
       }).join('');
       return `<div class="toc-group"><div class="toc-group-title">${esc(g.title)}</div>${items}</div>`;
     }).join('');
@@ -1254,6 +1254,13 @@
   /* ---------- machine exam / judge ---------- */
   let judgeBusy = false;
   let judgeAvailable = false;
+  let judgeMode = 'none';
+  const staticPending = new Map();
+  let staticWorker = null;
+  let staticWorkerReady = null;
+  let staticJudgeLoaded = false;
+  let staticWorkerSeq = 0;
+  let staticProblemDataPromise = null;
 
   function currentMachineProblem() {
     const route = routeState();
@@ -1277,32 +1284,320 @@
     judgeAvailable = !!on;
     $$('[data-judge]').forEach((b) => {
       b.disabled = !judgeAvailable;
-      b.title = judgeAvailable ? '' : '当前页面未启用判题服务；请在本机启动 server.mjs 后使用';
+      b.title = judgeAvailable ? '' : '当前环境未启用判题服务；请通过本地服务器或静态托管访问';
     });
+  }
+
+  function staticJudgeStatus() {
+    return staticJudgeLoaded
+      ? '静态判题器已就绪（浏览器内编译）'
+      : '静态判题器可用；首次使用需加载浏览器内编译器（约 30 MB）';
+  }
+
+  function updateJudgeStatus(text, kind) {
+    const dot = document.getElementById('judgeDot');
+    const el = document.getElementById('judgeServiceText');
+    if (dot) dot.className = 'judge-dot' + (kind ? ' ' + kind : '');
+    if (el) el.textContent = text;
   }
 
   async function checkJudgeService() {
     const dot = document.getElementById('judgeDot');
     const text = document.getElementById('judgeServiceText');
     if (!dot || !text) return;
-    const finish = (ok, msg) => {
+    const finish = (mode, ok, msg) => {
+      judgeMode = mode;
       dot.className = 'judge-dot ' + (ok ? 'on' : 'off');
       text.textContent = msg;
       setJudgeAvailability(ok);
     };
-    if (location.protocol === 'file:' || location.hostname.endsWith('.github.io')) {
-      finish(false, '在线静态版不提供判题；请在本机启动 server.mjs 后使用');
+    if (location.protocol === 'file:') {
+      finish('none', false, '当前以文件方式打开；请通过本地服务器或静态托管访问以启用判题');
+      return;
+    }
+    if (location.hostname.endsWith('.github.io')) {
+      finish('static', true, staticJudgeStatus());
       return;
     }
     try {
       const r = await fetch('/api/health');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
-      if (j.gcc) finish(true, '判题服务在线（gcc 可用）');
-      else finish(false, '未找到 gcc，判题不可用');
+      if (j.gcc) finish('server', true, '判题服务在线（gcc 可用）');
+      else finish('static', true, staticJudgeLoaded ? staticJudgeStatus() : '未找到本机 gcc，改用浏览器内静态判题器');
     } catch (e) {
-      finish(false, '在线静态版不提供判题；请在本机启动 server.mjs 后使用');
+      finish('static', true, staticJudgeLoaded ? staticJudgeStatus() : '未检测到本地判题服务，使用浏览器内静态判题器');
     }
+  }
+
+  function initStaticJudge() {
+    if (staticWorkerReady) return staticWorkerReady;
+    updateJudgeStatus('正在加载静态判题器…', '');
+    staticJudgeLoaded = false;
+    let worker;
+    try {
+      worker = new Worker(new URL('assets/judge-worker.js', location.href));
+    } catch (e) {
+      updateJudgeStatus('静态判题器无法启动：' + e.message, 'off');
+      return Promise.reject(e);
+    }
+    staticWorker = worker;
+    staticWorkerReady = new Promise((resolve, reject) => {
+      let settled = false;
+      const fatal = (err) => {
+        if (!settled) {
+          settled = true;
+          reject(err);
+        }
+        staticWorkerReady = null;
+        staticJudgeLoaded = false;
+        if (staticWorker === worker) staticWorker = null;
+        try { worker.terminate(); } catch (e) {}
+        for (const pending of staticPending.values()) {
+          clearTimeout(pending.timer);
+          pending.reject(err);
+        }
+        staticPending.clear();
+        updateJudgeStatus('静态判题器异常：' + (err.message || '未知错误'), 'off');
+      };
+      worker.onmessage = (event) => {
+        const msg = event.data || {};
+        if (msg.type === 'progress') {
+          const pct = Math.max(0, Math.min(100, Math.round((Number(msg.value) || 0) * 100)));
+          updateJudgeStatus('正在加载静态判题器 ' + pct + '%', '');
+          return;
+        }
+        if (msg.type === 'ready') {
+          if (!settled) {
+            settled = true;
+            resolve();
+          }
+          staticJudgeLoaded = true;
+          updateJudgeStatus('静态判题器已就绪（浏览器内编译）', 'on');
+          return;
+        }
+        if (msg.id && staticPending.has(msg.id)) {
+          const pending = staticPending.get(msg.id);
+          staticPending.delete(msg.id);
+          clearTimeout(pending.timer);
+          if (msg.type === 'result') pending.resolve(msg.result);
+          else pending.reject(new Error(msg.error || '静态判题失败'));
+          return;
+        }
+        if (msg.type === 'error' && !msg.id) {
+          fatal(new Error(msg.error || '静态判题器加载失败'));
+        }
+      };
+      worker.onerror = (event) => {
+        fatal(new Error('静态判题 Worker 无法启动：' + (event.message || '未知错误')));
+      };
+      worker.postMessage({ type: 'init' });
+    });
+    return staticWorkerReady;
+  }
+
+  function terminateStaticJudge(err) {
+    const worker = staticWorker;
+    staticWorker = null;
+    staticWorkerReady = null;
+    staticJudgeLoaded = false;
+    if (worker) {
+      try { worker.terminate(); } catch (e) {}
+    }
+    for (const pending of staticPending.values()) {
+      clearTimeout(pending.timer);
+      pending.reject(err || new Error('静态判题进程已终止'));
+    }
+    staticPending.clear();
+    updateJudgeStatus('静态判题进程已终止；再次运行时会重新加载', 'off');
+  }
+
+  function runStaticCode(code, input, timeoutMs) {
+    return initStaticJudge().then(() => new Promise((resolve, reject) => {
+      if (!staticWorker) {
+        reject(new Error('静态判题器未就绪'));
+        return;
+      }
+      const id = ++staticWorkerSeq;
+      const timer = setTimeout(() => {
+        if (!staticPending.has(id)) return;
+        staticPending.delete(id);
+        const err = new Error('运行超时，已终止判题进程');
+        err.timeout = true;
+        terminateStaticJudge(err);
+        reject(err);
+      }, timeoutMs);
+      staticPending.set(id, { resolve, reject, timer });
+      staticWorker.postMessage({ id, type: 'run', code, input });
+    }));
+  }
+
+  function loadStaticProblemData() {
+    if (!staticProblemDataPromise) {
+      staticProblemDataPromise = fetch(new URL('judge-problems.json', location.href)).then((r) => {
+        if (!r.ok) throw new Error('判题测试数据加载失败（HTTP ' + r.status + '）');
+        return r.json();
+      }).catch((e) => {
+        staticProblemDataPromise = null;
+        throw e;
+      });
+    }
+    return staticProblemDataPromise;
+  }
+
+  function staticCString(value) {
+    return '"' + String(value)
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/\t/g, '\\t') + '"';
+  }
+
+  function buildStaticCode(code, test) {
+    const source = String(code || '').replace(/^\uFEFF/, '');
+    const files = test.files || {};
+    const checkNames = Object.keys(test.checkFiles || {});
+    if (!Object.keys(files).length && !checkNames.length) return source;
+    let pre = '#include <stdio.h>\n';
+    const preloads = [];
+    Object.entries(files).forEach(([name, content], index) => {
+      const bytes = Array.from(new TextEncoder().encode(String(content)));
+      const arr = '__sj_data_' + index;
+      pre += `static const unsigned char ${arr}[] = {${bytes.length ? bytes.join(',') : '0'}};\n`;
+      preloads.push(`    { FILE *f = fopen(${staticCString(name)}, "wb"); if (f) { fwrite(${arr}, 1, ${bytes.length}, f); fclose(f); } }`);
+    });
+    pre += '#define main __sj_user_main\n';
+    let post = '\n#undef main\nint __sj_user_main();\n';
+    post += 'static void __sj_preload(void) {\n';
+    if (preloads.length) post += preloads.join('\n') + '\n';
+    post += '}\n';
+    post += 'static void __sj_dump(const char *name) {\n';
+    post += '    FILE *f = fopen(name, "rb");\n';
+    post += '    printf("\\n__SJ_BEGIN__%s\\n", name);\n';
+    post += '    if (f) { int c; while ((c = fgetc(f)) != EOF) putchar(c); fclose(f); }\n';
+    post += '    printf("\\n__SJ_END__%s\\n", name);\n';
+    post += '}\n';
+    post += 'int main(void) {\n';
+    post += '    __sj_preload();\n';
+    post += '    int __rc = __sj_user_main();\n';
+    post += '    fflush(stdout);\n';
+    checkNames.forEach((name) => {
+      post += `    __sj_dump(${staticCString(name)});\n`;
+    });
+    post += '    return __rc;\n';
+    post += '}\n';
+    return pre + source + post;
+  }
+
+  function parseStaticOutput(raw, checkFiles) {
+    const text = String(raw || '');
+    const markerIndex = text.indexOf('\n__SJ_BEGIN__');
+    const mainOutput = markerIndex >= 0 ? text.slice(0, markerIndex) : text;
+    const files = {};
+    for (const name of Object.keys(checkFiles || {})) {
+      const startMarker = '\n__SJ_BEGIN__' + name + '\n';
+      const endMarker = '\n__SJ_END__' + name + '\n';
+      const start = text.indexOf(startMarker);
+      if (start < 0) {
+        files[name] = null;
+        continue;
+      }
+      const contentStart = start + startMarker.length;
+      const end = text.indexOf(endMarker, contentStart);
+      files[name] = end < 0 ? null : text.slice(contentStart, end);
+    }
+    return { mainOutput, files };
+  }
+
+  function normalizeStaticOutput(value) {
+    return String(value ?? '')
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .split('\n')
+      .map((line) => line.replace(/[ \t]+$/g, ''))
+      .join('\n')
+      .replace(/\n+$/g, '');
+  }
+
+  async function runStaticJudge(p, code, mode, out) {
+    const data = await loadStaticProblemData();
+    const problem = (data.problems || []).find((x) => x.id === p.id);
+    if (!problem) throw new Error('未找到静态判题测试数据');
+    const tests = mode === 'sample' ? (problem.tests || []).filter((t) => t.sample) : (problem.tests || []);
+    await initStaticJudge();
+    const verdicts = [];
+    let passed = 0;
+    for (let i = 0; i < tests.length; i++) {
+      const t = tests[i];
+      if (out) out.innerHTML = `<div class="judge-summary"><strong>正在运行测试 ${i + 1} / ${tests.length}…</strong><span class="chip">浏览器内判题</span></div>`;
+      const wrapped = buildStaticCode(code, t);
+      let r;
+      try {
+        r = await runStaticCode(wrapped, t.input || '', 10000);
+      } catch (e) {
+        if (e.timeout) {
+          verdicts.push({
+            index: i,
+            sample: !!t.sample,
+            pass: false,
+            exitCode: null,
+            timeMs: 10000,
+            timedOut: true,
+            expected: t.output,
+            actual: '',
+            input: t.input || ''
+          });
+          return { ok: true, compileError: false, passed, total: tests.length, verdicts, static: true };
+        }
+        throw e;
+      }
+      if (r.exitCode === null) {
+        return {
+          ok: false,
+          compileError: true,
+          compileOutput: (r.errors || []).join('\n') || '编译失败',
+          passed: 0,
+          total: 0,
+          verdicts: [],
+          static: true
+        };
+      }
+      const parsed = parseStaticOutput(r.stdout || '', t.checkFiles);
+      const mainPass = normalizeStaticOutput(parsed.mainOutput) === normalizeStaticOutput(t.output);
+      const fileChecks = {};
+      let filesPass = true;
+      if (t.checkFiles) {
+        for (const [name, expected] of Object.entries(t.checkFiles)) {
+          const got = parsed.files[name];
+          const okFile = got !== null && normalizeStaticOutput(got) === normalizeStaticOutput(expected);
+          if (!okFile) filesPass = false;
+          fileChecks[name] = { pass: okFile };
+          if (!okFile) {
+            fileChecks[name].expected = expected;
+            fileChecks[name].actual = got ?? '';
+          }
+        }
+      }
+      const pass = mainPass && filesPass && r.exitCode === 0;
+      if (pass) passed++;
+      const verdict = {
+        index: i,
+        sample: !!t.sample,
+        pass,
+        exitCode: r.exitCode,
+        timeMs: Math.round((r.compileMs || 0) + (r.runMs || 0))
+      };
+      if (!pass || t.sample) {
+        verdict.expected = t.output;
+        verdict.actual = parsed.mainOutput;
+        if (t.input) verdict.input = t.input;
+        if (r.stderr) verdict.stderr = r.stderr;
+      }
+      if (t.checkFiles) verdict.files = fileChecks;
+      verdicts.push(verdict);
+    }
+    return { ok: true, compileError: false, passed, total: tests.length, verdicts, static: true };
   }
 
   function updateGutter(editor, gutter) {
@@ -1375,7 +1670,7 @@
               <div class="callout tip"><div class="callout-title">思路</div><p>${inline(p.reference || '')}</p></div>
               ${codeBlock('参考代码', p.referenceCode || '')}
             </div>
-            <p class="problem-footnote">判题在本地使用 gcc -std=c11 编译并运行所提交的代码，仅在本机执行。GitHub Pages 等静态托管不提供判题服务；如需判题，请在本机启动 <code>server.mjs</code> 后访问 http://127.0.0.1:4173。题面与参考代码在静态托管下仍可正常查看。</p>
+            <p class="problem-footnote">判题只运行所提交的代码。本地服务模式使用本机 gcc；GitHub Pages 等静态托管在浏览器内加载 WebAssembly 版 Clang（首次约 30 MB）并在此运行。两种模式都会准备题目要求的输入文件，并检查屏幕输出与输出文件。</p>
           </div>
         </div>
       </div>
@@ -1418,7 +1713,7 @@
       return;
     }
     if (j.compileError) {
-      out.innerHTML = `<div class="judge-summary"><strong>编译错误</strong></div><div class="compile-error">${esc(j.compileOutput || '')}</div>`;
+      out.innerHTML = `<div class="judge-summary"><strong>编译错误</strong>${j.static ? '<span class="chip">浏览器内判题</span>' : ''}</div><div class="compile-error">${esc(j.compileOutput || '')}</div>`;
       return;
     }
     if (!j.ok && j.error) {
@@ -1430,7 +1725,7 @@
       return;
     }
     const verdicts = j.verdicts || [];
-    const summary = `<div class="judge-summary"><strong>${j.passed === j.total ? '全部通过' : '还有未通过'}</strong><span class="chip ${j.passed === j.total ? 'teal' : 'hot'}">${j.passed} / ${j.total}</span><span class="chip">${mode === 'sample' ? '仅样例' : '全部测试点'}</span></div>`;
+    const summary = `<div class="judge-summary"><strong>${j.passed === j.total ? '全部通过' : '还有未通过'}</strong><span class="chip ${j.passed === j.total ? 'teal' : 'hot'}">${j.passed} / ${j.total}</span><span class="chip">${mode === 'sample' ? '仅样例' : '全部测试点'}</span>${j.static ? '<span class="chip">浏览器内判题</span>' : ''}</div>`;
     out.innerHTML = summary + verdicts.map(verdictHtml).join('');
   }
 
@@ -1440,7 +1735,7 @@
       const out = document.getElementById('judgeOutput');
       if (out) {
         out.classList.add('show');
-        out.innerHTML = '<div class="compile-error">本页面为静态托管版本，未启用判题服务。请在本地启动 server.mjs 后访问 http://127.0.0.1:4173 进行判题；题面与参考代码仍可正常查看。</div>';
+        out.innerHTML = '<div class="compile-error">当前环境未启用判题服务。请通过本地服务器或静态托管访问；题面与参考代码仍可正常查看。</div>';
       }
       return;
     }
@@ -1448,22 +1743,35 @@
     const editor = document.getElementById('codeEditor');
     if (!p || !editor) return;
     const code = editor.value;
+    const out = document.getElementById('judgeOutput');
+    if (!code.trim()) {
+      if (out) {
+        out.classList.add('show');
+        out.innerHTML = '<div class="compile-error">请先填写代码。</div>';
+      }
+      return;
+    }
     state.machine.code[p.id] = code;
     saveState();
-    const out = document.getElementById('judgeOutput');
-    if (out) { out.classList.add('show'); out.innerHTML = `<div class="judge-summary"><strong>${mode === 'sample' ? '正在运行样例…' : '正在提交判题…'}</strong></div>`; }
+    if (out) { out.classList.add('show'); out.innerHTML = `<div class="judge-summary"><strong>${mode === 'sample' ? '正在运行样例…' : '正在提交判题…'}</strong>${judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : ''}</div>`; }
     judgeBusy = true;
     const btns = [document.getElementById('runSampleBtn'), document.getElementById('submitCodeBtn')];
     btns.forEach((b) => { if (b) b.disabled = true; });
     try {
-      if (location.protocol === 'file:') throw new Error('请通过本地服务访问以启用判题');
-      const r = await fetch('/api/judge', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ problemId: p.id, code, mode })
-      });
-      const j = await r.json();
-      showJudgeResult(j, mode);
-      if (!j.compileError && j.ok) toast(`${mode === 'sample' ? '样例' : '判题'}：${j.passed}/${j.total} 通过`);
+      if (judgeMode === 'static') {
+        const j = await runStaticJudge(p, code, mode, out);
+        showJudgeResult(j, mode);
+        if (!j.compileError && j.ok) toast(`${mode === 'sample' ? '样例' : '判题'}：${j.passed}/${j.total} 通过`);
+      } else {
+        if (location.protocol === 'file:') throw new Error('请通过本地服务访问以启用判题');
+        const r = await fetch('/api/judge', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ problemId: p.id, code, mode })
+        });
+        const j = await r.json();
+        showJudgeResult(j, mode);
+        if (!j.compileError && j.ok) toast(`${mode === 'sample' ? '样例' : '判题'}：${j.passed}/${j.total} 通过`);
+      }
     } catch (e) {
       if (out) out.innerHTML = `<div class="compile-error">${esc(e.message)}</div>`;
     } finally {
