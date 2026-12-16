@@ -1290,8 +1290,8 @@
       text.textContent = msg;
       setJudgeAvailability(ok);
     };
-    if (location.protocol === 'file:') {
-      finish(false, '当前以文件方式打开，未启用判题；请在本机启动 server.mjs 服务');
+    if (location.protocol === 'file:' || location.hostname.endsWith('.github.io')) {
+      finish(false, '在线静态版不提供判题；请在本机启动 server.mjs 后使用');
       return;
     }
     try {
