@@ -1425,7 +1425,7 @@
       const r = await fetch('/api/health');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
-      if (j.gcc) finish('server', true, '判题服务在线（gcc 可用）');
+      if (j.gcc) finish('server', true, '判题服务在线');
       else finish('static', true, staticJudgeStatus());
     } catch (e) {
       finish('static', true, staticJudgeStatus());
@@ -1469,7 +1469,7 @@
           updateJudgeStatus('正在加载静态判题器 ' + pct + '%', '');
           const out = document.getElementById('judgeOutput');
           if (out && out.classList.contains('show')) {
-            out.innerHTML = `<div class="judge-summary"><strong>正在加载静态判题器 ${pct}%</strong><span class="chip">首次约 30 MB，通常 10–30 秒</span></div>`;
+            out.innerHTML = `<div class="judge-summary"><strong>正在加载静态判题器 ${pct}%</strong><span class="chip">首次加载，可能需要 10–30 秒</span></div>`;
           }
           return;
         }
@@ -1764,6 +1764,14 @@
         target.dispatchEvent(new Event('input', { bubbles: true }));
         return true;
       }
+      const spaceRun = value.slice(0, start).match(/ +$/);
+      if (spaceRun && spaceRun[0].length >= EDITOR_INDENT.length) {
+        e.preventDefault();
+        target.value = value.slice(0, start - EDITOR_INDENT.length) + value.slice(start);
+        target.selectionStart = target.selectionEnd = start - EDITOR_INDENT.length;
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      }
     }
 
     if (start === end && value[start] === e.key && (e.key === ')' || e.key === ']' || e.key === '}' || e.key === '"' || e.key === "'")) {
@@ -1780,9 +1788,6 @@
         target.value = value.slice(0, start) + e.key + selected + closer + value.slice(end);
         target.selectionStart = start + 1;
         target.selectionEnd = start + 1 + selected.length;
-      } else if (value[start] === closer) {
-        target.selectionStart = target.selectionEnd = start + 1;
-        return true;
       } else {
         target.value = value.slice(0, start) + e.key + closer + value.slice(end);
         target.selectionStart = target.selectionEnd = start + 1;
@@ -1890,7 +1895,7 @@
               <div class="callout tip"><div class="callout-title">思路</div><p>${inline(p.reference || '')}</p></div>
               ${codeBlock('参考代码', p.referenceCode || '')}
             </div>
-            <p class="problem-footnote">静态版首次使用需加载约 30 MB 编译器，通常需要 10–30 秒；加载完成后会复用。</p>
+            <p class="problem-footnote">首次使用静态判题器可能需要等待 10–30 秒。</p>
           </div>
         </div>
       </div>
@@ -1977,7 +1982,7 @@
       const loadingStatic = judgeMode === 'static' && !staticJudgeLoaded;
       const initialStatus = loadingStatic ? '正在加载静态判题器…' : (mode === 'sample' ? '正在运行样例…' : '正在提交判题…');
       out.classList.add('show');
-      out.innerHTML = `<div class="judge-summary"><strong>${initialStatus}</strong>${loadingStatic ? '<span class="chip">首次约 30 MB，通常 10–30 秒</span>' : (judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : '')}</div>`;
+      out.innerHTML = `<div class="judge-summary"><strong>${initialStatus}</strong>${loadingStatic ? '<span class="chip">首次加载，可能需要 10–30 秒</span>' : (judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : '')}</div>`;
     }
     judgeBusy = true;
     const btns = [document.getElementById('runSampleBtn'), document.getElementById('submitCodeBtn')];
