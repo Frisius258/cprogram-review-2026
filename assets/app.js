@@ -901,7 +901,21 @@
       <div class="rail-card"><h3>切换</h3><div class="rail-actions"><a class="rail-btn" href="#/cards">复习闪卡</a><a class="rail-btn" href="#/chapter/ch10">自检清单</a><a class="rail-btn" href="#/written">笔试预测</a><a class="rail-btn" href="#/home">回到封面</a></div></div>`;
   }
 
+  function pruneWrongEntries() {
+    const before = (state.wrong || []).length;
+    state.wrong = (state.wrong || []).filter((w) => {
+      if (w.kind === 'quiz') {
+        const info = chapterMap.get(w.chapterId);
+        return !!(info && (info.c.quiz || []).some((q) => q.id === w.qid));
+      }
+      if (w.kind === 'written') return !!findWrittenQuestion(w.qid);
+      return true;
+    });
+    if (state.wrong.length !== before) saveState();
+  }
+
   function renderWrong() {
+    pruneWrongEntries();
     const items = [];
     (state.wrong || []).forEach((w) => {
       if (w.kind === 'quiz') {
