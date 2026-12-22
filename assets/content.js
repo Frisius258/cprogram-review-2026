@@ -112,6 +112,7 @@
         ]),
         warn('字符常量与字符串常量', '`\'a\'` 是一个整数（通常 97），`"a"` 是字符串常量的地址，`sizeof("a") == 2`。课件特别强调：C 语言字符常量的默认类型是 int，而不是 char。'),
         h2('1.2 基本数据类型与 sizeof'),
+        key('本节头文件', '本节示例使用 `strlen`（需包含 `<string.h>`）与 `printf`（需包含 `<stdio.h>`）；`sizeof` 是运算符，不属于库函数，不需要头文件。'),
         table(['类型', '常见 64 位环境大小', '备注'], [
           ['char', '1', '字符、小整数；是否有符号取决于实现。'],
           ['short', '2', '至少 2 字节。'],
@@ -232,6 +233,7 @@ if (c || d++ == 2);
       tags: ['printf', 'scanf', '缓冲区'],
       blocks: [
         lead('C 语言把键盘输入看作文本流。`scanf` 按格式把文本转换成数值/字符，`printf` 把数值/字符转换成文本。读程序题里，格式串、空白字符和换行经常决定程序输出。'),
+        key('本章头文件', '`printf`、`scanf`、`getchar`、`putchar`、`fgets` 等输入输出函数均声明在 `<stdio.h>`；使用前应在程序开头包含 `<stdio.h>`。'),
         h2('2.1 printf 常用格式'),
         table(['格式', '含义', '示例（参数）', '输出'], [
           ['%d / %i', '有符号十进制整数', 'printf("%d", -12)', '-12'],
@@ -473,6 +475,7 @@ for (i = 0; i < 2; i++)
 printf("%d\\n", sum);   /* 21 */`),
         warn('二维数组作为形参', '不能写 `int f(int a[][])`；第二维必须给出，如 `void f(int a[][4], int rows)`。`int **p` 与二维数组不等价，不能直接接收 `int a[3][4]`。'),
         h2('4.3 字符数组与字符串'),
+        key('本节头文件', '`strlen`、`strcpy`、`strncpy`、`strcat`、`strcmp`、`strchr`、`strstr` 等字符串函数均声明在 `<string.h>`；使用时应包含 `<string.h>`。'),
         p('字符串以 `\\0` 结尾。`char s[] = "abc";` 自动分配 4 个字节；`char s[3] = "abc";` 没有地方放 `\\0`，作为字符串使用会越界。用字符列表初始化且长度恰好等于字符数时，也不会自动补 `\\0`。'),
         table(['函数', '作用', '备注'], [
           ['strlen(s)', '字符串长度（不含 \\0）', '遇到第一个 \\0 停止'],
@@ -782,6 +785,7 @@ printf("%d\\n", q[6]);      /* 7，按行连续存放 */`),
         ], '表 6-1　容易混淆的声明'),
         warn('二维数组传参', '`fun(a)` 中 a 是 `int [3][4]`，会退化为 `int (*)[4]`。形参可以写 `int p[][4]` 或 `int (*p)[4]`；写 `int **p` 是类型不匹配。'),
         h2('6.3 字符指针与字符串'),
+        key('本节头文件', '标准字符串函数 `strlen`、`strcpy`、`strcmp` 等需包含 `<string.h>`；示例中的 `printf` 需包含 `<stdio.h>`。'),
         code('字符数组与字符指针', `char s[] = "hello";     /* 可修改的字符数组，sizeof(s)=6 */
 char *p = "hello";      /* p 指向字符串常量，通常不要修改 *p */
 char *names[3] = {"Li", "Wang", "Zhao"};
@@ -821,6 +825,7 @@ int main(void) {
     return s;            /* 调用处：head = insert(head, s); */
 }`),
         h2('6.5 动态内存分配'),
+        key('本节头文件', '`malloc`、`calloc`、`realloc`、`free` 声明在 `<stdlib.h>`；使用动态内存前应包含 `<stdlib.h>`。'),
         p('`malloc` 在堆上分配指定字节数，返回 `void *`；失败返回 `NULL`。`calloc(n, size)` 分配 n 个 size 字节并清零；`realloc` 调整大小；`free` 释放。分配后要检查 NULL，使用完要释放，且不能重复释放。'),
         code('动态数组', `#include <stdlib.h>
 int *a = (int *)malloc(n * sizeof(int));
@@ -922,6 +927,7 @@ struct employee e = {"Wang", {2004, 5, 1}, 8000.0f};
 printf("%d\\n", e.birth.year);
 struct employee staff[3];   /* 结构体数组，每个元素都是员工记录 */`),
         h2('7.2 单向链表'),
+        key('本节头文件', '链表结点的 `malloc`/`free` 需要包含 `<stdlib.h>`；示例中的 `printf`/`scanf` 需要包含 `<stdio.h>`。'),
         p('一个链表由若干个结点组成，每个结点包含数据域和指向下一个结点的指针域；最后一个结点的 next 为 NULL。head 是指向第一个结点的指针；空链表时 head 为 NULL。结点空间在运行时通过 malloc 分配，因此链表长度不受静态数组大小限制，但需要自己管理释放。'),
         diagram(`<svg viewBox="0 0 760 230" role="img" aria-label="单向链表示意图">
   <defs>
@@ -1091,6 +1097,7 @@ void destroy(Node *head) {
       tags: ['文件', 'fopen', 'EOF'],
       blocks: [
         lead('文件操作的本质是把磁盘上的字节流读入内存/从内存写出。考试只要求“简单操作”：打开、读/写、关闭，以及文件与数组/链表的简单结合。'),
+        key('本章头文件', '`fopen`、`fclose`、`fgetc`、`fputc`、`fgets`、`fputs`、`fprintf`、`fscanf`、`feof` 等文件函数均声明在 `<stdio.h>`；文件操作应包含 `<stdio.h>`。'),
         h2('8.1 打开与关闭文件'),
         p('使用 `FILE *` 保存文件指针。`fopen(文件名, 模式)` 成功返回文件指针，失败返回 NULL，必须检查。用完调用 `fclose(fp)`。'),
         table(['模式', '含义', '文件不存在'], [

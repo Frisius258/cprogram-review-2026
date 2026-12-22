@@ -12,14 +12,19 @@
           "output": "11 13 17 19 23\n29\ncount=6"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "2 2\n",
           "output": "2\ncount=1"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "14 16\n",
           "output": "count=0"
+        },
+        {
+          "sample": false,
+          "input": "2 5\n",
+          "output": "2 3 5\ncount=3"
         },
         {
           "sample": false,
@@ -28,13 +33,28 @@
         },
         {
           "sample": false,
-          "input": "2 100\n",
-          "output": "2 3 5 7 11\n13 17 19 23 29\n31 37 41 43 47\n53 59 61 67 71\n73 79 83 89 97\ncount=25"
+          "input": "14 14\n",
+          "output": "count=0"
         },
         {
           "sample": false,
-          "input": "99990 100000\n",
-          "output": "99991\ncount=1"
+          "input": "24 28\n",
+          "output": "count=0"
+        },
+        {
+          "sample": false,
+          "input": "89 97\n",
+          "output": "89 97\ncount=2"
+        },
+        {
+          "sample": false,
+          "input": "90 96\n",
+          "output": "count=0"
+        },
+        {
+          "sample": false,
+          "input": "97 100\n",
+          "output": "97\ncount=1"
         }
       ]
     },
@@ -49,9 +69,14 @@
           "output": "1 4\n2 5\n3 6"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
           "output": "1 4 7\n2 5 8\n3 6 9\ndiag1=15 diag2=15"
+        },
+        {
+          "sample": true,
+          "input": "1 1\n5\n",
+          "output": "5\ndiag1=5 diag2=5"
         },
         {
           "sample": false,
@@ -65,13 +90,28 @@
         },
         {
           "sample": false,
-          "input": "1 1\n5\n",
-          "output": "5\ndiag1=5 diag2=5"
+          "input": "2 2\n1 2\n3 4\n",
+          "output": "1 3\n2 4\ndiag1=5 diag2=5"
+        },
+        {
+          "sample": false,
+          "input": "2 3\n-1 2 0\n3 4 5\n",
+          "output": "-1 3\n2 4\n0 5"
         },
         {
           "sample": false,
           "input": "3 3\n-1 2 0\n3 4 5\n6 7 8\n",
           "output": "-1 3 6\n2 4 7\n0 5 8\ndiag1=11 diag2=10"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n1 1\n1 1\n",
+          "output": "1 1\n1 1\ndiag1=2 diag2=2"
+        },
+        {
+          "sample": false,
+          "input": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n",
+          "output": "1 5 9\n2 6 10\n3 7 11\n4 8 12"
         }
       ]
     },
@@ -86,6 +126,16 @@
           "output": "Hello   World This Is A Test\nwords=6 letters=21\nlongest=Hello"
         },
         {
+          "sample": true,
+          "input": "one   two  THREE\n",
+          "output": "One   Two  Three\nwords=3 letters=11\nlongest=Three"
+        },
+        {
+          "sample": true,
+          "input": "longestword short word\n",
+          "output": "Longestword Short Word\nwords=3 letters=20\nlongest=Longestword"
+        },
+        {
           "sample": false,
           "input": "C\n",
           "output": "C\nwords=1 letters=1\nlongest=C"
@@ -97,18 +147,28 @@
         },
         {
           "sample": false,
-          "input": "one   two  THREE\n",
-          "output": "One   Two  Three\nwords=3 letters=11\nlongest=Three"
-        },
-        {
-          "sample": false,
           "input": "aBc dEf GhI\n",
           "output": "Abc Def Ghi\nwords=3 letters=9\nlongest=Abc"
         },
         {
           "sample": false,
-          "input": "longestword short word\n",
-          "output": "Longestword Short Word\nwords=3 letters=20\nlongest=Longestword"
+          "input": "HELLO world\n",
+          "output": "Hello World\nwords=2 letters=10\nlongest=Hello"
+        },
+        {
+          "sample": false,
+          "input": "aaa bbb ccc\n",
+          "output": "Aaa Bbb Ccc\nwords=3 letters=9\nlongest=Aaa"
+        },
+        {
+          "sample": false,
+          "input": "a  b   c\n",
+          "output": "A  B   C\nwords=3 letters=3\nlongest=A"
+        },
+        {
+          "sample": false,
+          "input": "Tiny tim\n",
+          "output": "Tiny Tim\nwords=2 letters=7\nlongest=Tiny"
         }
       ]
     },
@@ -129,6 +189,28 @@
           }
         },
         {
+          "sample": true,
+          "input": "",
+          "output": "1001 Alice 210 70.00\n1002 Bob 210 70.00",
+          "files": {
+            "scores.txt": "2\n1002 Bob 60 70 80\n1001 Alice 80 70 60\n"
+          },
+          "checkFiles": {
+            "result.txt": "1001 Alice 210 70.00\n1002 Bob 210 70.00"
+          }
+        },
+        {
+          "sample": true,
+          "input": "",
+          "output": "3001 Solo 300 100.00",
+          "files": {
+            "scores.txt": "1\n3001 Solo 100 100 100\n"
+          },
+          "checkFiles": {
+            "result.txt": "3001 Solo 300 100.00"
+          }
+        },
+        {
           "sample": false,
           "input": "",
           "output": "2004 Dave 210 70.00\n2001 Alice 180 60.00\n2002 Bob 180 60.00\n2003 Carol 180 60.00",
@@ -137,17 +219,6 @@
           },
           "checkFiles": {
             "result.txt": "2004 Dave 210 70.00\n2001 Alice 180 60.00\n2002 Bob 180 60.00\n2003 Carol 180 60.00"
-          }
-        },
-        {
-          "sample": false,
-          "input": "",
-          "output": "3001 Solo 300 100.00",
-          "files": {
-            "scores.txt": "1\n3001 Solo 100 100 100\n"
-          },
-          "checkFiles": {
-            "result.txt": "3001 Solo 300 100.00"
           }
         },
         {
@@ -171,6 +242,50 @@
           "checkFiles": {
             "result.txt": "5001 Ann 240 80.00\n5002 Ben 240 80.00\n5003 Carl 240 80.00\n5004 Dan 240 80.00\n5005 Eve 240 80.00"
           }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1002 B 7 2.33\n1001 A 3 1.00",
+          "files": {
+            "scores.txt": "2\n1001 A 1 1 1\n1002 B 2 2 3\n"
+          },
+          "checkFiles": {
+            "result.txt": "1002 B 7 2.33\n1001 A 3 1.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 300 100.00\n1002 B 297 99.00",
+          "files": {
+            "scores.txt": "2\n1001 A 100 100 100\n1002 B 99 99 99\n"
+          },
+          "checkFiles": {
+            "result.txt": "1001 A 300 100.00\n1002 B 297 99.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 240 80.00\n1002 B 240 80.00\n1003 C 240 80.00",
+          "files": {
+            "scores.txt": "3\n1003 C 90 80 70\n1001 A 70 80 90\n1002 B 80 80 80\n"
+          },
+          "checkFiles": {
+            "result.txt": "1001 A 240 80.00\n1002 B 240 80.00\n1003 C 240 80.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 210 70.00\n1002 B 180 60.00",
+          "files": {
+            "scores.txt": "2\n1002 B 60 60 60\n1001 A 70 70 70\n"
+          },
+          "checkFiles": {
+            "result.txt": "1001 A 210 70.00\n1002 B 180 60.00"
+          }
         }
       ]
     },
@@ -185,14 +300,19 @@
           "output": "count=3\n8 7 5"
         },
         {
-          "sample": false,
+          "sample": true,
+          "input": "3 6 9 -1\n",
+          "output": "count=0\nempty"
+        },
+        {
+          "sample": true,
           "input": "-1\n",
           "output": "count=0\nempty"
         },
         {
           "sample": false,
-          "input": "3 6 9 -1\n",
-          "output": "count=0\nempty"
+          "input": "2 2 2 -1\n",
+          "output": "count=3\n2 2 2"
         },
         {
           "sample": false,
@@ -211,8 +331,18 @@
         },
         {
           "sample": false,
-          "input": "2 2 2 -1\n",
-          "output": "count=3\n2 2 2"
+          "input": "1 2 3 4 5 6 -1\n",
+          "output": "count=4\n5 4 2 1"
+        },
+        {
+          "sample": false,
+          "input": "9 8 7 6 5 4 -1\n",
+          "output": "count=4\n4 5 7 8"
+        },
+        {
+          "sample": false,
+          "input": "-2 2 -3 3 -1\n",
+          "output": "count=2\n2 -2"
         }
       ]
     },
@@ -227,28 +357,48 @@
           "output": "11\n101\n131\n151\n181\n191\ncount=6"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "2 2\n",
           "output": "2\ncount=1"
         },
         {
+          "sample": true,
+          "input": "12 20\n",
+          "output": "count=0"
+        },
+        {
           "sample": false,
-          "input": "1 10\n",
+          "input": "2 10\n",
           "output": "2\n3\n5\n7\ncount=4"
         },
         {
           "sample": false,
-          "input": "200 500\n",
-          "output": "313\n353\n373\n383\ncount=4"
+          "input": "11 11\n",
+          "output": "11\ncount=1"
         },
         {
           "sample": false,
-          "input": "900 1000\n",
-          "output": "919\n929\ncount=2"
+          "input": "100 200\n",
+          "output": "101\n131\n151\n181\n191\ncount=5"
         },
         {
           "sample": false,
-          "input": "99990 100000\n",
+          "input": "100 150\n",
+          "output": "101\n131\ncount=2"
+        },
+        {
+          "sample": false,
+          "input": "150 200\n",
+          "output": "151\n181\n191\ncount=3"
+        },
+        {
+          "sample": false,
+          "input": "10 100\n",
+          "output": "11\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "200 300\n",
           "output": "count=0"
         }
       ]
@@ -264,19 +414,19 @@
           "output": "row=3 col=1 value=7"
         },
         {
-          "sample": false,
-          "input": "2 2\n1 2\n2 1\n",
-          "output": "none"
-        },
-        {
-          "sample": false,
+          "sample": true,
           "input": "1 1\n5\n",
           "output": "row=1 col=1 value=5"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "2 2\n1 1\n1 1\n",
           "output": "row=1 col=1 value=1"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n1 2\n2 1\n",
+          "output": "none"
         },
         {
           "sample": false,
@@ -287,6 +437,26 @@
           "sample": false,
           "input": "3 3\n9 8 7\n6 5 4\n3 2 1\n",
           "output": "row=1 col=3 value=7"
+        },
+        {
+          "sample": false,
+          "input": "2 2\n3 4\n4 3\n",
+          "output": "none"
+        },
+        {
+          "sample": false,
+          "input": "1 5\n1 2 3 4 5\n",
+          "output": "row=1 col=1 value=1"
+        },
+        {
+          "sample": false,
+          "input": "3 1\n5\n5\n5\n",
+          "output": "row=1 col=1 value=5"
+        },
+        {
+          "sample": false,
+          "input": "3 3\n4 5 6\n7 8 9\n1 2 3\n",
+          "output": "row=2 col=1 value=7"
         }
       ]
     },
@@ -301,7 +471,12 @@
           "output": "bb"
         },
         {
-          "sample": false,
+          "sample": true,
+          "input": "aaaaa aa b\n",
+          "output": "bba"
+        },
+        {
+          "sample": true,
           "input": "abcabc x y\n",
           "output": "abcabc"
         },
@@ -312,11 +487,6 @@
         },
         {
           "sample": false,
-          "input": "aaaaa aa b\n",
-          "output": "bba"
-        },
-        {
-          "sample": false,
           "input": "abcab ab X\n",
           "output": "XcX"
         },
@@ -324,6 +494,26 @@
           "sample": false,
           "input": "abc b ab\n",
           "output": "aabc"
+        },
+        {
+          "sample": false,
+          "input": "banana na NA\n",
+          "output": "baNANA"
+        },
+        {
+          "sample": false,
+          "input": "aaaa a b\n",
+          "output": "bbbb"
+        },
+        {
+          "sample": false,
+          "input": "abc c abc\n",
+          "output": "ababc"
+        },
+        {
+          "sample": false,
+          "input": "abab abab X\n",
+          "output": "X"
         }
       ]
     },
@@ -344,7 +534,7 @@
           }
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "",
           "output": "A 10.00\nB 10.00\nC 10.00",
           "files": {
@@ -355,7 +545,7 @@
           }
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "",
           "output": "Solo 22.50",
           "files": {
@@ -375,6 +565,72 @@
           "checkFiles": {
             "report.txt": "Y 4.69\nX 3.70"
           }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "Alpha 23.00\nBeta 20.00\nEcho 15.75\nGamma 13.00\nDelta 12.00",
+          "files": {
+            "sales.txt": "5\nAlpha 2 11.5\nBeta 1 20\nGamma 4 3.25\nDelta 3 4.0\nEcho 1 15.75\n"
+          },
+          "checkFiles": {
+            "report.txt": "Alpha 23.00\nBeta 20.00\nEcho 15.75\nGamma 13.00\nDelta 12.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "A 10.00\nB 10.00",
+          "files": {
+            "sales.txt": "2\nB 1 10\nA 1 10\n"
+          },
+          "checkFiles": {
+            "report.txt": "A 10.00\nB 10.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "A 10.00\nB 10.00\nC 10.00",
+          "files": {
+            "sales.txt": "3\nC 2 5\nB 2 5\nA 2 5\n"
+          },
+          "checkFiles": {
+            "report.txt": "A 10.00\nB 10.00\nC 10.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "A 6.66\nB 6.66",
+          "files": {
+            "sales.txt": "2\nA 2 3.33\nB 1 6.66\n"
+          },
+          "checkFiles": {
+            "report.txt": "A 6.66\nB 6.66"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "A 1.00\nB 1.00\nC 0.60",
+          "files": {
+            "sales.txt": "3\nA 1 1.005\nB 2 0.5\nC 3 0.2\n"
+          },
+          "checkFiles": {
+            "report.txt": "A 1.00\nB 1.00\nC 0.60"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "D 40.00\nC 30.00\nB 20.00\nA 10.00",
+          "files": {
+            "sales.txt": "4\nA 1 10\nB 1 20\nC 1 30\nD 1 40\n"
+          },
+          "checkFiles": {
+            "report.txt": "D 40.00\nC 30.00\nB 20.00\nA 10.00"
+          }
         }
       ]
     },
@@ -389,19 +645,19 @@
           "output": "1 2 2 2 5 8"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "0\n\n5\n",
           "output": "5"
+        },
+        {
+          "sample": true,
+          "input": "3\n1 3 5\n7\n",
+          "output": "1 3 5 7"
         },
         {
           "sample": false,
           "input": "3\n2 4 6\n1\n",
           "output": "1 2 4 6"
-        },
-        {
-          "sample": false,
-          "input": "3\n1 3 5\n7\n",
-          "output": "1 3 5 7"
         },
         {
           "sample": false,
@@ -412,6 +668,26 @@
           "sample": false,
           "input": "1\n10\n10\n",
           "output": "10 10"
+        },
+        {
+          "sample": false,
+          "input": "5\n1 3 5 7 9\n5\n",
+          "output": "1 3 5 5 7 9"
+        },
+        {
+          "sample": false,
+          "input": "4\n1 2 4 5\n3\n",
+          "output": "1 2 3 4 5"
+        },
+        {
+          "sample": false,
+          "input": "6\n1 1 2 2 3 3\n2\n",
+          "output": "1 1 2 2 2 3 3"
+        },
+        {
+          "sample": false,
+          "input": "3\n-2 0 2\n1\n",
+          "output": "-2 0 1 2"
         }
       ]
     },
@@ -426,29 +702,49 @@
           "output": "153\n370\n371\n407\ncount=4"
         },
         {
-          "sample": false,
-          "input": "100 999\n",
-          "output": "153\n370\n371\n407\ncount=4"
+          "sample": true,
+          "input": "150 160\n",
+          "output": "153\ncount=1"
         },
         {
-          "sample": false,
-          "input": "1000 9999\n",
-          "output": "1634\n8208\n9474\ncount=3"
-        },
-        {
-          "sample": false,
-          "input": "10000 99999\n",
-          "output": "54748\n92727\n93084\ncount=3"
-        },
-        {
-          "sample": false,
-          "input": "100000 999999\n",
-          "output": "548834\ncount=1"
-        },
-        {
-          "sample": false,
-          "input": "100 100\n",
+          "sample": true,
+          "input": "500 550\n",
           "output": "count=0"
+        },
+        {
+          "sample": false,
+          "input": "92700 92800\n",
+          "output": "92727\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "1600 1700\n",
+          "output": "1634\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "8200 8300\n",
+          "output": "8208\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "9470 9480\n",
+          "output": "9474\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "54700 54800\n",
+          "output": "54748\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "93000 93100\n",
+          "output": "93084\ncount=1"
+        },
+        {
+          "sample": false,
+          "input": "548800 548900\n",
+          "output": "548834\ncount=1"
         }
       ]
     },
@@ -463,9 +759,14 @@
           "output": "4 1\n5 2\n6 3"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "1 1\n5\n",
           "output": "5"
+        },
+        {
+          "sample": true,
+          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+          "output": "7 4 1\n8 5 2\n9 6 3"
         },
         {
           "sample": false,
@@ -479,8 +780,28 @@
         },
         {
           "sample": false,
-          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
-          "output": "7 4 1\n8 5 2\n9 6 3"
+          "input": "2 2\n1 2\n3 4\n",
+          "output": "3 1\n4 2"
+        },
+        {
+          "sample": false,
+          "input": "2 3\n-1 2 0\n3 4 5\n",
+          "output": "3 -1\n4 2\n5 0"
+        },
+        {
+          "sample": false,
+          "input": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n",
+          "output": "9 5 1\n10 6 2\n11 7 3\n12 8 4"
+        },
+        {
+          "sample": false,
+          "input": "2 3\n1 1 1\n1 1 1\n",
+          "output": "1 1\n1 1\n1 1"
+        },
+        {
+          "sample": false,
+          "input": "3 2\n1 2\n3 4\n5 6\n",
+          "output": "5 3 1\n6 4 2"
         }
       ]
     },
@@ -495,8 +816,13 @@
           "output": "YES"
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "apple pale\n",
+          "output": "NO"
+        },
+        {
+          "sample": true,
+          "input": "abcd abce\n",
           "output": "NO"
         },
         {
@@ -511,13 +837,28 @@
         },
         {
           "sample": false,
-          "input": "abcd abce\n",
+          "input": "aab abc\n",
           "output": "NO"
         },
         {
           "sample": false,
-          "input": "aab abc\n",
-          "output": "NO"
+          "input": "a a\n",
+          "output": "YES"
+        },
+        {
+          "sample": false,
+          "input": "ab ba\n",
+          "output": "YES"
+        },
+        {
+          "sample": false,
+          "input": "z z\n",
+          "output": "YES"
+        },
+        {
+          "sample": false,
+          "input": "aabbc ababc\n",
+          "output": "YES"
         }
       ]
     },
@@ -538,7 +879,7 @@
           }
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "",
           "output": "1001 A 100.00\n1002 B 100.00\n1003 C 100.00",
           "files": {
@@ -549,7 +890,7 @@
           }
         },
         {
-          "sample": false,
+          "sample": true,
           "input": "",
           "output": "2002 Y 1000.00\n2001 X 950.00",
           "files": {
@@ -569,6 +910,72 @@
           "checkFiles": {
             "salary.txt": "3001 Z 0.00"
           }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1002 B 550.00\n1001 A 415.00",
+          "files": {
+            "employees.txt": "2\n1002 B 50 10\n1001 A 41 10\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1002 B 550.00\n1001 A 415.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1003 C 800.00\n1002 B 750.00\n1001 A 475.00",
+          "files": {
+            "employees.txt": "3\n1003 C 40 20\n1001 A 45 10\n1002 B 30 25\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1003 C 800.00\n1002 B 750.00\n1001 A 475.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 0.00\n1002 B 0.00",
+          "files": {
+            "employees.txt": "2\n1001 A 0 0\n1002 B 10 0\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1001 A 0.00\n1002 B 0.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1003 C 830.00\n1001 A 780.00\n1002 B 780.00",
+          "files": {
+            "employees.txt": "3\n1001 A 39 20\n1002 B 40 19.5\n1003 C 41 20\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1003 C 830.00\n1001 A 780.00\n1002 B 780.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 500.00\n1002 B 475.00",
+          "files": {
+            "employees.txt": "2\n1001 A 40 12.5\n1002 B 45 10\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1001 A 500.00\n1002 B 475.00"
+          }
+        },
+        {
+          "sample": false,
+          "input": "",
+          "output": "1001 A 100.00\n1002 B 100.00",
+          "files": {
+            "employees.txt": "2\n1002 B 10 10\n1001 A 20 5\n"
+          },
+          "checkFiles": {
+            "salary.txt": "1001 A 100.00\n1002 B 100.00"
+          }
         }
       ]
     },
@@ -583,7 +990,12 @@
           "output": "count=4\n1 2 3 4"
         },
         {
-          "sample": false,
+          "sample": true,
+          "input": "1 2 3 -1\n",
+          "output": "count=3\n1 2 3"
+        },
+        {
+          "sample": true,
           "input": "-1\n",
           "output": "count=0\nempty"
         },
@@ -606,6 +1018,21 @@
           "sample": false,
           "input": "2 2 3 3 4 -1\n",
           "output": "count=3\n2 3 4"
+        },
+        {
+          "sample": false,
+          "input": "-2 0 -2 0 1 -1\n",
+          "output": "count=3\n-2 0 1"
+        },
+        {
+          "sample": false,
+          "input": "7 7 7 7 -1\n",
+          "output": "count=1\n7"
+        },
+        {
+          "sample": false,
+          "input": "1 2 1 2 1 -1\n",
+          "output": "count=2\n1 2"
         }
       ]
     }

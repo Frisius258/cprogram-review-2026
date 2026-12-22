@@ -1379,7 +1379,7 @@
 
   function renderRailMachine(p, set) {
     rail.innerHTML = `
-      <div class="rail-card"><h3>本题信息</h3><ul class="rail-list"><li>${esc(set.label || '机考卷')} · ${esc(p.num)} ${esc(p.title)}</li><li>${p.score} 分 · ${esc(p.difficulty)}</li><li>${p.testCount || 0} 组测试点（含样例）</li></ul></div>
+      <div class="rail-card"><h3>本题信息</h3><ul class="rail-list"><li>${esc(set.label || '机考卷')} · ${esc(p.num)} ${esc(p.title)}</li><li>${p.score} 分 · ${esc(p.difficulty)}</li><li>${p.testCount || 0} 组测试点（其中 ${(p.samples || []).length} 组样例）</li></ul></div>
       <div class="rail-card"><h3>机考注意事项</h3><ul class="rail-list"><li>输出格式严格按题目：空格、换行、大小写都算。</li><li>题目要求读写当前目录文件时，判题会自动准备相应文件。</li><li>使用 C11；程序中不得打印题目未要求的提示语。</li></ul></div>
       <div class="rail-card"><h3>操作</h3><div class="rail-actions"><button class="rail-btn" type="button" data-toggle-solution>参考代码</button><button class="rail-btn" type="button" data-reset-code>重置代码</button><a class="rail-btn" href="#/written">笔试预测</a><a class="rail-btn" href="#/wrong">错题本</a></div></div>`;
   }
@@ -1708,13 +1708,120 @@
     return { ok: true, compileError: false, passed, total: tests.length, verdicts, static: true };
   }
 
+  const EDITOR_PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
+  const EDITOR_INDENT = '    ';
+
+  function updateEditorHighlight(editor) {
+    const layer = document.getElementById('editorHighlight');
+    if (!layer || !editor) return;
+    layer.innerHTML = highlightC(editor.value) + '\n';
+  }
+
+  function syncEditorScroll(editor) {
+    if (!editor) return;
+    const layer = document.getElementById('editorHighlight');
+    if (layer) layer.style.transform = `translate(${-editor.scrollLeft}px, ${-editor.scrollTop}px)`;
+    const gutter = document.getElementById('editorGutter');
+    if (gutter) gutter.scrollTop = editor.scrollTop;
+  }
+
   function updateGutter(editor, gutter) {
     if (!editor || !gutter) return;
     const lines = Math.max(1, editor.value.split('\n').length);
     let s = '';
     for (let i = 1; i <= lines; i++) s += i + '\n';
     gutter.textContent = s;
-    gutter.scrollTop = editor.scrollTop;
+    updateEditorHighlight(editor);
+    syncEditorScroll(editor);
+  }
+
+  function handleCodeEditorKeydown(e, target) {
+    if (e.isComposing) return false;
+    const value = target.value;
+    const start = target.selectionStart;
+    const end = target.selectionEnd;
+    const hasModifier = e.ctrlKey || e.metaKey || e.altKey;
+
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      judgeCode('sample');
+      return true;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      target.value = value.slice(0, start) + EDITOR_INDENT + value.slice(end);
+      target.selectionStart = target.selectionEnd = start + EDITOR_INDENT.length;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }
+    if (hasModifier) return false;
+
+    if (e.key === 'Backspace' && start === end && start > 0) {
+      const opener = value[start - 1];
+      const close = EDITOR_PAIRS[opener];
+      if (close && value[start] === close) {
+        e.preventDefault();
+        target.value = value.slice(0, start - 1) + value.slice(start + 1);
+        target.selectionStart = target.selectionEnd = start - 1;
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      }
+    }
+
+    if (start === end && value[start] === e.key && (e.key === ')' || e.key === ']' || e.key === '}' || e.key === '"' || e.key === "'")) {
+      e.preventDefault();
+      target.selectionStart = target.selectionEnd = start + 1;
+      return true;
+    }
+
+    const closer = EDITOR_PAIRS[e.key];
+    if (closer) {
+      e.preventDefault();
+      if (start !== end) {
+        const selected = value.slice(start, end);
+        target.value = value.slice(0, start) + e.key + selected + closer + value.slice(end);
+        target.selectionStart = start + 1;
+        target.selectionEnd = start + 1 + selected.length;
+      } else if (value[start] === closer) {
+        target.selectionStart = target.selectionEnd = start + 1;
+        return true;
+      } else {
+        target.value = value.slice(0, start) + e.key + closer + value.slice(end);
+        target.selectionStart = target.selectionEnd = start + 1;
+      }
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }
+
+    if (e.key === 'Enter' && start === end) {
+      const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+      const before = value.slice(lineStart, start);
+      const indentMatch = before.match(/^[ \t]*/);
+      const indent = indentMatch ? indentMatch[0] : '';
+      const trimmed = before.replace(/[ \t]+$/, '');
+      const opener = trimmed.slice(-1);
+      const nextChar = value[start];
+      let insert = '\n' + indent;
+      let caretOffset = 1 + indent.length;
+      if (opener === '{') {
+        if (nextChar === '}') {
+          insert = '\n' + indent + EDITOR_INDENT + '\n' + indent;
+          caretOffset = 1 + indent.length + EDITOR_INDENT.length;
+        } else {
+          insert = '\n' + indent + EDITOR_INDENT;
+          caretOffset = insert.length;
+        }
+      } else if ((opener === '(' || opener === '[') && nextChar === EDITOR_PAIRS[opener]) {
+        insert = '\n' + indent + EDITOR_INDENT + '\n' + indent;
+        caretOffset = 1 + indent.length + EDITOR_INDENT.length;
+      }
+      e.preventDefault();
+      target.value = value.slice(0, start) + insert + value.slice(start);
+      target.selectionStart = target.selectionEnd = start + caretOffset;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }
+    return false;
   }
 
   function renderMachine(problemId) {
@@ -1728,10 +1835,13 @@
     }).join('');
     const tabs = (set.problems || []).map((x) => `<a class="problem-tab ${x.id === p.id ? 'active' : ''}" href="#/machine/${x.id}"><span class="pt-id">${x.num}</span><span>${esc(x.title)}</span><span class="pt-score">${x.score}分</span></a>`).join('');
     const blocks = renderBlocks(p.blocks, { id: p.id }).html;
-    const samples = (p.samples || []).map((s, i) => `<div class="sample-grid">
-      <div class="sample"><h4>输入${s.note ? ' / 文件内容' : ''}</h4><pre>${esc(s.input || '')}</pre></div>
-      <div class="sample"><h4>输出</h4><pre>${esc(s.output || '')}</pre></div>
-      ${s.note ? `<div class="table-caption" style="grid-column:1/-1">${esc(s.note)}</div>` : ''}
+    const sampleItems = p.samples || [];
+    const samples = sampleItems.map((s, i) => `<div class="sample-case">
+      <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${esc(s.note)}` : ''}</div>
+      <div class="sample-grid">
+        <div class="sample"><h4>${s.file ? `文件 ${esc(s.file)}` : '输入'}</h4><pre>${esc(s.input || '')}</pre></div>
+        <div class="sample"><h4>输出</h4><pre>${esc(s.output || '')}</pre></div>
+      </div>
     </div>`).join('');
     const userCode = (state.machine.code && state.machine.code[p.id]) || p.starter || '';
     const gutterLines = userCode.split('\n').map((_, i) => i + 1).join('\n') + '\n';
@@ -1757,13 +1867,17 @@
             </div>
             <h2 class="problem-title" style="margin-top:10px">${esc(p.title)}</h2>
             <div class="prose problem-desc">${blocks}</div>
-            <div class="samples-title" style="margin-top:16px;font-weight:700;font-size:.86rem;color:var(--ink)">样例</div>
+            <div class="samples-title" style="margin-top:16px;font-weight:700;font-size:.86rem;color:var(--ink)">测试样例</div>
             ${samples}
+            <div class="samples-note">提交判题共 ${p.testCount || 10} 组测试点；以上展示 ${sampleItems.length} 组代表性样例，覆盖主要给分点与边界情况。所有测试数据均保持较小规模，便于手工模拟。</div>
             <div class="editor-card">
-              <div class="editor-bar"><span class="lang-label">C11</span><span>main.c</span><span class="editor-hint">Tab 缩进 · Ctrl+Enter 运行样例</span></div>
+              <div class="editor-bar"><span class="lang-label">C11</span><span>main.c</span><span class="editor-hint">Tab 缩进 · 自动配对 · Ctrl+Enter 运行样例</span></div>
               <div class="editor-wrap">
                 <pre class="editor-gutter" id="editorGutter">${esc(gutterLines)}</pre>
-                <textarea class="editor" id="codeEditor" spellcheck="false" autocomplete="off" wrap="off">${esc(userCode)}</textarea>
+                <div class="editor-surface">
+                  <pre class="editor-highlight" id="editorHighlight" aria-hidden="true">${highlightC(userCode)}</pre>
+                  <textarea class="editor" id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="C 语言代码编辑器">${esc(userCode)}</textarea>
+                </div>
               </div>
             </div>
             <div class="judge-actions">
@@ -1792,7 +1906,7 @@
   }
 
   function verdictHtml(v) {
-    const label = v.sample ? '样例' : `测试点 ${v.index + 1}`;
+    const label = v.sample ? `样例 ${v.index + 1}` : `测试点 ${v.index + 1}`;
     let detail = '';
     if (v.timedOut) detail += '<div><strong>运行超时</strong>，请检查循环或输入是否读到结束。</div>';
     if (v.exitCode !== 0 && !v.timedOut) detail += `<div>程序退出码：${v.exitCode}${v.stderr ? '（stderr 有输出）' : ''}</div>`;
@@ -2250,21 +2364,7 @@
       closeMobileSidebar();
       return;
     }
-    if (target && target.id === 'codeEditor') {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const start = target.selectionStart, end = target.selectionEnd;
-        target.value = target.value.slice(0, start) + '    ' + target.value.slice(end);
-        target.selectionStart = target.selectionEnd = start + 4;
-        target.dispatchEvent(new Event('input', { bubbles: true }));
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        judgeCode('sample');
-        return;
-      }
-    }
+    if (target && target.id === 'codeEditor' && handleCodeEditorKeydown(e, target)) return;
     if (!typing && (!target || !target.closest || !target.closest('.flashcard'))) {
       if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && routeState().name === 'chapter' && searchModal.hidden) {
         const info = chapterMap.get(routeState().id);
@@ -2284,10 +2384,7 @@
 
   document.addEventListener('scroll', (e) => {
     const t = e.target;
-    if (t && t.id === 'codeEditor') {
-      const g = document.getElementById('editorGutter');
-      if (g) g.scrollTop = t.scrollTop;
-    }
+    if (t && t.id === 'codeEditor') syncEditorScroll(t);
   }, true);
 
   function init() {

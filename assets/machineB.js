@@ -38,13 +38,21 @@
           p('一行两个整数 L、R（2 ≤ L ≤ R ≤ 100000）。'),
           h3('输出格式'),
           p('按升序每行输出一个满足条件的整数；最后单独一行输出 `count=总数`。若没有满足条件的数，仅输出 `count=0`。'),
+          h3('参考给分点'),
+          list([
+            "is_prime 素数判断（5 分）",
+            "is_pal 回文判断（5 分）",
+            "区间遍历、计数、无解与换行格式（5 分）",
+          ]),
           h3('数据范围'),
           list(['2 ≤ L ≤ R ≤ 100000', '时间限制 1.5 秒']),
           h3('提示'),
           p('分别编写 `is_prime` 与 `is_pal` 两个函数，再在区间内联合判断。回文数是指从左向右读与从右向左读相同的数。')
         ],
         samples: [
-          { input: '10 200\n', output: '11\n101\n131\n151\n181\n191\ncount=6\n' }
+          {"input":"10 200\n","output":"11\n101\n131\n151\n181\n191\ncount=6","note":"常规区间"},
+          {"input":"2 2\n","output":"2\ncount=1","note":"最小回文素数 2"},
+          {"input":"12 20\n","output":"count=0","note":"无解区间"},
         ],
         reference: '素数用试除法判断；回文数用整数反转后与原数比较。遍历区间 [L,R]，同时满足两个条件的数逐行输出，计数器累加。',
         referenceCode: String.raw`#include <stdio.h>
@@ -79,7 +87,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'n2', num: 'N2', title: '矩阵鞍点', score: 20, difficulty: '基础+',
@@ -91,13 +99,22 @@ int main(void) {
           p('第一行两个整数 m、n（1 ≤ m, n ≤ 10）；接下来 m 行，每行 n 个整数。'),
           h3('输出格式'),
           p('若存在鞍点，输出一行 `row=行号 col=列号 value=值`（行号、列号从 1 开始）。若存在多个鞍点，输出行号最小者；行号相同则输出列号最小者。若不存在，输出 `none`。'),
+          h3('参考给分点'),
+          list([
+            "行最小且列最大的鞍点判断（8 分）",
+            "多鞍点按行号、列号最小输出（5 分）",
+            "无鞍点输出 none（3 分）",
+            "1×1、1×n、n×1 等边界与格式（4 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ m, n ≤ 10', '矩阵元素绝对值不超过 1000']),
           h3('提示'),
           p('对每个元素分别检查：是否为所在行的最小值、是否为所在列的最大值。按行优先扫描，遇到第一个满足条件的元素即输出。')
         ],
         samples: [
-          { input: '3 3\n1 2 3\n4 5 6\n7 8 9\n', output: 'row=3 col=1 value=7\n' }
+          {"input":"3 3\n1 2 3\n4 5 6\n7 8 9\n","output":"row=3 col=1 value=7","note":"常规矩阵，存在鞍点"},
+          {"input":"1 1\n5\n","output":"row=1 col=1 value=5","note":"1×1 边界"},
+          {"input":"2 2\n1 1\n1 1\n","output":"row=1 col=1 value=1","note":"多个鞍点时取行列号最小"},
         ],
         reference: '按行、列顺序枚举每个元素；对每个位置扫描其所在行与所在列，判断行最小与列最大。首次满足条件的位置即为所求；全部枚举完仍无结果则输出 none。',
         referenceCode: String.raw`#include <stdio.h>
@@ -130,7 +147,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'n3', num: 'N3', title: '字符串替换', score: 20, difficulty: '中等',
@@ -142,6 +159,13 @@ int main(void) {
           p('一行三个字符串，以空格分隔：s、old、new。s 长度不超过 200，old 与 new 长度不超过 20；结果长度不超过 1000。'),
           h3('输出格式'),
           p('输出替换后的字符串并换行。若 old 未出现，则原样输出 s。'),
+          h3('参考给分点'),
+          list([
+            "从左到右匹配、非重叠替换（8 分）",
+            "old 未出现时原样输出（4 分）",
+            "新串长度、连续匹配与尾部字符处理（5 分）",
+            "输入读取与输出格式（3 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ |old|, |new| ≤ 20', '|s| ≤ 200', '替换结果长度 ≤ 1000']),
           h3('提示'),
@@ -149,7 +173,9 @@ int main(void) {
           note('重叠匹配的处理', '替换按不重叠方式计算。例如在 `aaaa` 中用 `aa` 替换为 `b`，从左到右得到 `bb`，而不是 `ab` 或其他结果。')
         ],
         samples: [
-          { input: 'aaaa aa b\n', output: 'bb\n' }
+          {"input":"aaaa aa b\n","output":"bb","note":"同一字符串内多次替换"},
+          {"input":"aaaaa aa b\n","output":"bba","note":"不重叠替换并保留尾部字符"},
+          {"input":"abcabc x y\n","output":"abcabc","note":"old 未出现时原样输出"},
         ],
         reference: '用两个下标分别扫描原串与构造结果串。每次比较当前位置是否匹配 old；匹配则复制 new 并跳过 old 的长度，不匹配则复制一个字符。',
         referenceCode: String.raw`#include <stdio.h>
@@ -184,7 +210,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'n4', num: 'N4', title: '销售数据文件', score: 25, difficulty: '中等',
@@ -196,17 +222,22 @@ int main(void) {
           p('文件 `sales.txt`：第一行一个整数 N（1 ≤ N ≤ 100）；之后 N 行，每行依次为商品名（不含空格，长度不超过 29）、数量（整数）、单价（浮点数）。'),
           h3('输出格式'),
           p('将排序后的结果同时输出到屏幕并写入当前目录的 `report.txt`。每行格式为 `商品名 销售额`，销售额保留两位小数；不输出表头，行末不得有多余空格。'),
+          h3('参考给分点'),
+          list([
+            "文件读取与销售额计算（8 分）",
+            "销售额降序、相同按商品名升序（8 分）",
+            "浮点计算与两位小数（5 分）",
+            "屏幕输出与 report.txt 一致、行末无空格（4 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ N ≤ 100', '数量与单价均为正数']),
           h3('提示'),
           p('用结构体保存商品名、数量、单价与销售额；计算销售额时注意使用浮点运算；排序可用冒泡或选择排序。判题会同时检查屏幕输出和 `report.txt`。')
         ],
         samples: [
-          {
-            input: '4\nPen 10 2.5\nBook 2 39.9\nBag 1 59.0\nCup 5 6.0\n',
-            output: 'Book 79.80\nBag 59.00\nCup 30.00\nPen 25.00\n',
-            note: '以上是 sales.txt 的内容；判题时会自动创建该文件，无需从标准输入读取。'
-          }
+          {"input":"4\nPen 10 2.5\nBook 2 39.9\nBag 1 59.0\nCup 5 6.0\n","output":"Book 79.80\nBag 59.00\nCup 30.00\nPen 25.00","note":"常规排序与两位小数","file":"sales.txt"},
+          {"input":"3\nB 2 5.0\nA 1 10.0\nC 5 2.0\n","output":"A 10.00\nB 10.00\nC 10.00","note":"销售额相同时按商品名字典序","file":"sales.txt"},
+          {"input":"1\nSolo 3 7.5\n","output":"Solo 22.50","note":"单条记录边界","file":"sales.txt"},
         ],
         reference: '读取记录后计算 product = quantity × price，按销售额降序、商品名升序排序；遍历排序后的数组，分别向标准输出与 report.txt 写入 `%s %.2f` 格式的记录。',
         referenceCode: String.raw`#include <stdio.h>
@@ -259,7 +290,7 @@ int main(void) {
     /* TODO: 从 sales.txt 读入、排序、输出到屏幕和 report.txt */
     return 0;
 }`,
-        testCount: 4
+        testCount: 10
       },
       {
         id: 'n5', num: 'N5', title: '有序链表插入', score: 20, difficulty: '中等+',
@@ -271,13 +302,22 @@ int main(void) {
           p('第一行一个整数 n（0 ≤ n ≤ 100），表示初始元素个数；第二行 n 个整数（非降序）；第三行一个整数 x。当 n = 0 时，第二行为空行。'),
           h3('输出格式'),
           p('按链表顺序输出所有元素，相邻整数之间用一个空格分隔，行末不得有空格。'),
+          h3('参考给分点'),
+          list([
+            "尾插法建表（5 分）",
+            "寻找插入位置：相同元素之后（8 分）",
+            "空表、表头、表尾边界（5 分）",
+            "输出格式（2 分）",
+          ]),
           h3('数据范围'),
           list(['0 ≤ n ≤ 100', '元素在 int 范围内']),
           h3('提示'),
           p('先用尾插法创建初始链表；插入时维护前驱指针 pre，找到第一个大于 x 的结点；若不存在则插入到表尾。插入位置在已有相等元素之后。')
         ],
         samples: [
-          { input: '5\n1 2 2 5 8\n2\n', output: '1 2 2 2 5 8\n' }
+          {"input":"5\n1 2 2 5 8\n2\n","output":"1 2 2 2 5 8","note":"相同元素之后插入"},
+          {"input":"0\n\n5\n","output":"5","note":"空表插入"},
+          {"input":"3\n1 3 5\n7\n","output":"1 3 5 7","note":"插入到表尾"},
         ],
         reference: '建立 head 与 tail，尾插法建表。插入 x 时，从 head 开始比较：只要当前结点值小于或等于 x 就继续后移，最终插入到第一个大于 x 的结点之前；若所有结点都不大于 x，则接在表尾。',
         referenceCode: String.raw`#include <stdio.h>
@@ -331,7 +371,7 @@ int main(void) {
     /* TODO: 建表、插入、输出 */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       }
     ]
   });

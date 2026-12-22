@@ -38,13 +38,21 @@
           p('一行两个整数 L、R（100 ≤ L ≤ R ≤ 999999）。'),
           h3('输出格式'),
           p('按升序每行输出一个自幂数；最后单独一行输出 `count=总数`。若不存在，仅输出 `count=0`。'),
+          h3('参考给分点'),
+          list([
+            "位数计算与各位数字幂求和（7 分）",
+            "自幂数判断（4 分）",
+            "区间遍历、计数、无解与换行（4 分）",
+          ]),
           h3('数据范围'),
           list(['100 ≤ L ≤ R ≤ 999999', '时间限制 1.5 秒']),
           h3('提示'),
           p('先求位数 d，再对每一位求 d 次幂并累加。由于 0 的 0 次幂未定义，求幂时从 1 开始连乘；对于当前范围，最高位不会为 0。')
         ],
         samples: [
-          { input: '100 500\n', output: '153\n370\n371\n407\ncount=4\n' }
+          {"input":"100 500\n","output":"153\n370\n371\n407\ncount=4","note":"常规区间"},
+          {"input":"150 160\n","output":"153\ncount=1","note":"单个自幂数"},
+          {"input":"500 550\n","output":"count=0","note":"无自幂数区间"},
         ],
         reference: '对区间内每个数，先统计位数 d，再逐位提取数字并计算 digit^d，最后比较累加和与原数是否相等。',
         referenceCode: String.raw`#include <stdio.h>
@@ -84,7 +92,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'p2', num: 'P2', title: '矩阵顺时针旋转', score: 20, difficulty: '基础+',
@@ -96,13 +104,22 @@ int main(void) {
           p('第一行两个整数 m、n（1 ≤ m, n ≤ 10）；接下来 m 行，每行 n 个整数。'),
           h3('输出格式'),
           p('输出 n 行、每行 m 个整数，表示顺时针旋转 90 度后的矩阵；同一行整数之间用一个空格分隔，行末不得有空格。'),
+          h3('参考给分点'),
+          list([
+            "顺时针旋转的坐标映射（8 分）",
+            "非方阵、1×1 等边界（5 分）",
+            "矩阵读取与边界控制（4 分）",
+            "输出格式（3 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ m, n ≤ 10', '矩阵元素绝对值不超过 1000']),
           h3('提示'),
           p('原矩阵 a[i][j] 旋转后位于新矩阵的 b[j][m-1-i]（0 起始下标）。也可以按列从下到上输出原矩阵：外层枚举列 j，内层枚举行 i 从 m-1 到 0。')
         ],
         samples: [
-          { input: '2 3\n1 2 3\n4 5 6\n', output: '4 1\n5 2\n6 3\n' }
+          {"input":"2 3\n1 2 3\n4 5 6\n","output":"4 1\n5 2\n6 3","note":"非方阵旋转"},
+          {"input":"1 1\n5\n","output":"5","note":"1×1 边界"},
+          {"input":"3 3\n1 2 3\n4 5 6\n7 8 9\n","output":"7 4 1\n8 5 2\n9 6 3","note":"3×3 方阵旋转"},
         ],
         reference: '旋转后的矩阵有 n 行、每行 m 个元素。对每一列 j，从最后一行向上依次输出 a[i][j]，即可得到顺时针旋转 90 度的结果。',
         referenceCode: String.raw`#include <stdio.h>
@@ -130,7 +147,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 5
+        testCount: 10
       },
       {
         id: 'p3', num: 'P3', title: '变位词判断', score: 20, difficulty: '基础+',
@@ -142,13 +159,22 @@ int main(void) {
           p('一行两个字符串，以空格分隔；字符串仅含小写字母，长度不超过 100。'),
           h3('输出格式'),
           p('若为变位词输出 `YES`，否则输出 `NO`。'),
+          h3('参考给分点'),
+          list([
+            "26 个字母的计数与比较（8 分）",
+            "长度不同、字符频次不同时输出 NO（5 分）",
+            "长度相同且频次相同时输出 YES（4 分）",
+            "输入读取与边界（3 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ 字符串长度 ≤ 100', '字符均为小写英文字母']),
           h3('提示'),
           p('用长度为 26 的计数器统计第一个字符串中每个字母的出现次数，再遍历第二个字符串做减法；最后检查所有计数是否均为 0。')
         ],
         samples: [
-          { input: 'listen silent\n', output: 'YES\n' }
+          {"input":"listen silent\n","output":"YES","note":"字母重排后相同"},
+          {"input":"apple pale\n","output":"NO","note":"长度不同"},
+          {"input":"abcd abce\n","output":"NO","note":"同长度但字符频次不同"},
         ],
         reference: '统计两个字符串中各字母的频次并比较。若长度不同则一定不是变位词；长度相同时，用计数数组记录频次差，最后检查是否全部为 0。',
         referenceCode: String.raw`#include <stdio.h>
@@ -175,7 +201,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'p4', num: 'P4', title: '员工工资文件', score: 25, difficulty: '中等',
@@ -187,17 +213,22 @@ int main(void) {
           p('文件 `employees.txt`：第一行一个整数 N（1 ≤ N ≤ 100）；之后 N 行，每行依次为工号（整数）、姓名（不含空格的字符串，长度不超过 29）、工时（整数）、时薪（浮点数）。'),
           h3('输出格式'),
           p('将排序后的结果同时输出到屏幕并写入当前目录的 `salary.txt`。每行格式为 `工号 姓名 工资`，工资保留两位小数；不输出表头，行末不得有多余空格。'),
+          h3('参考给分点'),
+          list([
+            "正常工时与加班工资计算，含 40 小时边界（8 分）",
+            "按工资降序、相同按工号升序排序（8 分）",
+            "文件读取与结构体存储（5 分）",
+            "屏幕输出与 salary.txt 一致、行末无空格（4 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ N ≤ 100', '工时、时薪均为非负值']),
           h3('提示'),
           p('加班工资的计算：若 hours ≤ 40，pay = hours × rate；否则 pay = 40 × rate + (hours - 40) × rate × 1.5。判题会同时检查屏幕输出和 `salary.txt`。')
         ],
         samples: [
-          {
-            input: '4\n1001 Alice 40 20.0\n1002 Bob 45 10.0\n1003 Carol 30 25.0\n1004 David 50 12.0\n',
-            output: '1001 Alice 800.00\n1003 Carol 750.00\n1004 David 660.00\n1002 Bob 475.00\n',
-            note: '以上是 employees.txt 的内容；判题时会自动创建该文件，无需从标准输入读取。'
-          }
+          {"input":"4\n1001 Alice 40 20.0\n1002 Bob 45 10.0\n1003 Carol 30 25.0\n1004 David 50 12.0\n","output":"1001 Alice 800.00\n1003 Carol 750.00\n1004 David 660.00\n1002 Bob 475.00","note":"常规工资排序","file":"employees.txt"},
+          {"input":"3\n1003 C 10 10.0\n1001 A 5 20.0\n1002 B 20 5.0\n","output":"1001 A 100.00\n1002 B 100.00\n1003 C 100.00","note":"工资相同时按工号升序","file":"employees.txt"},
+          {"input":"2\n2001 X 45 20\n2002 Y 40 25\n","output":"2002 Y 1000.00\n2001 X 950.00","note":"40 小时边界与加班工资","file":"employees.txt"},
         ],
         reference: '读入记录并计算工资；先按工作时长判断是否加班，再按工资降序、工号升序排序；最后输出到标准输出和 salary.txt。',
         referenceCode: String.raw`#include <stdio.h>
@@ -251,7 +282,7 @@ int main(void) {
     /* TODO: 从 employees.txt 读入、计算、排序、输出到屏幕和 salary.txt */
     return 0;
 }`,
-        testCount: 4
+        testCount: 10
       },
       {
         id: 'p5', num: 'P5', title: '链表去重', score: 20, difficulty: '中等+',
@@ -263,13 +294,22 @@ int main(void) {
           p('一行若干个整数，最后一个数为 -1。'),
           h3('输出格式'),
           p('第一行输出 `count=剩余结点数`；第二行按链表顺序输出剩余元素，相邻整数之间用一个空格分隔。若链表为空，第二行输出 `empty`。'),
+          h3('参考给分点'),
+          list([
+            "尾插法建立单链表（4 分）",
+            "保留第一次出现，删除后续重复并释放（8 分）",
+            "空表、多组重复的边界处理（5 分）",
+            "输出格式（3 分）",
+          ]),
           h3('数据范围'),
           list(['输入整数个数不超过 1000', '重复元素可能出现多次']),
           h3('提示'),
           p('对每个结点 p，扫描其后的链表，删除所有与 p->data 相同的结点；删除时维护前驱指针并释放内存。由于只保留第一次出现的结点，这个过程中不需要改变 head。')
         ],
         samples: [
-          { input: '1 2 1 3 2 4 -1\n', output: 'count=4\n1 2 3 4\n' }
+          {"input":"1 2 1 3 2 4 -1\n","output":"count=4\n1 2 3 4","note":"重复元素只保留第一次"},
+          {"input":"1 2 3 -1\n","output":"count=3\n1 2 3","note":"无重复元素"},
+          {"input":"-1\n","output":"count=0\nempty","note":"空表边界"},
         ],
         reference: '创建链表后，对每个结点 p 遍历其后的所有结点；若发现值相同则删除该后继并 free，否则继续后移。最后统计并输出。',
         referenceCode: String.raw`#include <stdio.h>
@@ -346,7 +386,7 @@ int main(void) {
     /* TODO: 建表、去重、输出 */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       }
     ]
   });

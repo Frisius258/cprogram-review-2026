@@ -34,13 +34,22 @@
           p('一行两个整数 L 和 R（2 ≤ L ≤ R ≤ 100000）。'),
           h3('输出格式'),
           p('按从小到大的顺序输出所有素数，每行最多 5 个，整数之间用一个空格分隔；所有素数输出完毕后，另起一行输出 `count=总数`。若区间内没有素数，直接输出 `count=0`。行末不得有空格。'),
+          h3('参考给分点'),
+          list([
+            "素数判定：is_prime 函数及 2 的边界（5 分）",
+            "区间遍历、素数计数与无解处理（4 分）",
+            "每行最多 5 个、空格与换行控制（4 分）",
+            "输出格式：末行 count=总数（2 分）",
+          ]),
           h3('数据范围'),
           list(['2 ≤ L ≤ R ≤ 100000', '时间限制 1.5 秒']),
           h3('提示'),
           p('先写一个 `is_prime` 函数；遍历区间时用 `count % 5` 控制换行。注意 1 不是素数，2 是最小的素数。')
         ],
         samples: [
-          { input: '10 30\n', output: '11 13 17 19 23\n29\ncount=6\n' }
+          {"input":"10 30\n","output":"11 13 17 19 23\n29\ncount=6","note":"常规区间：素数、计数与每行 5 个的换行"},
+          {"input":"2 2\n","output":"2\ncount=1","note":"下界单点：2 是最小素数"},
+          {"input":"14 16\n","output":"count=0","note":"无素数区间"},
         ],
         reference: '用试除法判断每个数是否为素数：从 2 到 sqrt(n) 逐个试除；若没有因子则是素数。输出时用计数器 count 控制每行 5 个，最后输出总数。',
         referenceCode: String.raw`#include <stdio.h>
@@ -76,7 +85,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'm2', num: 'M2', title: '矩阵转置与对角线', score: 20, difficulty: '基础+',
@@ -89,13 +98,22 @@ int main(void) {
           h3('输出格式'),
           p('输出 n 行、每行 m 个整数，表示转置矩阵；同一行整数之间用一个空格分隔，行末不得有空格。'),
           p('如果 m == n，在转置矩阵之后另起一行输出 `diag1=主对角线之和 diag2=副对角线之和`（按原矩阵计算）。'),
+          h3('参考给分点'),
+          list([
+            "转置矩阵的坐标映射与输出（8 分）",
+            "方阵判定与两条对角线求和（7 分）",
+            "1×1、非方阵等边界处理（3 分）",
+            "空格与换行格式（2 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ m, n ≤ 10', '矩阵元素绝对值不超过 1000']),
           h3('提示'),
           p('转置矩阵的第 j 行第 i 列是原矩阵的 a[i][j]。对角线判断仅当行数等于列数时进行。')
         ],
         samples: [
-          { input: '2 3\n1 2 3\n4 5 6\n', output: '1 4\n2 5\n3 6\n' }
+          {"input":"2 3\n1 2 3\n4 5 6\n","output":"1 4\n2 5\n3 6","note":"非方阵：只输出转置"},
+          {"input":"3 3\n1 2 3\n4 5 6\n7 8 9\n","output":"1 4 7\n2 5 8\n3 6 9\ndiag1=15 diag2=15","note":"方阵：转置后计算两条对角线"},
+          {"input":"1 1\n5\n","output":"5\ndiag1=5 diag2=5","note":"1×1 边界：两条对角线为同一元素"},
         ],
         reference: '按列优先输出即可得到转置矩阵：外层循环 j 从 0 到 n-1，内层循环 i 从 0 到 m-1。若 m==n，再遍历一次计算 a[i][i] 与 a[i][m-1-i] 之和。',
         referenceCode: String.raw`#include <stdio.h>
@@ -133,7 +151,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'm3', num: 'M3', title: '单词整理', score: 20, difficulty: '中等',
@@ -147,6 +165,13 @@ int main(void) {
           p('第一行：整理后的文本，<strong>保持原来的空格数量和位置</strong>。'),
           p('第二行：`words=单词数 letters=字母数`。'),
           p('第三行：`longest=最长的单词`；最长的单词按整理后的形式输出；若有多个等长，输出最先出现的一个。'),
+          h3('参考给分点'),
+          list([
+            "单词切分、首字母大写与其余小写（7 分）",
+            "保留原空格数量与位置（5 分）",
+            "单词数、字母数统计（4 分）",
+            "最长单词及并列时取最先出现者（4 分）",
+          ]),
           h3('数据范围'),
           list(['输入至少包含一个单词', '所有字符均为英文字母或空格']),
           h3('提示'),
@@ -154,7 +179,9 @@ int main(void) {
           note('格式说明', '输出中的多个空格具有语义；不得使用 `scanf("%s")` 读入后再以单个空格重构。')
         ],
         samples: [
-          { input: 'hELLO   wORLD this IS a Test\n', output: 'Hello   World This Is A Test\nwords=6 letters=21\nlongest=Hello\n' }
+          {"input":"hELLO   wORLD this IS a Test\n","output":"Hello   World This Is A Test\nwords=6 letters=21\nlongest=Hello","note":"大小写、连续空格、最长词并列"},
+          {"input":"one   two  THREE\n","output":"One   Two  Three\nwords=3 letters=11\nlongest=Three","note":"连续空格与大小写"},
+          {"input":"longestword short word\n","output":"Longestword Short Word\nwords=3 letters=20\nlongest=Longestword","note":"最长词唯一"},
         ],
         reference: '遍历每个字符：遇到字母就处理当前单词，第一个字母转大写，其余转小写；遇到空格就原样复制。处理单词时统计长度、字母数，并在单词结束时更新最长单词。',
         referenceCode: String.raw`#include <stdio.h>
@@ -207,7 +234,7 @@ int main(void) {
     /* TODO */
     return 0;
 }`,
-        testCount: 6
+        testCount: 10
       },
       {
         id: 'm4', num: 'M4', title: '学生成绩文件', score: 25, difficulty: '中等',
@@ -221,17 +248,22 @@ int main(void) {
           p('把排序后的每条记录输出到屏幕，同时也写入当前目录的 `result.txt`。每条记录一行：'),
           p('`学号 姓名 总分 平均分`'),
           p('其中平均分保留两位小数；不输出表头，行末不得有多余空格。'),
+          h3('参考给分点'),
+          list([
+            "文件读取与结构体数组存储（7 分）",
+            "总分、平均分计算及两位小数（6 分）",
+            "总分降序、总分相同按学号升序排序（7 分）",
+            "屏幕输出与 result.txt 同步写入（5 分）",
+          ]),
           h3('数据范围'),
           list(['1 ≤ N ≤ 100', '三科成绩均为 0–100']),
           h3('提示'),
           p('用 `struct` 保存每条记录，计算总分与平均分；排序可用冒泡或选择排序；读取和写文件时记得检查 `fopen` 返回值并 `fclose`。判题会同时检查屏幕输出和 `result.txt`。')
         ],
         samples: [
-          {
-            input: '4\n1001 Alice 90 85 80\n1002 Bob 78 92 88\n1003 Carol 95 90 92\n1004 David 70 70 70\n',
-            output: '1003 Carol 277 92.33\n1002 Bob 258 86.00\n1001 Alice 255 85.00\n1004 David 210 70.00\n',
-            note: '以上是 scores.txt 的内容；判题时会自动创建该文件，无需从标准输入读取。'
-          }
+          {"input":"4\n1001 Alice 90 85 80\n1002 Bob 78 92 88\n1003 Carol 95 90 92\n1004 David 70 70 70\n","output":"1003 Carol 277 92.33\n1002 Bob 258 86.00\n1001 Alice 255 85.00\n1004 David 210 70.00","note":"常规排序：总分与平均分","file":"scores.txt"},
+          {"input":"2\n1002 Bob 60 70 80\n1001 Alice 80 70 60\n","output":"1001 Alice 210 70.00\n1002 Bob 210 70.00","note":"总分相同按学号升序","file":"scores.txt"},
+          {"input":"1\n3001 Solo 100 100 100\n","output":"3001 Solo 300 100.00","note":"单条记录边界","file":"scores.txt"},
         ],
         reference: '定义结构体保存学号、姓名、总分、平均分。从 scores.txt 读入后两重循环排序（总分降序，总分相同按学号升序），然后同时向 stdout 和 result.txt 输出。',
         referenceCode: String.raw`#include <stdio.h>
@@ -296,7 +328,7 @@ int main(void) {
     /* TODO: 从 scores.txt 读入、排序、输出到屏幕和 result.txt */
     return 0;
 }`,
-        testCount: 5
+        testCount: 10
       },
       {
         id: 'm5', num: 'M5', title: '链表筛选与逆置', score: 20, difficulty: '中等+',
@@ -309,13 +341,22 @@ int main(void) {
           h3('输出格式'),
           p('第一行输出 `count=剩余结点数`。'),
           p('第二行按逆置后的顺序输出剩余结点的值，相邻整数之间用一个空格分隔；若链表为空，第二行输出 `empty`。'),
+          h3('参考给分点'),
+          list([
+            "尾插法建立单链表（5 分）",
+            "删除能被 3 整除的结点并释放内存（7 分）",
+            "链表原地逆置（5 分）",
+            "空表、计数与输出格式（3 分）",
+          ]),
           h3('数据范围'),
           list(['输入整数个数不超过 1000', '0 也能被 3 整除，也要删除']),
           h3('提示'),
           p('链表结点用 `malloc` 分配；删除时保存 next 再 `free`；逆置用 pre/cur/next 三个指针。不得先存入数组再输出，本题旨在考查链表操作。')
         ],
         samples: [
-          { input: '12 5 9 7 15 8 -1\n', output: 'count=3\n8 7 5\n' }
+          {"input":"12 5 9 7 15 8 -1\n","output":"count=3\n8 7 5","note":"删除能被 3 整除的结点并逆置"},
+          {"input":"3 6 9 -1\n","output":"count=0\nempty","note":"所有结点都被删除，输出空表"},
+          {"input":"-1\n","output":"count=0\nempty","note":"空输入边界"},
         ],
         reference: '创建时维护 head/tail；遍历删除时维护前驱 pre，删除头结点要更新 head；逆置用三指针法；最后遍历计数并输出。',
         referenceCode: String.raw`#include <stdio.h>
@@ -404,7 +445,7 @@ int main(void) {
     /* TODO: 建表、删除 3 的倍数、逆置、输出 */
     return 0;
 }`,
-        testCount: 7
+        testCount: 10
       }
     ]
   };
