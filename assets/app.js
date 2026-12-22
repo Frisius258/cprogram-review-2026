@@ -283,6 +283,7 @@
     }
     if (h === '#/cards') return { name: 'cards' };
     if (h === '#/wrong') return { name: 'wrong' };
+    if (h === '#/resources') return { name: 'resources' };
     return { name: 'home' };
   }
 
@@ -333,7 +334,8 @@
       title: '学习工具',
       items: [
         { href: '#/cards', num: '卡', title: '复习闪卡', id: 'cards' },
-        { href: '#/wrong', num: '错', title: '错题本', id: 'wrong' }
+        { href: '#/wrong', num: '错', title: '错题本', id: 'wrong' },
+        { href: '#/resources', num: '资', title: '资料链接', id: 'resources' }
       ]
     });
     toc.innerHTML = groups.map((g) => {
@@ -355,6 +357,7 @@
       if (found) activeKeys.add('machine:' + found.set.id);
     } else if (route.name === 'cards') activeKeys.add('cards');
     else if (route.name === 'wrong') activeKeys.add('wrong');
+    else if (route.name === 'resources') activeKeys.add('resources');
     $$('.toc-link', toc).forEach((a) => {
       a.classList.toggle('active', activeKeys.has(a.dataset.toc));
     });
@@ -410,6 +413,8 @@
           <a class="rail-btn" href="#/written">笔试预测</a>
           <a class="rail-btn" href="#/machine/m1">机考预测</a>
           <a class="rail-btn" href="#/cards">复习闪卡</a>
+          <a class="rail-btn" href="#/wrong">错题本</a>
+          <a class="rail-btn" href="#/resources">资料链接</a>
         </div>
       </div>
       <div class="rail-card">
@@ -433,6 +438,7 @@
     }
     if (route.name === 'cards') return '复习闪卡';
     if (route.name === 'wrong') return '错题本';
+    if (route.name === 'resources') return '资料链接';
     return '';
   }
 
@@ -531,6 +537,7 @@
       }
       if (parsed.hash === '#/cards') return { name: 'cards' };
       if (parsed.hash === '#/wrong') return { name: 'wrong' };
+      if (parsed.hash === '#/resources') return { name: 'resources' };
       const m = /^#\/chapter\/([\w-]+)$/.exec(parsed.hash);
       if (m) return { name: 'chapter', id: m[1] };
     } catch (e) { /* ignore */ }
@@ -540,6 +547,8 @@
   function renderRailChapter(ch, headings) {
     const pct = progressPct();
     const done = !!state.read[ch.id];
+    const isLast = chapters.length && ch.id === chapters[chapters.length - 1].id;
+    const readHint = done ? '本章已读' : (isLast ? '返回首页时自动标记' : '进入下一章时自动标记');
     const links = headings.map((h) => `<li><a href="#/chapter/${ch.id}" data-scroll="${h.id}">${esc(h.text)}</a></li>`).join('');
     rail.innerHTML = `
       <div class="rail-card">
@@ -550,7 +559,7 @@
         <h3>阅读进度</h3>
         <div class="ring-wrap">
           <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
-          <div class="ring-copy"><strong>${chapters.filter((c) => state.read[c.id]).length} / ${chapters.length} 章</strong><small>${done ? '本章已标记' : '读完记得标记'}</small></div>
+          <div class="ring-copy"><strong>${chapters.filter((c) => state.read[c.id]).length} / ${chapters.length} 章</strong><small>${readHint}</small></div>
         </div>
       </div>
       <div class="rail-card">
@@ -562,6 +571,88 @@
           <a class="rail-btn" href="#/written">笔试预测</a>
         </div>
       </div>`;
+  }
+
+  function resourceBaseUrl() {
+    return ((window.RESOURCES && window.RESOURCES.siteUrl) || 'https://share.feixu.site/').replace(/\/+$/, '') + '/';
+  }
+
+  function resourceFolderUrl() {
+    const data = window.RESOURCES || {};
+    const parts = data.folderParts || ['计算机类', '计算机程序设计'];
+    return resourceBaseUrl() + parts.map(encodeURIComponent).join('/') + '/';
+  }
+
+  function resourceFileUrl(name) {
+    const data = window.RESOURCES || {};
+    const parts = [...(data.folderParts || ['计算机类', '计算机程序设计']), name];
+    return resourceBaseUrl() + parts.map(encodeURIComponent).join('/');
+  }
+
+  function formatResourceBytes(bytes) {
+    const n = Number(bytes) || 0;
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+
+  function renderRailResources(total) {
+    const data = window.RESOURCES || {};
+    rail.innerHTML = `
+      <div class="rail-card"><h3>资料概览</h3><ul class="rail-list">
+        <li>${total} 份已知资料</li>
+        <li>来源：我的科大课程资料站</li>
+        <li>资料站最新上传：${esc(data.latestUpload || '—')}</li>
+        <li>目录快照：${esc(data.snapshot || '—')}</li>
+      </ul></div>
+      <div class="rail-card"><h3>相关入口</h3><div class="rail-actions">
+        <a class="rail-btn" href="${resourceFolderUrl()}" target="_blank" rel="noopener noreferrer">资料目录</a>
+        <a class="rail-btn" href="#/chapter/ch0">课程导论</a>
+        <a class="rail-btn" href="#/written">笔试预测</a>
+        <a class="rail-btn" href="#/machine/m1">机考预测</a>
+      </div></div>`;
+  }
+
+  function renderResources() {
+    const data = window.RESOURCES;
+    if (!data || !Array.isArray(data.groups)) {
+      view.innerHTML = '<div class="paper empty-state"><strong>资料链接尚未载入</strong></div>';
+      return;
+    }
+    const total = data.groups.reduce((n, g) => n + ((g.items || []).length), 0);
+    const groupsHtml = data.groups.map((group) => {
+      const items = (group.items || []).map((item) => `
+        <a class="resource-item" href="${resourceFileUrl(item.name)}" target="_blank" rel="noopener noreferrer" title="${esc(item.name)}">
+          <span class="resource-kind">${esc(item.format || '')}</span>
+          <span class="resource-name">${esc(item.name)}${item.note ? `<small class="resource-note">${esc(item.note)}</small>` : ''}</span>
+          <span class="resource-size">${esc(formatResourceBytes(item.bytes))}</span>
+          <span class="resource-arrow" aria-hidden="true">↗</span>
+        </a>`).join('');
+      return `<section class="resource-group" id="res-${esc(group.id || '')}">
+        <div class="resource-group-head"><h2>${esc(group.title)}</h2><span class="resource-count">${(group.items || []).length} 份</span></div>
+        <p class="resource-group-desc">${esc(group.desc || '')}</p>
+        <div class="resource-list">${items}</div>
+      </section>`;
+    }).join('');
+    view.innerHTML = `<div class="page"><article class="paper resource-page">
+      <div class="eyebrow">Resource links</div>
+      <h1 class="page-title">资料链接</h1>
+      <p class="page-sub">所有已知的计算机程序设计课程资料集中于此，按类别排列。链接指向外部资料站，文件内容本站未作修改。</p>
+      <div class="callout">
+        <div class="callout-title">主资料站</div>
+        <p>“我的科大课程资料站”的 <strong>计算机类 / 计算机程序设计</strong> 目录。本页目录快照时间为 ${esc(data.snapshot || '—')}，资料站最新上传时间约为 ${esc(data.latestUpload || '—')}。</p>
+        <div class="resource-actions">
+          <a class="btn small teal" href="${resourceFolderUrl()}" target="_blank" rel="noopener noreferrer">打开资料目录 ↗</a>
+          <a class="btn small ghost" href="${esc(data.siteUrl || 'https://share.feixu.site/')}" target="_blank" rel="noopener noreferrer">资料站首页 ↗</a>
+        </div>
+      </div>
+      ${groupsHtml}
+      <div class="resource-footnote">
+        共 ${total} 份资料。文件名中的“程序设计Ⅰ”“程序设计基础与实验”为旧课程名称，内容与本课程相关；部分资料为扫描件或旧版 Word 文档。机考历年真题未公开，本站机考卷为模拟题。若链接失效，可在主资料站目录中按文件名查找。
+      </div>
+    </article></div>`;
+    renderRailResources(total);
+    document.title = '资料链接 · 计算机程序设计复习';
   }
 
   function quizRecord(q) {
@@ -667,7 +758,6 @@
     const prev = chapters[info.i - 1];
     const next = chapters[info.i + 1];
     const { html, headings } = renderBlocks(ch.blocks, { id: ch.id });
-    const read = !!state.read[ch.id];
     view.innerHTML = `<article class="paper chapter">
       <header class="chapter-head">
         <div class="chapter-part">${esc(ch.part)} · 第 ${esc(ch.num)} 章</div>
@@ -680,13 +770,9 @@
       </header>
       <div class="prose">${html}</div>
       ${renderQuizSection(ch)}
-      <footer class="chapter-footer">
-        <button class="btn small ${read ? 'teal' : 'soft'} read-flag" type="button" data-toggle-read="${esc(ch.id)}">${read ? '✓ 已读本章' : '标记本章已读'}</button>
-        <span style="color:var(--muted);font-size:.74rem">读完这一章，记得做下面的自测</span>
-      </footer>
       <nav class="chapter-nav">
         ${prev ? `<a href="#/chapter/${prev.id}" class="prev-chapter"><small>← 上一章</small><strong>${esc(prev.num)} ${esc(prev.title)}</strong></a>` : '<span></span>'}
-        ${next ? `<a href="#/chapter/${next.id}" class="next-chapter" data-mark-read="${esc(ch.id)}"><small>下一章 →</small><strong>${esc(next.num)} ${esc(next.title)}</strong></a>` : '<span></span>'}
+        ${next ? `<a href="#/chapter/${next.id}" class="next-chapter" data-mark-read="${esc(ch.id)}"><small>下一章 →</small><strong>${esc(next.num)} ${esc(next.title)}</strong></a>` : `<a href="#/home" class="next-chapter" data-mark-read="${esc(ch.id)}"><small>全书完成 →</small><strong>返回首页</strong></a>`}
       </nav>
     </article>`;
     renderRailChapter(ch, headings);
@@ -894,6 +980,14 @@
         text: [p.title, ...(p.tags || []), blocksToPlain(p.blocks), p.reference || '', p.referenceCode || '', ...(p.samples || []).flatMap((s) => [s.input, s.output])].join(' ').replace(/\s+/g, ' ')
       });
     });
+    if (window.RESOURCES && Array.isArray(window.RESOURCES.groups)) {
+      const resourceText = window.RESOURCES.groups.map((g) => `${g.title} ${g.desc || ''} ${(g.items || []).map((i) => i.name).join(' ')}`).join(' ');
+      docs.push({
+        id: 'resources', route: '#/resources',
+        title: '资料链接', label: '资料 · 课程资料站',
+        text: `资料链接 课程资料 历年试卷 复习资料 答案 题库 ${resourceText}`
+      });
+    }
     return docs.map((d) => ({ ...d, plain: stripMarkup(d.text).replace(/\s+/g, ' ').trim() }));
   }
 
@@ -1818,6 +1912,7 @@
     else if (route.name === 'machine') renderMachine(route.problemId);
     else if (route.name === 'cards') renderCards();
     else if (route.name === 'wrong') renderWrong();
+    else if (route.name === 'resources') renderResources();
     else renderHome();
     buildTOC();
     updateTOCActive(route);
@@ -1889,16 +1984,6 @@
     const sr = t.closest('.search-result');
     if (sr) { searchGo(sr.dataset.route, sr.dataset.query || ''); return; }
 
-    const readBtn = t.closest('[data-toggle-read]');
-    if (readBtn) {
-      const id = readBtn.dataset.toggleRead;
-      state.read[id] = !state.read[id];
-      saveState();
-      updateTopProgress();
-      buildTOC();
-      render();
-      return;
-    }
     const nextLink = t.closest('.next-chapter[data-mark-read]');
     if (nextLink) {
       state.read[nextLink.dataset.markRead] = true;
