@@ -485,7 +485,7 @@
         </section>
 
         ${last ? `<section class="home-section"><a class="continue-card" href="${last}" style="text-decoration:none">
-          <div><strong>继续上次阅读：${esc(lastTitle)}</strong><small>进度保存在本机浏览器中</small></div>
+          <div><strong>继续上次阅读：${esc(lastTitle)}</strong></div>
           <span class="btn small soft">继续 →</span>
         </a></section>` : ''}
 
@@ -496,7 +496,7 @@
             <a class="home-card" href="#/chapter/ch6"><span class="hc-icon">02</span><strong>系统级编程</strong><p>指针、字符串、结构体链表与文件操作是历年试卷的主要组成部分。</p><span class="hc-arrow">进入第 06 章 →</span></a>
             <a class="home-card" href="#/written"><span class="hc-icon">03</span><strong>模拟测试</strong><p>共 ${wCount} 套笔试与 ${mCount} 套机考，均限时 120 分钟；机考可在页面内编译运行并提交判题。</p><span class="hc-arrow">打开笔试预测卷 →</span></a>
             <a class="home-card" href="#/cards"><span class="hc-icon">04</span><strong>闪卡复习</strong><p>考前回顾核心概念，包括指针与数组、static、文件模式及链表操作。</p><span class="hc-arrow">打开闪卡 →</span></a>
-            <a class="home-card" href="#/wrong"><span class="hc-icon">05</span><strong>错题回顾</strong><p>章节自测与笔试预测卷中答错的题会自动收入错题本。</p><span class="hc-arrow">打开错题本 →</span></a>
+            <a class="home-card" href="#/wrong"><span class="hc-icon">05</span><strong>错题回顾</strong><p>汇总章节自测与笔试预测卷中的错题。</p><span class="hc-arrow">打开错题本 →</span></a>
             <a class="home-card" href="#/machine/m1"><span class="hc-icon">06</span><strong>上机练习</strong><p>5 道完整程序题，覆盖素数、矩阵、字符串、结构体与文件、链表。</p><span class="hc-arrow">打开机考预测卷 →</span></a>
           </div>
         </section>
@@ -546,9 +546,6 @@
 
   function renderRailChapter(ch, headings) {
     const pct = progressPct();
-    const done = !!state.read[ch.id];
-    const isLast = chapters.length && ch.id === chapters[chapters.length - 1].id;
-    const readHint = done ? '本章已读' : (isLast ? '返回首页时自动标记' : '进入下一章时自动标记');
     const links = headings.map((h) => `<li><a href="#/chapter/${ch.id}" data-scroll="${h.id}">${esc(h.text)}</a></li>`).join('');
     rail.innerHTML = `
       <div class="rail-card">
@@ -559,7 +556,7 @@
         <h3>阅读进度</h3>
         <div class="ring-wrap">
           <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
-          <div class="ring-copy"><strong>${chapters.filter((c) => state.read[c.id]).length} / ${chapters.length} 章</strong><small>${readHint}</small></div>
+          <div class="ring-copy"><strong>${chapters.filter((c) => state.read[c.id]).length} / ${chapters.length} 章</strong><small>已读章节</small></div>
         </div>
       </div>
       <div class="rail-card">
@@ -744,7 +741,7 @@
     const scoreText = checked.length ? `已作答 ${checked.length}/${qs.length}，答对 ${correct}` : `共 ${qs.length} 题`;
     return `<section class="quiz-wrap" id="quiz-${esc(chapter.id)}">
       <div class="quiz-head"><h2>章节自测</h2><span class="quiz-score" data-quiz-score="${esc(chapter.id)}">${scoreText}</span></div>
-      <p style="color:var(--muted);font-size:.82rem;margin:0 0 8px">点击选项后提交本题；答错的题会自动收入错题本，可重复作答。</p>
+      <p style="color:var(--muted);font-size:.82rem;margin:0 0 8px">点击选项后提交本题。</p>
       ${qs.map((q, i) => renderQuizQuestion(chapter, q, i)).join('')}
       <div class="quiz-actions"><button class="btn small ghost" type="button" data-reset-quiz="${esc(chapter.id)}">重做本章</button></div>
     </section>`;
@@ -897,7 +894,7 @@
 
   function renderRailWrong() {
     rail.innerHTML = `
-      <div class="rail-card"><h3>错题本</h3><p class="rail-quote">共 ${state.wrong.length} 条记录。答对后可手动移除，也可保留至考前。</p></div>
+      <div class="rail-card"><h3>错题本</h3><p class="rail-quote">共 ${state.wrong.length} 条记录。</p></div>
       <div class="rail-card"><h3>切换</h3><div class="rail-actions"><a class="rail-btn" href="#/cards">复习闪卡</a><a class="rail-btn" href="#/chapter/ch10">自检清单</a><a class="rail-btn" href="#/written">笔试预测</a><a class="rail-btn" href="#/home">回到封面</a></div></div>`;
   }
 
@@ -934,7 +931,7 @@
     view.innerHTML = `<div class="page"><div class="paper">
       <div class="eyebrow">Mistake notebook</div>
       <h1 class="page-title">错题本</h1>
-      <p class="page-sub">章节自测与笔试预测卷中的错误会自动收入。若此处为空，表示当前没有错题记录，或尚未提交自测。</p>
+      <p class="page-sub">章节自测与笔试预测卷中的错题。</p>
       ${items.length ? items.join('') : `<div class="empty-state"><strong>当前没有错题记录</strong><p>请先完成章节自测或笔试预测卷。</p><div class="cover-actions" style="justify-content:center"><a class="btn small teal" href="#/written">打开笔试预测卷</a><a class="btn small ghost" href="#/chapter/ch0">先读课程导论</a></div></div>`}
       <div class="print-btn-row"><button class="btn small ghost" type="button" onclick="window.print()">打印错题</button></div>
     </div></div>`;
@@ -1380,7 +1377,6 @@
   function renderRailMachine(p, set) {
     rail.innerHTML = `
       <div class="rail-card"><h3>本题信息</h3><ul class="rail-list"><li>${esc(set.label || '机考卷')} · ${esc(p.num)} ${esc(p.title)}</li><li>${p.score} 分 · ${esc(p.difficulty)}</li><li>${p.testCount || 0} 组测试点（其中 ${(p.samples || []).length} 组样例）</li></ul></div>
-      <div class="rail-card"><h3>机考注意事项</h3><ul class="rail-list"><li>输出格式严格按题目：空格、换行、大小写都算。</li><li>题目要求读写当前目录文件时，判题会自动准备相应文件。</li><li>使用 C11；程序中不得打印题目未要求的提示语。</li></ul></div>
       <div class="rail-card"><h3>操作</h3><div class="rail-actions"><button class="rail-btn" type="button" data-toggle-solution>参考代码</button><button class="rail-btn" type="button" data-reset-code>重置代码</button><a class="rail-btn" href="#/written">笔试预测</a><a class="rail-btn" href="#/wrong">错题本</a></div></div>`;
   }
 
@@ -1392,14 +1388,12 @@
     judgeAvailable = !!on;
     $$('[data-judge]').forEach((b) => {
       b.disabled = !judgeAvailable;
-      b.title = judgeAvailable ? '' : '当前环境未启用判题服务；请通过本地服务器或静态托管访问';
+      b.title = judgeAvailable ? '' : '当前环境未启用判题服务';
     });
   }
 
   function staticJudgeStatus() {
-    return staticJudgeLoaded
-      ? '静态判题器已就绪（浏览器内编译）'
-      : '静态判题器可用；首次使用需加载浏览器内编译器（约 30 MB）';
+    return staticJudgeLoaded ? '静态判题器已就绪' : '静态判题器可用（首次加载较慢）';
   }
 
   function updateJudgeStatus(text, kind) {
@@ -1420,7 +1414,7 @@
       setJudgeAvailability(ok);
     };
     if (location.protocol === 'file:') {
-      finish('none', false, '当前以文件方式打开；请通过本地服务器或静态托管访问以启用判题');
+      finish('none', false, '请通过本地服务器或静态托管访问以启用判题');
       return;
     }
     if (location.hostname.endsWith('.github.io')) {
@@ -1432,9 +1426,9 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       if (j.gcc) finish('server', true, '判题服务在线（gcc 可用）');
-      else finish('static', true, staticJudgeLoaded ? staticJudgeStatus() : '未找到本机 gcc，改用浏览器内静态判题器');
+      else finish('static', true, staticJudgeStatus());
     } catch (e) {
-      finish('static', true, staticJudgeLoaded ? staticJudgeStatus() : '未检测到本地判题服务，使用浏览器内静态判题器');
+      finish('static', true, staticJudgeStatus());
     }
   }
 
@@ -1473,6 +1467,10 @@
         if (msg.type === 'progress') {
           const pct = Math.max(0, Math.min(100, Math.round((Number(msg.value) || 0) * 100)));
           updateJudgeStatus('正在加载静态判题器 ' + pct + '%', '');
+          const out = document.getElementById('judgeOutput');
+          if (out && out.classList.contains('show')) {
+            out.innerHTML = `<div class="judge-summary"><strong>正在加载静态判题器 ${pct}%</strong><span class="chip">首次约 30 MB，通常 10–30 秒</span></div>`;
+          }
           return;
         }
         if (msg.type === 'ready') {
@@ -1481,7 +1479,7 @@
             resolve();
           }
           staticJudgeLoaded = true;
-          updateJudgeStatus('静态判题器已就绪（浏览器内编译）', 'on');
+          updateJudgeStatus('静态判题器已就绪', 'on');
           return;
         }
         if (msg.id && staticPending.has(msg.id)) {
@@ -1869,9 +1867,9 @@
             <div class="prose problem-desc">${blocks}</div>
             <div class="samples-title" style="margin-top:16px;font-weight:700;font-size:.86rem;color:var(--ink)">测试样例</div>
             ${samples}
-            <div class="samples-note">提交判题共 ${p.testCount || 10} 组测试点；以上展示 ${sampleItems.length} 组代表性样例，覆盖主要给分点与边界情况。所有测试数据均保持较小规模，便于手工模拟。</div>
+            <div class="samples-note">提交判题共 ${p.testCount || 10} 组测试点；以上为 ${sampleItems.length} 组代表样例。</div>
             <div class="editor-card">
-              <div class="editor-bar"><span class="lang-label">C11</span><span>main.c</span><span class="editor-hint">Tab 缩进 · 自动配对 · Ctrl+Enter 运行样例</span></div>
+              <div class="editor-bar"><span class="lang-label">C11</span><span>main.c</span><span class="editor-hint">Tab 缩进 · Ctrl+Enter 运行样例</span></div>
               <div class="editor-wrap">
                 <pre class="editor-gutter" id="editorGutter">${esc(gutterLines)}</pre>
                 <div class="editor-surface">
@@ -1892,7 +1890,7 @@
               <div class="callout tip"><div class="callout-title">思路</div><p>${inline(p.reference || '')}</p></div>
               ${codeBlock('参考代码', p.referenceCode || '')}
             </div>
-            <p class="problem-footnote">判题只运行所提交的代码。本地服务模式使用本机 gcc；GitHub Pages 等静态托管在浏览器内加载 WebAssembly 版 Clang（首次约 30 MB）并在此运行。两种模式都会准备题目要求的输入文件，并检查屏幕输出与输出文件。</p>
+            <p class="problem-footnote">静态版首次使用需加载约 30 MB 编译器，通常需要 10–30 秒；加载完成后会复用。</p>
           </div>
         </div>
       </div>
@@ -1975,7 +1973,12 @@
     }
     state.machine.code[p.id] = code;
     saveState();
-    if (out) { out.classList.add('show'); out.innerHTML = `<div class="judge-summary"><strong>${mode === 'sample' ? '正在运行样例…' : '正在提交判题…'}</strong>${judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : ''}</div>`; }
+    if (out) {
+      const loadingStatic = judgeMode === 'static' && !staticJudgeLoaded;
+      const initialStatus = loadingStatic ? '正在加载静态判题器…' : (mode === 'sample' ? '正在运行样例…' : '正在提交判题…');
+      out.classList.add('show');
+      out.innerHTML = `<div class="judge-summary"><strong>${initialStatus}</strong>${loadingStatic ? '<span class="chip">首次约 30 MB，通常 10–30 秒</span>' : (judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : '')}</div>`;
+    }
     judgeBusy = true;
     const btns = [document.getElementById('runSampleBtn'), document.getElementById('submitCodeBtn')];
     btns.forEach((b) => { if (b) b.disabled = true; });
