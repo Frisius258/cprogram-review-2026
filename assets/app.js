@@ -1,4 +1,4 @@
-/* 计算机程序设计 · 2026 Fall 复习电子书 应用逻辑（核心） */
+/* 计算机程序设计 · 2026 Fall 学期总复习 应用逻辑（核心） */
 (() => {
   'use strict';
   const BOOK = window.BOOK || { meta: {}, chapters: [] };
@@ -521,7 +521,7 @@
         </section>
       </div>`;
     renderRailHome();
-    document.title = '计算机程序设计 · 2026 Fall 复习电子书';
+    document.title = '计算机程序设计 · 2026 Fall 学期总复习';
   }
 
   function routeStateFromHash(hash) {

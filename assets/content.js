@@ -1,4 +1,4 @@
-/* 计算机程序设计 · 2026 Fall 复习电子书内容
+/* 计算机程序设计 · 2026 Fall 学期总复习内容
    所有正文为原创整理；参考依据为公开课程资料与历年试卷的分析。 */
 (() => {
   const p = (text) => ({ type: 'p', text });
@@ -1487,7 +1487,7 @@ int is_palindrome(char *s) {
     meta: {
       title: '计算机程序设计',
       subtitle: '从 C 语言到计算思维',
-      edition: '2026 Fall 复习电子书',
+      edition: '2026 Fall 学期总复习',
       updated: '2026-12-16',
       sourceNote: '基于公开课程资料与历年试卷整理；预测卷为学习用途，非官方命题。',
       chapters: chapters.length
