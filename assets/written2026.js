@@ -148,7 +148,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-1-s10",
             "type": "single",
             "marks": 2,
-            "stem": "以下调用 `scanf` 函数给变量 `a` 输入数值的方法是错误的，其原因是（ ）。\n\n`int main() {\n    int a, *p, *q, b; p = &a;\n    printf(\"input a:\");\n    scanf(\"%d\", *p);\n    ......\n}`",
+            "stem": "以下调用 `scanf` 函数给变量 `a` 输入数值的方法是错误的，其原因是（ ）。",
             "options": [
               "`*p` 表示的是指针变量 p 的地址",
               "`*p` 表示的是变量 a 的值，而不是变量 a 的地址",
@@ -156,7 +156,8 @@ window.EXAMS.writtenSets.push(...[
               "`*p` 只能用来说明 p 是一个指针变量"
             ],
             "answer": 1,
-            "explain": "p 指向 a 的地址，*p 是取这个地址里的内容"
+            "explain": "p 指向 a 的地址，*p 是取这个地址里的内容",
+            "code": "int main() {\n    int a, *p, *q, b; p = &a;\n    printf(\"input a:\");\n    scanf(\"%d\", *p);\n    ......\n}"
           }
         ]
       },
@@ -290,7 +291,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-1-f7",
             "type": "fill",
             "marks": 2,
-            "stem": "若定义 i，j 为 `int` 型，则以下程序段中内循环体的执行次数为____。\n\n`for (i = 5; i; i--) {\n    for (j = 0; j < 4; j++) { ... }\n}`",
+            "stem": "若定义 i，j 为 `int` 型，则以下程序段中内循环体的执行次数为____。",
             "blanks": [
               {
                 "id": "w2026-1-f7-1",
@@ -301,13 +302,14 @@ window.EXAMS.writtenSets.push(...[
                 ]
               }
             ],
-            "explain": ""
+            "explain": "",
+            "code": "for (i = 5; i; i--) {\n    for (j = 0; j < 4; j++) { ... }\n}"
           },
           {
             "id": "w2026-1-f8",
             "type": "fill",
             "marks": 2,
-            "stem": "设有定义语句\n\n`struct {\n    int x;\n    int y;\n} d[2] = {{1, 3}, {2, 7}};`\n\n则 `printf(\"%d\\n\", d[0].y / d[0].x * d[1].x)` 的输出是____。",
+            "stem": "设有定义语句",
             "blanks": [
               {
                 "id": "w2026-1-f8-1",
@@ -318,7 +320,9 @@ window.EXAMS.writtenSets.push(...[
                 ]
               }
             ],
-            "explain": ""
+            "explain": "",
+            "code": "struct {\n    int x;\n    int y;\n} d[2] = {{1, 3}, {2, 7}};",
+            "stemAfter": "则 `printf(\"%d\\n\", d[0].y / d[0].x * d[1].x)` 的输出是____。"
           }
         ]
       },
@@ -1015,7 +1019,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-3-s14",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`int a[2][3] = {0,1,2,3,4,5};\nint *p = a[0];\nprintf(\"%d\", p[3]);`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "2",
               "3",
@@ -1023,13 +1027,14 @@ window.EXAMS.writtenSets.push(...[
               "5"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "int a[2][3] = {0,1,2,3,4,5};\nint *p = a[0];\nprintf(\"%d\", p[3]);"
           },
           {
             "id": "w2026-3-s15",
             "type": "single",
             "marks": 1,
-            "stem": "若有定义：\n\n`struct student {\n    int num;\n    char name[16];\n}stu, *p=&stu;`\n\n则能够正确输入 `stu` 中 `num` 和 `name` 成员的语句是（ ）。",
+            "stem": "若有定义：",
             "options": [
               "`scanf(\"%d%s\", stu.num, &stu.name);`",
               "`scanf(\"%d%s\", &stu.num, stu.name);`",
@@ -1037,7 +1042,9 @@ window.EXAMS.writtenSets.push(...[
               "`scanf(\"%d%s\", &p.num, &p.name);`"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "struct student {\n    int num;\n    char name[16];\n}stu, *p=&stu;",
+            "stemAfter": "则能够正确输入 `stu` 中 `num` 和 `name` 成员的语句是（ ）。"
           },
           {
             "id": "w2026-3-s16",
@@ -1071,7 +1078,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-3-s18",
             "type": "single",
             "marks": 1,
-            "stem": "若有程序如下：\n\n`void swap(int* x, int* y){\n    int *t;\n    t=x, x=y, y=t;\n}\nint main(){\n    int a=3, b=4;\n    swap(&a, &b);\n    printf(\"%d,%d\", a, b);\n}`\n\n则程序的输出为（ ）。",
+            "stem": "若有程序如下：",
             "options": [
               "3,3",
               "3,4",
@@ -1079,7 +1086,9 @@ window.EXAMS.writtenSets.push(...[
               "4,3"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "void swap(int* x, int* y){\n    int *t;\n    t=x, x=y, y=t;\n}\nint main(){\n    int a=3, b=4;\n    swap(&a, &b);\n    printf(\"%d,%d\", a, b);\n}",
+            "stemAfter": "则程序的输出为（ ）。"
           },
           {
             "id": "w2026-3-s19",
@@ -1113,7 +1122,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-3-s21",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`void fun(int *p, int n) {\n    int i,t;\n    for(i=0;i<n/2;i++){\n        t=*(p+i);\n        p[i]=p[n-1-i];\n        *(p+n-1-i)=t;}\n}\nint main() {\n    int i,a[10]={9,8,7,6,5,4,3,2,1,0};\n    fun(a,10);\n    printf(\"%3d\",a[5]);\n}`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "5",
               "6",
@@ -1121,7 +1130,8 @@ window.EXAMS.writtenSets.push(...[
               "7"
             ],
             "answer": 0,
-            "explain": ""
+            "explain": "",
+            "code": "void fun(int *p, int n) {\n    int i,t;\n    for(i=0;i<n/2;i++){\n        t=*(p+i);\n        p[i]=p[n-1-i];\n        *(p+n-1-i)=t;}\n}\nint main() {\n    int i,a[10]={9,8,7,6,5,4,3,2,1,0};\n    fun(a,10);\n    printf(\"%3d\",a[5]);\n}"
           },
           {
             "id": "w2026-3-s22",
@@ -1141,7 +1151,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-3-s23",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`int DigitSum(int n){\n    if(n/10 == 0) {\n        return n;\n    } else {\n        return DigitSum(n/10)+n%10;\n    }\n}\nint main (){\n    int number=1234;\n    printf(\"%d\",DigitSum(number));\n    printf(\"\\n\");\n}`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "1234",
               "4321",
@@ -1149,13 +1159,14 @@ window.EXAMS.writtenSets.push(...[
               "24"
             ],
             "answer": 2,
-            "explain": ""
+            "explain": "",
+            "code": "int DigitSum(int n){\n    if(n/10 == 0) {\n        return n;\n    } else {\n        return DigitSum(n/10)+n%10;\n    }\n}\nint main (){\n    int number=1234;\n    printf(\"%d\",DigitSum(number));\n    printf(\"\\n\");\n}"
           },
           {
             "id": "w2026-3-s24",
             "type": "single",
             "marks": 1,
-            "stem": "若有程序片段如下：\n\n`int **p, i, j;\np = (int **)malloc(10*sizeof(int **));\nfor (i=0; i<10; i++) {\n    *(p+i) = (int *)malloc(5*sizeof(int));\n    for (j=0; j<5; j++) {\n        *(*(p+i)+j) = i*10+j;\n    }\n}`\n\n则上述程序片段执行结束后，`(*(p[4]+2))/(*(p[2]+4))` 的值是（ ）。",
+            "stem": "若有程序片段如下：",
             "options": [
               "0",
               "1",
@@ -1163,7 +1174,9 @@ window.EXAMS.writtenSets.push(...[
               "3"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "int **p, i, j;\np = (int **)malloc(10*sizeof(int **));\nfor (i=0; i<10; i++) {\n    *(p+i) = (int *)malloc(5*sizeof(int));\n    for (j=0; j<5; j++) {\n        *(*(p+i)+j) = i*10+j;\n    }\n}",
+            "stemAfter": "则上述程序片段执行结束后，`(*(p[4]+2))/(*(p[2]+4))` 的值是（ ）。"
           }
         ]
       },
@@ -1378,7 +1391,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-3-f6",
             "type": "fill",
             "marks": 4,
-            "stem": "以下程序段运行后，输出结果应为：____ ____。\n\n`char x = 100, y = 200;\ndo {\n    x = x + y, y = x - y, x = x - y;\n} while (0);\nprintf(\"%d %d\\n\", x, y);`",
+            "stem": "以下程序段运行后，输出结果应为：____ ____。",
             "blanks": [
               {
                 "id": "w2026-3-f6-1",
@@ -1397,7 +1410,8 @@ window.EXAMS.writtenSets.push(...[
                 ]
               }
             ],
-            "explain": "参考答案：(6) -56，(7) 100。按 8 位有符号 `char` 计算（`y` 的初值 200 会转换为 -56）：依次执行后 `x` 先变为 44，`y` 变为 100，`x` 最后变为 -56；输出顺序为先 `x` 后 `y`。"
+            "explain": "参考答案：(6) -56，(7) 100。按 8 位有符号 `char` 计算（`y` 的初值 200 会转换为 -56）：依次执行后 `x` 先变为 44，`y` 变为 100，`x` 最后变为 -56；输出顺序为先 `x` 后 `y`。",
+            "code": "char x = 100, y = 200;\ndo {\n    x = x + y, y = x - y, x = x - y;\n} while (0);\nprintf(\"%d %d\\n\", x, y);"
           },
           {
             "id": "w2026-3-f7",
@@ -1801,7 +1815,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-s5",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序所表示的分段函数是（ ）。\n\n`int main() {\n    int x,y;\n    scanf(\"%d\",&x);\n    y=x>=0?2*x+1:0;\n    printf(\"x=%d:f(x)=%d\",x,y);\n}`",
+            "stem": "以下程序所表示的分段函数是（ ）。",
             "options": [
               "f(x) = { 0 (x ≤ 0)，2x + 1 (x > 0) }",
               "f(x) = { 0 (x ≥ 0)，2x + 1 (x < 0) }",
@@ -1809,7 +1823,8 @@ window.EXAMS.writtenSets.push(...[
               "f(x) = { 0 (x < 0)，2x + 1 (x ≥ 0) }"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "int main() {\n    int x,y;\n    scanf(\"%d\",&x);\n    y=x>=0?2*x+1:0;\n    printf(\"x=%d:f(x)=%d\",x,y);\n}"
           },
           {
             "id": "w2026-4-s6",
@@ -1829,7 +1844,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-s7",
             "type": "single",
             "marks": 1,
-            "stem": "执行下列程序后，变量 `i` 的值是（ ）。\n\n`int i=10,b=1;\nswitch ( i ) {\n    case 9: ++i;\n    case 10: i*2;\n    case 11: b=(i=++b,i+3,i/3);\n            break;\n    default : i+=1;\n}`",
+            "stem": "执行下列程序后，变量 `i` 的值是（ ）。",
             "options": [
               "20",
               "2",
@@ -1837,13 +1852,14 @@ window.EXAMS.writtenSets.push(...[
               "1"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "int i=10,b=1;\nswitch ( i ) {\n    case 9: ++i;\n    case 10: i*2;\n    case 11: b=(i=++b,i+3,i/3);\n            break;\n    default : i+=1;\n}"
           },
           {
             "id": "w2026-4-s8",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的输出结果是（ ）。\n\n`int main() {\n    int a,b;\n    for(a=1,b=1;a<=100;a++) {\n        if(b>=10) { break; }\n        if(b%3==1) {\n            b+=3;\n            continue;\n        }\n    }\n    printf(\"%d\\n\",a);\n}`",
+            "stem": "以下程序的输出结果是（ ）。",
             "options": [
               "101",
               "6",
@@ -1851,7 +1867,8 @@ window.EXAMS.writtenSets.push(...[
               "4"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "int main() {\n    int a,b;\n    for(a=1,b=1;a<=100;a++) {\n        if(b>=10) { break; }\n        if(b%3==1) {\n            b+=3;\n            continue;\n        }\n    }\n    printf(\"%d\\n\",a);\n}"
           },
           {
             "id": "w2026-4-s9",
@@ -1871,7 +1888,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-s10",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的正确运行结果是（ ）。\n\n`int f(int a) {\n    int b = 0;\n    static int c = 4;\n    b++; c++;\n    return(a + b + c);\n}\nint main() {\n    int a = 2, i;\n    for (i = 0; i < 3; i++) { printf(\"%4d\", f(a)); }\n}`",
+            "stem": "以下程序的正确运行结果是（ ）。",
             "options": [
               "8 8 8",
               "8 11 14",
@@ -1879,13 +1896,14 @@ window.EXAMS.writtenSets.push(...[
               "8 9 10"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "int f(int a) {\n    int b = 0;\n    static int c = 4;\n    b++; c++;\n    return(a + b + c);\n}\nint main() {\n    int a = 2, i;\n    for (i = 0; i < 3; i++) { printf(\"%4d\", f(a)); }\n}"
           },
           {
             "id": "w2026-4-s11",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`int a[2][3] = {0,1,2,3,4,5};\nint *p = &a[0][0];\nprintf(\"%d\", p[1*3+0]);`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "2",
               "3",
@@ -1893,13 +1911,14 @@ window.EXAMS.writtenSets.push(...[
               "5"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "int a[2][3] = {0,1,2,3,4,5};\nint *p = &a[0][0];\nprintf(\"%d\", p[1*3+0]);"
           },
           {
             "id": "w2026-4-s12",
             "type": "single",
             "marks": 1,
-            "stem": "如下代码中，要获得“103”，以下描述不正确的是（ ）。\n\n`struct ND {\n    int id;\n    struct ND *next;\n}*p,*q,*r;\np=(struct ND*)malloc(sizeof(struct ND)); p->id=101;\nq=(struct ND*)malloc(sizeof(struct ND)); q->id=102;\nr=(struct ND*)malloc(sizeof(struct ND)); r->id=103;\np->next=q;\nq->next=r;`",
+            "stem": "如下代码中，要获得“103”，以下描述不正确的是（ ）。",
             "options": [
               "`r->id`",
               "`r->next->id`",
@@ -1907,13 +1926,14 @@ window.EXAMS.writtenSets.push(...[
               "`p->next->next->id`"
             ],
             "answer": 1,
-            "explain": ""
+            "explain": "",
+            "code": "struct ND {\n    int id;\n    struct ND *next;\n}*p,*q,*r;\np=(struct ND*)malloc(sizeof(struct ND)); p->id=101;\nq=(struct ND*)malloc(sizeof(struct ND)); q->id=102;\nr=(struct ND*)malloc(sizeof(struct ND)); r->id=103;\np->next=q;\nq->next=r;"
           },
           {
             "id": "w2026-4-s13",
             "type": "single",
             "marks": 1,
-            "stem": "以下代码的输出结果是（ ）。\n\n`int a[2][3]={1,2,3,4,5,6};\nint (*p)[3]=&a[0];\nprintf(\"%d,\",(*++p)[1]);\np=a;\nprintf(\"%d\",(*p)[1]);`",
+            "stem": "以下代码的输出结果是（ ）。",
             "options": [
               "2,2",
               "2,5",
@@ -1921,13 +1941,14 @@ window.EXAMS.writtenSets.push(...[
               "5,2"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "int a[2][3]={1,2,3,4,5,6};\nint (*p)[3]=&a[0];\nprintf(\"%d,\",(*++p)[1]);\np=a;\nprintf(\"%d\",(*p)[1]);"
           },
           {
             "id": "w2026-4-s14",
             "type": "single",
             "marks": 1,
-            "stem": "`int mystrlen(char *s) {\n    int n;\n    for (n = 0; *s != '\\0'; s++)\n        n++;\n    return n;\n}\nint main() {\n    char s[10]=\"USTC\";\n    char *p1=\"USTC\";\n    char *p2=p1;\n    ***\n}`\n\n在主函数中 `***` 处调用 `mystrlen` 函数的错误语句是（ ）。",
+            "stem": "",
             "options": [
               "`mystrlen(s);`",
               "`mystrlen(&s[0]);`",
@@ -1935,7 +1956,9 @@ window.EXAMS.writtenSets.push(...[
               "`mystrlen(*p2);`"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "int mystrlen(char *s) {\n    int n;\n    for (n = 0; *s != '\\0'; s++)\n        n++;\n    return n;\n}\nint main() {\n    char s[10]=\"USTC\";\n    char *p1=\"USTC\";\n    char *p2=p1;\n    ***\n}",
+            "stemAfter": "在主函数中 `***` 处调用 `mystrlen` 函数的错误语句是（ ）。"
           },
           {
             "id": "w2026-4-s15",
@@ -1955,7 +1978,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-s16",
             "type": "single",
             "marks": 1,
-            "stem": "已知学生记录及变量的定义如下\n\n`struct student {\n    int no;\n    char name[20];\n    char gender;\n    struct{int year,month,day;}birth;\n} s, *ps;\nps=&s;`\n\n以下能给 `s` 中的 `year` 成员赋值 2005 的语句是（ ）。",
+            "stem": "已知学生记录及变量的定义如下",
             "options": [
               "`s.year=2005;`",
               "`ps.year=2005;`",
@@ -1963,13 +1986,15 @@ window.EXAMS.writtenSets.push(...[
               "`s.birth.year=2005;`"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "struct student {\n    int no;\n    char name[20];\n    char gender;\n    struct{int year,month,day;}birth;\n} s, *ps;\nps=&s;",
+            "stemAfter": "以下能给 `s` 中的 `year` 成员赋值 2005 的语句是（ ）。"
           },
           {
             "id": "w2026-4-s17",
             "type": "single",
             "marks": 1,
-            "stem": "当运行时输入：`abcd$abcde`，下面程序的运行结果是（ ）。\n\n`int main() {\n    while(putchar(getchar())!='$');\n    printf(\"end\");\n}`",
+            "stem": "当运行时输入：`abcd$abcde`，下面程序的运行结果是（ ）。",
             "options": [
               "abcd$abcde",
               "abcdend",
@@ -1977,7 +2002,8 @@ window.EXAMS.writtenSets.push(...[
               "abcd$abcdeend"
             ],
             "answer": 2,
-            "explain": ""
+            "explain": "",
+            "code": "int main() {\n    while(putchar(getchar())!='$');\n    printf(\"end\");\n}"
           },
           {
             "id": "w2026-4-s18",
@@ -1997,7 +2023,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-s19",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`void fun(int x) {\n    if(x/2>0) {\n        fun(x/2-2);\n        printf(\"%d \",x);\n    }\n}\nint main() {\n    fun(20);\n    printf(\"\\n\");\n}`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "20 8 2 -1",
               "1 2 8",
@@ -2005,13 +2031,14 @@ window.EXAMS.writtenSets.push(...[
               "2 8 20"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "void fun(int x) {\n    if(x/2>0) {\n        fun(x/2-2);\n        printf(\"%d \",x);\n    }\n}\nint main() {\n    fun(20);\n    printf(\"\\n\");\n}"
           },
           {
             "id": "w2026-4-s20",
             "type": "single",
             "marks": 1,
-            "stem": "以下代码运行后，`i`、`j`、`k`、`m`、`n` 的输出结果为（ ）。\n\n`int main() {\n    char *ps=\"0123456789\";\n    char buffer[]=\"Hello\";\n    int i=sizeof(ps);\n    int j=sizeof(*ps);\n    int k=strlen(ps);\n    int m=strlen(buffer);\n    int n=sizeof(buffer);\n    printf(\"%d %d %d %d %d\\n\",i,j,k,m,n);\n    return 0;\n}`",
+            "stem": "以下代码运行后，`i`、`j`、`k`、`m`、`n` 的输出结果为（ ）。",
             "options": [
               "8 1 10 5 6",
               "8 4 10 5 6",
@@ -2019,13 +2046,14 @@ window.EXAMS.writtenSets.push(...[
               "8 1 10 5 5"
             ],
             "answer": 0,
-            "explain": ""
+            "explain": "",
+            "code": "int main() {\n    char *ps=\"0123456789\";\n    char buffer[]=\"Hello\";\n    int i=sizeof(ps);\n    int j=sizeof(*ps);\n    int k=strlen(ps);\n    int m=strlen(buffer);\n    int n=sizeof(buffer);\n    printf(\"%d %d %d %d %d\\n\",i,j,k,m,n);\n    return 0;\n}"
           },
           {
             "id": "w2026-4-s21",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`void fun(int *p, int n) {\n    int i,t;\n    for(i=0;i<n/2;i++) {\n        t=*(p+i);\n        p[i]=p[n-1-i];\n        *(p+n-1-i)=t;\n    }\n}\nint main() {\n    int i,a[10]={9,8,7,6,5,4,3,2,1,0};\n    fun(a,10);\n    printf(\"%3d\",a[5]);\n}`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "5",
               "6",
@@ -2033,13 +2061,14 @@ window.EXAMS.writtenSets.push(...[
               "7"
             ],
             "answer": 0,
-            "explain": ""
+            "explain": "",
+            "code": "void fun(int *p, int n) {\n    int i,t;\n    for(i=0;i<n/2;i++) {\n        t=*(p+i);\n        p[i]=p[n-1-i];\n        *(p+n-1-i)=t;\n    }\n}\nint main() {\n    int i,a[10]={9,8,7,6,5,4,3,2,1,0};\n    fun(a,10);\n    printf(\"%3d\",a[5]);\n}"
           },
           {
             "id": "w2026-4-s22",
             "type": "single",
             "marks": 1,
-            "stem": "以下程序的运行结果是（ ）。\n\n`struct {\n    int id;\n    char name[15];\n} stu[4]={2101,\"Darkness\",2102,\"Gorgeous\",2103,\"Light\",2104,\"Tread\"},*p=stu;\np++;\nprintf(\"%c\\n\",++p->name[1]);`",
+            "stem": "以下程序的运行结果是（ ）。",
             "options": [
               "E",
               "o",
@@ -2047,13 +2076,14 @@ window.EXAMS.writtenSets.push(...[
               "L"
             ],
             "answer": 2,
-            "explain": ""
+            "explain": "",
+            "code": "struct {\n    int id;\n    char name[15];\n} stu[4]={2101,\"Darkness\",2102,\"Gorgeous\",2103,\"Light\",2104,\"Tread\"},*p=stu;\np++;\nprintf(\"%c\\n\",++p->name[1]);"
           },
           {
             "id": "w2026-4-s23",
             "type": "single",
             "marks": 1,
-            "stem": "若有函数定义如下：\n\n`int func(int n) {\n    if(n>0) {\n        return n+func(n-1);\n    }\n    return 0;\n}`\n\n则 `func(10)` 的值为（ ）。",
+            "stem": "若有函数定义如下：",
             "options": [
               "0",
               "10",
@@ -2061,7 +2091,9 @@ window.EXAMS.writtenSets.push(...[
               "55"
             ],
             "answer": 3,
-            "explain": ""
+            "explain": "",
+            "code": "int func(int n) {\n    if(n>0) {\n        return n+func(n-1);\n    }\n    return 0;\n}",
+            "stemAfter": "则 `func(10)` 的值为（ ）。"
           }
         ]
       },
@@ -2127,7 +2159,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-m4",
             "type": "multi",
             "marks": 2,
-            "stem": "若有说明语句如下：\n\n`char a[]=\"It is mine\";\nchar *p=a;`\n\n则以下正确的叙述是（ ）。",
+            "stem": "若有说明语句如下：",
             "options": [
               "`a+2` 表示的是字符 `'t'` 所在存储单元的地址",
               "`p` 指向另外的字符串时，字符串的长度不受限制",
@@ -2138,7 +2170,9 @@ window.EXAMS.writtenSets.push(...[
               1,
               2
             ],
-            "explain": ""
+            "explain": "",
+            "code": "char a[]=\"It is mine\";\nchar *p=a;",
+            "stemAfter": "则以下正确的叙述是（ ）。"
           },
           {
             "id": "w2026-4-m5",
@@ -2238,7 +2272,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-f5",
             "type": "fill",
             "marks": 4,
-            "stem": "程序中有下列程序语句：\n\n`unsigned char x=100, y=200;\ndo{\n    x = x+y, y = x-y, x = x-y;\n}while (0);\nprintf (\"%d %d\\n\", x, y);`\n\n输出结果应为：____ ____。",
+            "stem": "程序中有下列程序语句：",
             "blanks": [
               {
                 "id": "w2026-4-f5-1",
@@ -2257,7 +2291,9 @@ window.EXAMS.writtenSets.push(...[
                 ]
               }
             ],
-            "explain": "参考答案：(5) 200，(6) 100。`unsigned char` 的运算结果按 256 取模：`x+y=300` 得 44，`44-200=-156` 得 100，`44-100=-56` 得 200，故最后 `x=200`、`y=100`。"
+            "explain": "参考答案：(5) 200，(6) 100。`unsigned char` 的运算结果按 256 取模：`x+y=300` 得 44，`44-200=-156` 得 100，`44-100=-56` 得 200，故最后 `x=200`、`y=100`。",
+            "code": "unsigned char x=100, y=200;\ndo{\n    x = x+y, y = x-y, x = x-y;\n}while (0);\nprintf (\"%d %d\\n\", x, y);",
+            "stemAfter": "输出结果应为：____ ____。"
           },
           {
             "id": "w2026-4-f6",

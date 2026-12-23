@@ -930,7 +930,7 @@
         const found = findWrittenQuestion(w.qid);
         if (!found) return;
         const q = found.q;
-        items.push(`<div class="wrong-item"><div class="wi-meta">${esc(found.set.title || '笔试预测卷')} · ${esc(found.section.title)}</div><div class="wi-q">${inline(q.stem)}</div><div class="wi-a"><strong>正确答案 / 参考：</strong>${writtenAnswerText(q)}<br><span>${inline(q.explain || '')}</span></div><div class="quiz-actions"><button class="btn small ghost" type="button" data-remove-wrong="${esc(w.key)}">移出错题本</button><a class="btn small soft" href="${writtenRouteFor(found.set.id)}">回到预测卷</a></div></div>`);
+        items.push(`<div class="wrong-item"><div class="wi-meta">${esc(found.set.title || '笔试预测卷')} · ${esc(found.section.title)}</div><div class="wi-q">${q.stem ? inline(q.stem) : ''}${q.code ? codeBlock('题目代码', q.code) : ''}${q.stemAfter ? `<p class="q-stem">${inline(q.stemAfter)}</p>` : ''}</div><div class="wi-a"><strong>正确答案 / 参考：</strong>${writtenAnswerText(q)}<br><span>${inline(q.explain || '')}</span></div><div class="quiz-actions"><button class="btn small ghost" type="button" data-remove-wrong="${esc(w.key)}">移出错题本</button><a class="btn small soft" href="${writtenRouteFor(found.set.id)}">回到预测卷</a></div></div>`);
       }
     });
     document.title = '错题本 · 计算机程序设计复习';
@@ -983,7 +983,7 @@
       (w.sections || []).forEach((sec) => {
         text += ' ' + sec.title + ' ' + (sec.desc || '');
         (sec.questions || []).forEach((q) => {
-          text += ' ' + q.stem + ' ' + (q.code || '') + ' ' + (q.explain || '') + ' ' + (q.reference || '') + ' ' + (q.referenceCode || '');
+          text += ' ' + (q.stem || '') + ' ' + (q.stemAfter || '') + ' ' + (q.code || '') + ' ' + (q.explain || '') + ' ' + (q.reference || '') + ' ' + (q.referenceCode || '');
           text += ' ' + (q.samples || []).flatMap((s) => [s.note || '', s.input || '', s.output || '', s.file || '', s.fileOutput || '']).join(' ');
           (q.options || []).forEach((o) => { text += ' ' + o; });
           (q.blanks || []).forEach((b) => { text += ' ' + b.answer; });
@@ -1312,9 +1312,10 @@
     const reference = submitted && !['single', 'multi', 'read', 'fill'].includes(q.type) ? writtenSubjectiveBox(q) : '';
     return `<div class="q-card" data-written-q="${esc(q.id)}">
       <div class="q-head"><span class="q-num">${idx + 1}.</span><span class="q-marks">${q.marks} 分</span></div>
-      <p class="q-stem">${inline(q.stem)}</p>
+      ${q.stem ? `<p class="q-stem">${inline(q.stem)}</p>` : ''}
       ${diagrams.map((src) => `<div class="written-diagram"><img src="${esc(src)}" alt="题目示意图" loading="lazy"></div>`).join('')}
       ${q.code ? codeBlock('题目代码', q.code) : ''}
+      ${q.stemAfter ? `<p class="q-stem q-stem-after">${inline(q.stemAfter)}</p>` : ''}
       <div class="q-body">${body}</div>
       ${feedback}
       ${reference}

@@ -563,6 +563,7 @@ kbd {
 .q-marks { margin-left: auto; font-size: .68rem; color: var(--muted); white-space: nowrap; }
 .q-stem { margin: 0; font-size: .92rem; color: var(--ink); line-height: 1.75; }
 .q-stem + .codeblock { margin-top: 10px; }
+.q-stem-after { margin-top: 10px; }
 .q-body { margin-top: 11px; }
 .q-body .opts { gap: 6px; }
 .q-body .opt { background: var(--paper-2); }
