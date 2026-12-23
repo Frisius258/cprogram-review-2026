@@ -503,7 +503,7 @@
             <a class="home-card" href="#/written"><span class="hc-icon">03</span><strong>模拟测试</strong><p>共 ${wCount} 套笔试与 ${mCount} 套机考，均限时 120 分钟；机考可在页面内编译运行并提交判题。</p><span class="hc-arrow">打开笔试预测卷 →</span></a>
             <a class="home-card" href="#/cards"><span class="hc-icon">04</span><strong>闪卡复习</strong><p>考前回顾核心概念，包括指针与数组、static、文件模式及链表操作。</p><span class="hc-arrow">打开闪卡 →</span></a>
             <a class="home-card" href="#/wrong"><span class="hc-icon">05</span><strong>错题回顾</strong><p>汇总章节自测与笔试预测卷中的错题。</p><span class="hc-arrow">打开错题本 →</span></a>
-            <a class="home-card" href="#/machine/m1"><span class="hc-icon">06</span><strong>上机练习</strong><p>5 道完整程序题，覆盖素数、矩阵、字符串、结构体与文件、链表。</p><span class="hc-arrow">打开机考预测卷 →</span></a>
+            <a class="home-card" href="#/machine/m1"><span class="hc-icon">06</span><strong>上机练习</strong><p>7 套完整程序题：A/B/C 基础，D/E/F 较难，G 极难；每题 10 组测试点。</p><span class="hc-arrow">打开机考预测卷 →</span></a>
           </div>
         </section>
 
