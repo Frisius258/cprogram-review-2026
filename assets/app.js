@@ -1659,7 +1659,7 @@
       const wrapped = buildStaticCode(code, t);
       let r;
       try {
-        r = await runStaticCode(wrapped, t.input || '', 10000);
+        r = await runStaticCode(wrapped, t.input || '', 1000);
       } catch (e) {
         if (e.timeout) {
           verdicts.push({
@@ -1667,7 +1667,7 @@
             sample: !!t.sample,
             pass: false,
             exitCode: null,
-            timeMs: 10000,
+            timeMs: 1000,
             timedOut: true,
             expected: t.output,
             actual: '',
@@ -1936,6 +1936,7 @@
 
   function verdictHtml(v) {
     const label = v.sample ? `样例 ${v.index + 1}` : `测试点 ${v.index + 1}`;
+    const status = v.timedOut ? 'TLE' : (v.pass ? '通过' : '未通过');
     let detail = '';
     if (v.timedOut) detail += '<div><strong>运行超时</strong>，请检查循环或输入是否读到结束。</div>';
     if (v.exitCode !== 0 && !v.timedOut) detail += `<div>程序退出码：${v.exitCode}${v.stderr ? '（stderr 有输出）' : ''}</div>`;
@@ -1952,7 +1953,7 @@
         else if (v.sample) detail += `<div>文件 ${esc(name)} 检查通过</div>`;
       }
     }
-    return `<div class="verdict ${v.pass ? 'pass' : 'fail'}"><span class="v-mark">${v.pass ? '✓' : '✗'}</span><div><strong>${label} · ${v.pass ? '通过' : '未通过'}</strong> <span style="color:var(--muted)">${v.timeMs} ms</span>${detail}</div></div>`;
+    return `<div class="verdict ${v.pass ? 'pass' : 'fail'}"><span class="v-mark">${v.pass ? '✓' : '✗'}</span><div><strong>${label} · ${status}</strong> <span style="color:var(--muted)">${v.timeMs} ms</span>${detail}</div></div>`;
   }
 
   function showJudgeResult(j, mode) {

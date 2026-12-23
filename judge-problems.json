@@ -4,7 +4,7 @@
     {
       "id": "m1",
       "title": "素数区间",
-      "timeLimitMs": 1500,
+      "timeLimitMs": 1000,
       "tests": [
         {
           "sample": true,
@@ -349,7 +349,7 @@
     {
       "id": "n1",
       "title": "回文素数",
-      "timeLimitMs": 1500,
+      "timeLimitMs": 1000,
       "tests": [
         {
           "sample": true,
@@ -694,7 +694,7 @@
     {
       "id": "p1",
       "title": "自幂数",
-      "timeLimitMs": 1500,
+      "timeLimitMs": 1000,
       "tests": [
         {
           "sample": true,

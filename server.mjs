@@ -88,7 +88,7 @@ function normalize(s) {
     .replace(/\n+$/g, '');
 }
 
-function runProcess(command, args, { cwd, inputFile, timeout = 3000, stdoutFile, stderrFile }) {
+function runProcess(command, args, { cwd, inputFile, timeout = 1000, stdoutFile, stderrFile }) {
   const inFd = fs.openSync(inputFile, 'r');
   const outFd = fs.openSync(stdoutFile, 'w');
   const errFd = fs.openSync(stderrFile, 'w');
@@ -98,6 +98,7 @@ function runProcess(command, args, { cwd, inputFile, timeout = 3000, stdoutFile,
       cwd,
       stdio: [inFd, outFd, errFd],
       timeout,
+      killSignal: 'SIGKILL',
       windowsHide: true
     });
   } finally {
@@ -161,7 +162,9 @@ function judge(problemId, code, mode) {
   const verdicts = [];
   let passed = 0;
 
+  let stopAfterTimeout = false;
   tests.forEach((test, idx) => {
+    if (stopAfterTimeout) return;
     const testDir = path.join(work, `t${idx}`);
     fs.mkdirSync(testDir, { recursive: true });
     for (const [name, content] of Object.entries(test.files || {})) {
@@ -176,7 +179,7 @@ function judge(problemId, code, mode) {
     const run = runProcess(exe, [], {
       cwd: testDir,
       inputFile,
-      timeout: problem.timeLimitMs || 2000,
+      timeout: problem.timeLimitMs || 1000,
       stdoutFile: outFile,
       stderrFile: errFile
     });
@@ -229,6 +232,7 @@ function judge(problemId, code, mode) {
       }
     }
     verdicts.push(verdict);
+    if (verdict.timedOut) stopAfterTimeout = true;
   });
 
   try { fs.rmSync(work, { recursive: true, force: true }); } catch { /* sandbox may deny delete */ }

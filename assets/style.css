@@ -644,7 +644,7 @@ kbd {
 .judge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .judge-dot.on { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
 .judge-dot.off { background: var(--danger); }
-.judge-output { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); padding: 14px 15px; display: none; }
+.judge-output { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); padding: 14px 15px; display: none; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .judge-output.show { display: block; }
 .judge-summary { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 8px; }
 .judge-summary strong { font-family: var(--serif); font-size: 1rem; color: var(--ink); }
