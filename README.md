@@ -46,6 +46,10 @@ node server.mjs
 - 单组程序运行超过 1000 ms 会立即终止，判为 TLE；浏览器内判题会终止当前判题 Worker，下次判题重新加载编译器。
 - 编译器资源与应用脚本源码位于本仓库；LLVM/Clang 相关许可与第三方声明见 `clang/LICENSE.txt` 与 `clang/THIRD-PARTY-NOTICES.md`。
 
+## 第二套参考代码
+
+机考第二套参考代码统一放在 `assets/machine-ref2.js` 的 `window.MACHINE_REF2` 中，按题号提供 `label`、`note` 和 `code`。页面会在“参考代码”下方追加显示；一个题也可以写成数组，提供多套写法。
+
 ## 预测卷说明
 
 ### 笔试预测卷结构

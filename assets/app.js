@@ -66,6 +66,12 @@
   function findMachineProblem(id) {
     return allMachineProblems().find((x) => x.problem.id === id) || null;
   }
+  function machineExtraSolutions(id) {
+    const all = window.MACHINE_REF2 && typeof window.MACHINE_REF2 === 'object' ? window.MACHINE_REF2 : {};
+    const raw = all[id];
+    if (!raw) return [];
+    return (Array.isArray(raw) ? raw : [raw]).filter((item) => item && typeof item.code === 'string' && item.code.trim());
+  }
   function writtenState(setId) {
     if (!state.writtenBySet) state.writtenBySet = {};
     if (!state.writtenBySet[setId]) state.writtenBySet[setId] = { answers: {}, submitted: false, self: {}, remaining: 7200, timerRunning: false };
@@ -989,7 +995,7 @@
       docs.push({
         id: 'machine-' + p.id, route: '#/machine/' + p.id,
         title: p.num + ' ' + p.title, label: '机考预测卷' + (set.label ? ' ' + set.label : '') + ' · ' + p.score + ' 分',
-        text: [p.title, ...(p.tags || []), blocksToPlain(p.blocks), p.reference || '', p.referenceCode || '', ...(p.samples || []).flatMap((s) => [s.input, s.output])].join(' ').replace(/\s+/g, ' ')
+        text: [p.title, ...(p.tags || []), blocksToPlain(p.blocks), p.reference || '', p.referenceCode || '', ...machineExtraSolutions(p.id).flatMap((s) => [s.note || '', s.code || '']), ...(p.samples || []).flatMap((s) => [s.input, s.output])].join(' ').replace(/\s+/g, ' ')
       });
     });
     if (window.RESOURCES && Array.isArray(window.RESOURCES.groups)) {
@@ -1920,6 +1926,7 @@
             <div class="solution" id="solutionPanel">
               <div class="callout tip"><div class="callout-title">思路</div><p>${inline(p.reference || '')}</p></div>
               ${codeBlock('参考代码', p.referenceCode || '')}
+              ${machineExtraSolutions(p.id).map((item, i) => `${item.note ? `<div class="callout tip"><div class="callout-title">${esc(item.noteTitle || '另一种思路')}</div><p>${inline(item.note)}</p></div>` : ''}${codeBlock(item.label || `参考代码 ${i + 2}`, item.code || '')}`).join('')}
             </div>
             <p class="problem-footnote">首次使用静态判题器可能需要等待 10–30 秒。</p>
           </div>
