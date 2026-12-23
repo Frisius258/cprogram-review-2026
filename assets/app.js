@@ -978,6 +978,7 @@
         text += ' ' + sec.title + ' ' + (sec.desc || '');
         (sec.questions || []).forEach((q) => {
           text += ' ' + q.stem + ' ' + (q.code || '') + ' ' + (q.explain || '') + ' ' + (q.reference || '') + ' ' + (q.referenceCode || '');
+          text += ' ' + (q.samples || []).flatMap((s) => [s.note || '', s.input || '', s.output || '', s.file || '', s.fileOutput || '']).join(' ');
           (q.options || []).forEach((o) => { text += ' ' + o; });
           (q.blanks || []).forEach((b) => { text += ' ' + b.answer; });
         });
@@ -1237,11 +1238,29 @@
     return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}${scoreText}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
   }
 
+  function writtenSamplesHtml(q) {
+    const samples = Array.isArray(q.samples) ? q.samples : [];
+    if (!samples.length) return '';
+    const labels = q.sampleLabels || {};
+    return `<div class="written-samples">
+      <div class="written-samples-title">自测样例</div>
+      ${samples.map((s, i) => `<div class="sample-case">
+        <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${esc(s.note)}` : ''}</div>
+        <div class="sample-grid">
+          <div class="sample"><h4>${esc(labels.input || '输入')}</h4><pre>${esc(s.input || '')}</pre></div>
+          <div class="sample"><h4>${esc(labels.output || '输出')}</h4><pre>${esc(s.output || '')}</pre></div>
+        </div>
+        ${s.file ? `<div class="sample sample-file"><h4>文件 ${esc(s.file)}</h4><pre>${esc(s.fileOutput || '')}</pre></div>` : ''}
+      </div>`).join('')}
+    </div>`;
+  }
+
   function writtenSubjectiveBox(q) {
     if (!W().submitted) return '';
     let html = `<div class="reference show"><h4>参考答案与评分要点</h4>`;
     if (q.reference) html += `<p>${inline(q.reference)}</p>`;
     if (q.referenceCode) html += codeBlock('参考代码', q.referenceCode);
+    html += writtenSamplesHtml(q);
     if (q.rubric && q.rubric.length) html += `<ul class="rubric">${q.rubric.map((r) => `<li>${inline(r)}</li>`).join('')}</ul>`;
     html += `<div class="self-grade"><label for="self-${esc(q.id)}">自评得分（0–${q.marks}）</label><input type="number" id="self-${esc(q.id)}" data-self-qid="${esc(q.id)}" min="0" max="${q.marks}" step="0.5" value="${W().self[q.id] ?? ''}"></div>`;
     html += '</div>';
@@ -1764,13 +1783,20 @@
         target.dispatchEvent(new Event('input', { bubbles: true }));
         return true;
       }
-      const spaceRun = value.slice(0, start).match(/ +$/);
-      if (spaceRun && spaceRun[0].length >= EDITOR_INDENT.length) {
-        e.preventDefault();
-        target.value = value.slice(0, start - EDITOR_INDENT.length) + value.slice(start);
-        target.selectionStart = target.selectionEnd = start - EDITOR_INDENT.length;
-        target.dispatchEvent(new Event('input', { bubbles: true }));
-        return true;
+      const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+      const linePrefix = value.slice(lineStart, start);
+      if (/^[ \t]*$/.test(linePrefix) && linePrefix.endsWith(EDITOR_INDENT)) {
+        let col = 0;
+        for (const ch of linePrefix) {
+          col = ch === '\t' ? col + (EDITOR_INDENT.length - (col % EDITOR_INDENT.length)) : col + 1;
+        }
+        if (col % EDITOR_INDENT.length === 0) {
+          e.preventDefault();
+          target.value = value.slice(0, start - EDITOR_INDENT.length) + value.slice(start);
+          target.selectionStart = target.selectionEnd = start - EDITOR_INDENT.length;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          return true;
+        }
       }
     }
 

@@ -285,6 +285,11 @@ int main(void) {
     }
     return low;
 }`,
+            sampleLabels: { input: '调用', output: '返回' },
+            samples: [
+              { note: '等于 key 时返回第一个位置', input: 'a = [1, 3, 5, 7], n = 4, key = 5', output: '2' },
+              { note: '所有元素都小于 key', input: 'a = [1, 3, 5, 7], n = 4, key = 8', output: '4' }
+            ],
             rubric: ['写出折半缩小的区间与终止条件（3 分）', '函数实现正确（4 分）', '时间复杂度 O(log n)、额外空间 O(1)（3 分）']
           }
         ]
@@ -346,6 +351,38 @@ int save_students(struct Student a[], int n, char *filename) {
     fclose(fp);
     return n;
 }`,
+            sampleLabels: { output: '屏幕输出' },
+            samples: [
+              {
+                note: '成绩降序，同分按学号升序',
+                input: `4
+3 Wang 80
+1 Li 90
+2 Zhang 90
+4 Zhao 70`,
+                output: `1 Li 90.0
+2 Zhang 90.0
+3 Wang 80.0
+4 Zhao 70.0
+average=82.50
+saved=4`,
+                file: 'b_result.txt',
+                fileOutput: `1 Li 90.0
+2 Zhang 90.0
+3 Wang 80.0
+4 Zhao 70.0`
+              },
+              {
+                note: '单条记录',
+                input: `1
+7 Chen 88.5`,
+                output: `7 Chen 88.5
+average=88.50
+saved=1`,
+                file: 'b_result.txt',
+                fileOutput: '7 Chen 88.5'
+              }
+            ],
             rubric: ['sort_students：排序规则与交换逻辑正确（6 分）', 'average：double 累加并处理 n=0（4 分）', 'save_students：文件模式、格式、计数与 fclose（6 分）']
           },
           {
@@ -390,6 +427,13 @@ void reverse_string(char *s) {
         r--;
     }
 }`,
+            sampleLabels: { output: '屏幕输出' },
+            samples: [
+              { note: '去除非字母后逆序', input: 'a1b2c3', output: `cba
+length=3` },
+              { note: '含空格、标点与大写字母', input: 'Hello, World!', output: `dlroWolleH
+length=10` }
+            ],
             rubric: ['filter_alpha：正确保留字母并补结束符（8 分）', 'reverse_string：原地逆置、正确处理空串与边界（8 分）']
           }
         ]

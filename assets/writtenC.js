@@ -290,6 +290,11 @@ int main(void) {
     }
     *q = '\0';
 }`,
+            sampleLabels: { input: '调用', output: '处理后' },
+            samples: [
+              { note: '只删除连续重复字符', input: 's = "aaabbbcc"', output: '"abc"' },
+              { note: '不删除所有重复字符', input: 's = "abba"', output: '"aba"' }
+            ],
             rubric: ['写出读、写双指针与比较规则（3 分）', '函数实现正确并处理空串（4 分）', '时间复杂度 O(n)、额外空间 O(1)（3 分）']
           }
         ]
@@ -368,6 +373,21 @@ Node *reverse(Node *head) {
     }
     return pre;
 }`,
+            sampleLabels: { output: '屏幕输出' },
+            samples: [
+              {
+                note: '删除所有 2 后逆置；每个数字后有一个空格',
+                input: '2 1 2 3 2 -1 2',
+                output: `count=2
+3 1 `
+              },
+              {
+                note: 'x 不存在时只逆置；每个数字后有一个空格',
+                input: '1 2 3 -1 4',
+                output: `count=3
+3 2 1 `
+              }
+            ],
             rubric: ['create_tail：尾插法与结束条件正确（6 分）', 'delete_all：删除头及各位置、释放内存、返回新 head（5 分）', 'reverse：三指针原地逆置（5 分）']
           },
           {
@@ -412,6 +432,32 @@ int save_data(char *filename, int a[], int n) {
     fclose(fp);
     return n;
 }`,
+            sampleLabels: { input: '文件 c_data.txt', output: '屏幕输出' },
+            samples: [
+              {
+                note: '读取、降序排序并写入 c_sorted.txt',
+                input: '3 8 1 8 5',
+                output: `count=5
+saved=5`,
+                file: 'c_sorted.txt',
+                fileOutput: `8
+8
+5
+3
+1`
+              },
+              {
+                note: '含重复与负数',
+                input: '-2 7 0 7',
+                output: `count=4
+saved=4`,
+                file: 'c_sorted.txt',
+                fileOutput: `7
+7
+0
+-2`
+              }
+            ],
             rubric: ['read_data：文件模式、循环读取、计数与失败处理（6 分）', 'sort_desc：降序排序正确（4 分）', 'save_data：写入格式、关闭文件与返回计数（6 分）']
           }
         ]

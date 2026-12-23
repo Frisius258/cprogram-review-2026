@@ -605,6 +605,10 @@ kbd {
 .problem-title { margin: 0; font-family: var(--serif); font-size: 1.5rem; color: var(--ink); }
 .problem-desc { margin-top: 14px; font-size: .94rem; color: var(--ink-soft); line-height: 1.8; }
 .problem-desc h3 { font-family: var(--serif); font-size: 1rem; margin: 18px 0 6px; color: var(--ink); }
+.written-samples { margin-top: 14px; }
+.written-samples-title { font-weight: 700; font-size: .86rem; color: var(--ink); margin: 0 0 2px; }
+.written-samples .sample-case { margin-top: 10px; }
+.written-samples .sample-file { margin-top: 0; }
 .sample-case { margin-top: 14px; }
 .sample-case-title { font-family: var(--serif); font-size: .9rem; color: var(--ink); margin: 0 0 7px; }
 .sample-case .sample-grid { margin: 0 0 14px; }

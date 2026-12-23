@@ -469,6 +469,11 @@ int main(void) {                  /* 第 2 行 */
     }
     return 1;
 }`,
+            sampleLabels: { input: '调用', output: '返回' },
+            samples: [
+              { note: '奇数长度回文', input: 's = "aba"', output: '1' },
+              { note: '首尾相同但中间不同', input: 's = "abca"', output: '0' }
+            ],
             rubric: ['写出双指针/首尾比较的算法思想（3 分）', '函数实现正确（3 分）', '时间复杂度 O(n)、额外空间 O(1)（2 分）']
           }
         ]
@@ -548,6 +553,29 @@ int save(struct Student *head, char *filename) {
     fclose(fp);
     return n;
 }`,
+            sampleLabels: { output: '屏幕输出' },
+            samples: [
+              {
+                note: '删除不及格记录，60 分保留',
+                input: `1 Zhang 85
+2 Li 45
+3 Wang 60
+-1`,
+                output: '2',
+                file: 'pass.txt',
+                fileOutput: `1 Zhang 85.0
+3 Wang 60.0`
+              },
+              {
+                note: '59.9 被删除，60.0 保留',
+                input: `4 Zhao 59.9
+5 Qian 60.0
+-1`,
+                output: '1',
+                file: 'pass.txt',
+                fileOutput: '5 Qian 60.0'
+              }
+            ],
             rubric: ['create：尾插、正确读取到 -1、返回 head（4 分）', 'filter：正确处理头结点/中间结点/不存在，释放内存，返回新 head（5 分）', 'save：正确文件模式、格式与计数，fclose（3 分）']
           }
         ]
