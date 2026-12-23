@@ -269,6 +269,9 @@ kbd {
 .ring-copy small { color: var(--muted); font-size: .72rem; }
 .rail-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .rail-list li { font-size: .78rem; color: var(--muted); line-height: 1.55; display: flex; gap: 7px; }
+.rail-jump { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
+.rail-jump:hover { color: var(--teal); text-decoration: underline; }
+.exam-section { scroll-margin-top: calc(var(--topbar-h) + 24px); }
 .rail-list li::before { content: "·"; color: var(--accent); font-weight: 800; }
 .rail-quote { font-family: var(--serif); font-size: .85rem; line-height: 1.7; color: var(--ink-soft); margin: 0; }
 .rail-quote cite { display: block; margin-top: 8px; color: var(--muted); font-style: normal; font-size: .72rem; }

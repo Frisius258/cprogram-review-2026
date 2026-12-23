@@ -1325,7 +1325,7 @@
     const set = currentWrittenSet();
     const s = W().submitted ? writtenScoreInfo() : null;
     const sections = (set && set.sections) || [];
-    const structure = sections.map((sec) => `<li>${esc(sec.title)} · ${sec.marks} 分</li>`).join('');
+    const structure = sections.map((sec) => `<li><button type="button" class="rail-jump" data-scroll="${esc(sec.id)}">${esc(sec.title)} · ${sec.marks} 分</button></li>`).join('');
     const others = writtenSets().filter((x) => !set || x.id !== set.id).map((x) => `<a class="rail-btn" href="${writtenRouteFor(x.id)}">${esc(x.label || '试卷')}</a>`).join('');
     rail.innerHTML = `
       <div class="rail-card"><h3>本卷结构</h3><ul class="rail-list">${structure}</ul></div>
@@ -1351,7 +1351,7 @@
     const sectionsHtml = set.sections.map((sec) => {
       let qi = 0;
       const qs = sec.questions.map((q) => renderWrittenQuestion(sec, q, qi++));
-      return `<section class="exam-section"><div class="section-head"><h2>${esc(sec.title)}（${sec.marks} 分）</h2><p>${inline(sec.desc || '')}</p></div>${qs.join('')}</section>`;
+      return `<section class="exam-section" id="${esc(sec.id)}"><div class="section-head"><h2>${esc(sec.title)}（${sec.marks} 分）</h2><p>${inline(sec.desc || '')}</p></div>${qs.join('')}</section>`;
     }).join('');
     document.title = set.title + ' · 计算机程序设计';
     view.innerHTML = `<div class="page">
