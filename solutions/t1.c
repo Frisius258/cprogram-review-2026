@@ -1,41 +1,33 @@
 #include <stdio.h>
+#include <stdlib.h>
 
-static double A, B, C, D;
-static double roots[3];
-static int rootCount = 0;
-static double f(double x) { return ((A * x + B) * x + C) * x + D; }
-static double dabs(double x) { return x < 0 ? -x : x; }
-static void add_root(double x) {
-    int i;
-    for (i = 0; i < rootCount; i++) if (dabs(roots[i] - x) < 0.01) return;
-    if (rootCount < 3) roots[rootCount++] = x;
+typedef struct { long long l, r; } Seg;
+static int cmp(const void *a, const void *b) {
+    const Seg *x = (const Seg *)a, *y = (const Seg *)b;
+    if (x->l != y->l) return x->l < y->l ? -1 : 1;
+    return x->r > y->r ? -1 : (x->r < y->r ? 1 : 0);
 }
 int main(void) {
-    double x;
-    int i, j;
-    if (scanf("%lf%lf%lf%lf", &A, &B, &C, &D) != 4) return 0;
-    for (x = -100.0; x < 100.0; x += 0.5) {
-        double fx = f(x), x2 = x + 0.5, fx2 = f(x2);
-        if (dabs(fx) < 1e-9) add_root(x);
-        if (dabs(fx2) < 1e-9) add_root(x2);
-        if (fx * fx2 < 0.0) {
-            double l = x, r = x2, m;
-            for (i = 0; i < 100; i++) {
-                m = (l + r) / 2.0;
-                if (f(l) * f(m) <= 0.0) r = m;
-                else l = m;
-            }
-            add_root((l + r) / 2.0);
+    long long L, R, cur;
+    int n, i = 0, count = 0;
+    if (scanf("%lld%lld", &L, &R) != 2) return 0;
+    if (scanf("%d", &n) != 1 || n < 0) return 0;
+    Seg *a = (Seg *)malloc(sizeof(Seg) * (n > 0 ? n : 1));
+    if (a == NULL) return 0;
+    for (i = 0; i < n; i++) if (scanf("%lld%lld", &a[i].l, &a[i].r) != 2) return 0;
+    qsort(a, n, sizeof(Seg), cmp);
+    cur = L; i = 0; count = 0;
+    while (cur < R) {
+        long long far = cur;
+        while (i < n && a[i].l <= cur) {
+            if (a[i].r > far) far = a[i].r;
+            i++;
         }
+        if (far == cur) { printf("-1\n"); free(a); return 0; }
+        count++;
+        cur = far;
     }
-    if (dabs(f(100.0)) < 1e-9) add_root(100.0);
-    for (i = 0; i < rootCount; i++)
-        for (j = i + 1; j < rootCount; j++)
-            if (roots[i] > roots[j]) { double t = roots[i]; roots[i] = roots[j]; roots[j] = t; }
-    for (i = 0; i < rootCount; i++) {
-        double v = roots[i];
-        if (dabs(v) < 0.005) v = 0.0;
-        printf("%.2f\n", v);
-    }
+    printf("%d\n", count);
+    free(a);
     return 0;
 }

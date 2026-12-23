@@ -1,4 +1,4 @@
-/* 2026 Fall 机考预测卷（D）：进阶难度 */
+/* 2026 Fall 机考预测卷（D） */
 (() => {
   window.EXAMS = window.EXAMS || {};
   window.EXAMS.machineSets = window.EXAMS.machineSets || [];
@@ -6,7 +6,7 @@
   "id": "machineD",
   "label": "D",
   "title": "2026 Fall 机考预测卷（D）",
-  "subtitle": "5 道完整程序题 · 进阶难度 · 四次方程求根、环形分糖、外观数列、数正方形、阶乘约数",
+  "subtitle": "5 道完整程序题 · 进阶难度 · 活动选择、环形分糖、外观数列、数正方形、阶乘约数",
   "minutes": 120,
   "total": 100,
   "confidence": "依据张四海班 2025-2026 机考与题库风格编制",
@@ -21,20 +21,20 @@
     {
       "id": "q1",
       "num": "D1",
-      "title": "四次方程求根",
+      "title": "活动选择",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "中等",
       "tags": [
-        "函数",
-        "循环",
-        "二分",
-        "浮点"
+        "贪心",
+        "区间",
+        "排序"
       ],
       "timeLimitMs": 1000,
+      "testCount": 10,
       "blocks": [
         {
           "type": "p",
-          "text": "给定一元四次方程 `a*x^4 + b*x^3 + c*x^2 + d*x + e = 0`，其中 a、b、c、d、e 为整数且 a ≠ 0。测试数据保证方程在区间 [-100, 100] 内有四个互不相同的实根，且任意两个相邻实根之差大于 1。"
+          "text": "给定 n 个活动的开始时间和结束时间。选择尽量多的活动，使得任意两个被选活动的时间区间不重叠；结束时间等于另一个开始时间时视为不重叠。"
         },
         {
           "type": "h3",
@@ -42,7 +42,7 @@
         },
         {
           "type": "p",
-          "text": "一行五个整数 a b c d e。"
+          "text": "第一行一个整数 n；接下来 n 行，每行两个整数 s_i、e_i，表示第 i 个活动的开始和结束时间。"
         },
         {
           "type": "h3",
@@ -50,7 +50,7 @@
         },
         {
           "type": "p",
-          "text": "按从小到大的顺序输出四个实根，每个实根占一行，保留两位小数。"
+          "text": "输出一个整数，表示最多能选择的活动数。"
         },
         {
           "type": "h3",
@@ -60,10 +60,10 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "正确读入系数并写出多项式求值函数（4 分）",
-            "在 [-100, 100] 扫描并检测变号（6 分）",
-            "用二分法求根（6 分）",
-            "去重、排序并按格式输出（4 分）"
+            "按结束时间排序（6 分）",
+            "正确维护已选最后一个活动的结束时间（7 分）",
+            "处理时间相接与边界（4 分）",
+            "输出（3 分）"
           ]
         },
         {
@@ -74,8 +74,8 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "a ≠ 0，系数绝对值不超过 10^8",
-            "保证四个实根互异、相邻间隔大于 1，且都在 [-100, 100] 内",
+            "1 ≤ n ≤ 100000",
+            "-10^9 ≤ s_i ≤ e_i ≤ 10^9",
             "时间限制 1 秒"
           ]
         },
@@ -85,30 +85,29 @@
         },
         {
           "type": "p",
-          "text": "相邻实根间隔大于 1，可用步长 0.5 扫描；根恰好落在采样点时，注意去重。"
+          "text": "优先选择结束时间最早的活动，为后续活动留下最多时间。"
         }
       ],
       "samples": [
         {
-          "input": "1 5 -67 -209 630\n",
-          "output": "-9.00\n-5.00\n2.00\n7.00",
-          "note": "四个整数根"
+          "input": "3\n1 3\n2 5\n4 6\n",
+          "output": "2",
+          "note": "三个活动"
         },
         {
-          "input": "1 7 -52 -196 240\n",
-          "output": "-10.00\n-4.00\n1.00\n6.00",
-          "note": "根分布在零点两侧"
+          "input": "3\n1 2\n2 3\n3 4\n",
+          "output": "3",
+          "note": "时间相接"
         },
         {
-          "input": "1 -2 -77 78 432\n",
-          "output": "-8.00\n-2.00\n3.00\n9.00",
-          "note": "四个实根"
+          "input": "1\n1 10\n",
+          "output": "1",
+          "note": "单个活动"
         }
       ],
-      "reference": "用 double 计算多项式。以步长 0.5 从 -100 扫描到 100，检测相邻采样点的函数值是否变号；变号区间用二分法求根。把求出的根去重、排序后按两位小数输出。",
-      "referenceCode": "#include <stdio.h>\n\nstatic double A, B, C, D, E;\nstatic double roots[4];\nstatic int rootCount = 0;\n\nstatic double f(double x) {\n    return (((A * x + B) * x + C) * x + D) * x + E;\n}\nstatic double dabs(double x) { return x < 0 ? -x : x; }\nstatic void add_root(double x) {\n    int i;\n    for (i = 0; i < rootCount; i++)\n        if (dabs(roots[i] - x) < 0.01) return;\n    if (rootCount < 4) roots[rootCount++] = x;\n}\nint main(void) {\n    double x;\n    int i, j;\n    if (scanf(\"%lf%lf%lf%lf%lf\", &A, &B, &C, &D, &E) != 5) return 0;\n    for (x = -100.0; x < 100.0; x += 0.5) {\n        double fx = f(x), x2 = x + 0.5, fx2 = f(x2);\n        if (dabs(fx) < 1e-9) add_root(x);\n        if (dabs(fx2) < 1e-9) add_root(x2);\n        if (fx * fx2 < 0.0) {\n            double l = x, r = x2, m;\n            for (i = 0; i < 100; i++) {\n                m = (l + r) / 2.0;\n                if (f(l) * f(m) <= 0.0) r = m;\n                else l = m;\n            }\n            add_root((l + r) / 2.0);\n        }\n    }\n    if (dabs(f(100.0)) < 1e-9) add_root(100.0);\n    for (i = 0; i < rootCount; i++)\n        for (j = i + 1; j < rootCount; j++)\n            if (roots[i] > roots[j]) { double t = roots[i]; roots[i] = roots[j]; roots[j] = t; }\n    for (i = 0; i < rootCount; i++) {\n        double v = roots[i];\n        if (dabs(v) < 0.005) v = 0.0;\n        printf(\"%.2f\\n\", v);\n    }\n    return 0;\n}",
-      "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}",
-      "testCount": 10
+      "reference": "把所有活动按结束时间从早到晚排序，然后依次选择开始时间不早于当前已选活动结束时间的活动。",
+      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct { long long s, e; } Interval;\nstatic int cmp(const void *a, const void *b) {\n    const Interval *x = (const Interval *)a, *y = (const Interval *)b;\n    if (x->e != y->e) return x->e < y->e ? -1 : 1;\n    return x->s < y->s ? -1 : (x->s > y->s ? 1 : 0);\n}\nint main(void) {\n    int n, i, count = 0;\n    if (scanf(\"%d\", &n) != 1 || n < 0) return 0;\n    Interval *a = (Interval *)malloc(sizeof(Interval) * (n > 0 ? n : 1));\n    if (a == NULL) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%lld%lld\", &a[i].s, &a[i].e) != 2) return 0;\n    qsort(a, n, sizeof(Interval), cmp);\n    long long lastEnd = -4000000000000000000LL;\n    for (i = 0; i < n; i++) {\n        if (a[i].s >= lastEnd) { count++; lastEnd = a[i].e; }\n    }\n    printf(\"%d\\n\", count);\n    free(a);\n    return 0;\n}",
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
     {
       "id": "q2",

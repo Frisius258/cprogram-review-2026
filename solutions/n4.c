@@ -1,36 +1,16 @@
-﻿#include <stdio.h>
-#include <string.h>
-
-struct Sale {
-    char name[30];
-    int qty;
-    double price;
-    double total;
-};
+#include <stdio.h>
 
 int main(void) {
-    FILE *in = fopen("sales.txt", "r");
-    FILE *out;
-    struct Sale a[100], t;
-    int n, i, j;
-    if (in == NULL) return 1;
-    if (fscanf(in, "%d", &n) != 1) { fclose(in); return 1; }
-    for (i = 0; i < n; i++) {
-        if (fscanf(in, "%29s %d %lf", a[i].name, &a[i].qty, &a[i].price) != 3) { n = i; break; }
-        a[i].total = a[i].qty * a[i].price;
+    int n, i, up = 1, down = 1;
+    long long prev, cur;
+    if (scanf("%d", &n) != 1 || n <= 0) return 0;
+    if (scanf("%lld", &prev) != 1) return 0;
+    for (i = 1; i < n; i++) {
+        if (scanf("%lld", &cur) != 1) return 0;
+        if (cur > prev) up = down + 1;
+        else if (cur < prev) down = up + 1;
+        prev = cur;
     }
-    fclose(in);
-    for (i = 0; i < n - 1; i++)
-        for (j = i + 1; j < n; j++)
-            if (a[i].total < a[j].total || (a[i].total == a[j].total && strcmp(a[i].name, a[j].name) > 0)) {
-                t = a[i]; a[i] = a[j]; a[j] = t;
-            }
-    out = fopen("report.txt", "w");
-    if (out == NULL) return 1;
-    for (i = 0; i < n; i++) {
-        printf("%s %.2f\n", a[i].name, a[i].total);
-        fprintf(out, "%s %.2f\n", a[i].name, a[i].total);
-    }
-    fclose(out);
+    printf("%d\n", up > down ? up : down);
     return 0;
 }

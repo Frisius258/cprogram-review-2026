@@ -1,4 +1,4 @@
-/* 2026 Fall 机考预测卷：以完整程序 + 标准输入/输出为主，M4 额外考查文件操作。
+/* 2026 Fall 机考预测卷：以完整程序 + 标准输入/输出为主。
    机考历年试题未公开，本题集依据课程编程题、指针专题与实验风格编制。 */
 (() => {
   const p = (text) => ({ type: 'p', text });
@@ -11,15 +11,15 @@
     id: 'machine',
     label: 'A',
     title: '2026 Fall 机考预测卷（A）',
-    subtitle: '5 道完整程序题，支持本地判题，覆盖数组、字符串、结构体、文件与链表',
+    subtitle: '5 道完整程序题，支持本地判题，覆盖数组、字符串、结构体、链表与贪心',
     minutes: 120,
     total: 100,
     confidence: '机考历年试题未公开；本卷为依据课程要求编制的模拟题',
-    note: '以完整程序为主；多数题目使用标准输入输出，M4 需要读写当前目录下的文件。',
+    note: '以完整程序为主；所有题目使用标准输入输出。',
     rules: [
       '使用 C 语言（C11），不得调用系统命令或网络。',
       '输出必须与题目要求完全一致；大小写、空格、换行与小数位均计入评分。',
-      'M4 会同时检查屏幕输出和 result.txt；判题时会自动创建 scores.txt。',
+      '每题时间限制 1 秒。',
       '判题只运行所提交的代码；不得提交具有破坏性的程序。'
     ],
     problems: [
@@ -236,98 +236,95 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'm4', num: 'A4', title: '学生成绩文件', score: 25, difficulty: '中等',
-        tags: ['结构体', '文件', '排序', '格式化输出'],
-        timeLimitMs: 1000,
-        blocks: [
-          p('当前目录下有一个文本文件 `scores.txt`。第一行是学生人数 N，接下来 N 行每行是“学号 姓名 语文 数学 英语”，各科成绩为整数。请按总分从高到低排序；总分相同时按学号从小到大排序。'),
-          h3('输入格式'),
-          p('文件 `scores.txt`：第一行一个整数 N（1 ≤ N ≤ 100）；之后 N 行，每行依次为学号（整数）、姓名（不含空格的字符串，长度不超过 19）、语文/数学/英语成绩（0–100 的整数）。'),
-          h3('输出格式'),
-          p('把排序后的每条记录输出到屏幕，同时也写入当前目录的 `result.txt`。每条记录一行：'),
-          p('`学号 姓名 总分 平均分`'),
-          p('其中平均分保留两位小数；不输出表头，行末不得有多余空格。'),
-          h3('参考给分点'),
-          list([
-            "文件读取与结构体数组存储（7 分）",
-            "总分、平均分计算及两位小数（6 分）",
-            "总分降序、总分相同按学号升序排序（7 分）",
-            "屏幕输出与 result.txt 同步写入（5 分）",
-          ]),
-          h3('数据范围'),
-          list(['1 ≤ N ≤ 100', '三科成绩均为 0–100']),
-          h3('提示'),
-          p('用 `struct` 保存每条记录，计算总分与平均分；排序可用冒泡或选择排序；读取和写文件时记得检查 `fopen` 返回值并 `fclose`。判题会同时检查屏幕输出和 `result.txt`。')
+        "id": "m4",
+        "num": "A4",
+        "title": "分发饼干",
+        "score": 25,
+        "difficulty": "中等",
+        "tags": [
+          "贪心",
+          "排序",
+          "双指针"
         ],
-        samples: [
-          {"input":"4\n1001 Alice 90 85 80\n1002 Bob 78 92 88\n1003 Carol 95 90 92\n1004 David 70 70 70\n","output":"1003 Carol 277 92.33\n1002 Bob 258 86.00\n1001 Alice 255 85.00\n1004 David 210 70.00","note":"常规排序：总分与平均分","file":"scores.txt"},
-          {"input":"2\n1002 Bob 60 70 80\n1001 Alice 80 70 60\n","output":"1001 Alice 210 70.00\n1002 Bob 210 70.00","note":"总分相同按学号升序","file":"scores.txt"},
-          {"input":"1\n3001 Solo 100 100 100\n","output":"3001 Solo 300 100.00","note":"单条记录边界","file":"scores.txt"},
+        "timeLimitMs": 1000,
+        "testCount": 10,
+        "blocks": [
+          {
+            "type": "p",
+            "text": "有 n 个孩子和 m 块饼干。第 i 个孩子的胃口为 g_i，第 j 块饼干的大小为 s_j。每块饼干只能给一个孩子，且只有饼干大小不小于孩子胃口时，这个孩子才满足。求最多能满足多少个孩子。"
+          },
+          {
+            "type": "h3",
+            "text": "输入格式"
+          },
+          {
+            "type": "p",
+            "text": "第一行两个整数 n、m；第二行 n 个整数，表示每个孩子的胃口；第三行 m 个整数，表示每块饼干的大小。"
+          },
+          {
+            "type": "h3",
+            "text": "输出格式"
+          },
+          {
+            "type": "p",
+            "text": "一个整数，表示最多能满足的孩子数。"
+          },
+          {
+            "type": "h3",
+            "text": "参考给分点"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "理解贪心策略（5 分）",
+              "将胃口与饼干排序（6 分）",
+              "双指针完成匹配（10 分）",
+              "边界与输出（4 分）"
+            ]
+          },
+          {
+            "type": "h3",
+            "text": "数据范围"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1 ≤ n, m ≤ 100000",
+              "0 ≤ 胃口、饼干大小 ≤ 10^9",
+              "时间限制 1 秒"
+            ]
+          },
+          {
+            "type": "h3",
+            "text": "提示"
+          },
+          {
+            "type": "p",
+            "text": "将孩子按胃口从小到大、饼干按大小从小到大排序；用两个指针依次尝试满足。"
+          }
         ],
-        reference: '定义结构体保存学号、姓名、总分、平均分。从 scores.txt 读入后两重循环排序（总分降序，总分相同按学号升序），然后同时向 stdout 和 result.txt 输出。',
-        referenceCode: String.raw`#include <stdio.h>
-#include <string.h>
-
-struct Student {
-    int id;
-    char name[20];
-    int total;
-    double avg;
-};
-
-int main(void) {
-    FILE *in = fopen("scores.txt", "r");
-    FILE *out;
-    struct Student a[100], t;
-    int n, i, j, c, m, e;
-
-    if (in == NULL) return 1;
-    if (fscanf(in, "%d", &n) != 1) { fclose(in); return 1; }
-    for (i = 0; i < n; i++) {
-        if (fscanf(in, "%d %19s %d %d %d", &a[i].id, a[i].name, &c, &m, &e) != 5) {
-            n = i;
-            break;
-        }
-        a[i].total = c + m + e;
-        a[i].avg = a[i].total / 3.0;
-    }
-    fclose(in);
-
-    for (i = 0; i < n - 1; i++) {
-        for (j = i + 1; j < n; j++) {
-            if (a[i].total < a[j].total ||
-                (a[i].total == a[j].total && a[i].id > a[j].id)) {
-                t = a[i];
-                a[i] = a[j];
-                a[j] = t;
-            }
-        }
-    }
-
-    out = fopen("result.txt", "w");
-    if (out == NULL) return 1;
-    for (i = 0; i < n; i++) {
-        printf("%d %s %d %.2f\n", a[i].id, a[i].name, a[i].total, a[i].avg);
-        fprintf(out, "%d %s %d %.2f\n", a[i].id, a[i].name, a[i].total, a[i].avg);
-    }
-    fclose(out);
-    return 0;
-}`,
-        starter: String.raw`#include <stdio.h>
-#include <string.h>
-
-struct Student {
-    int id;
-    char name[20];
-    int total;
-    double avg;
-};
-
-int main(void) {
-    /* TODO: 从 scores.txt 读入、排序、输出到屏幕和 result.txt */
-    return 0;
-}`,
-        testCount: 10
+        "samples": [
+          {
+            "input": "3 3\n1 2 3\n1 1 3\n",
+            "output": "2",
+            "note": "常规样例"
+          },
+          {
+            "input": "2 3\n1 2\n3 1 1\n",
+            "output": "2",
+            "note": "饼干多于孩子"
+          },
+          {
+            "input": "3 2\n10 20 30\n5 15\n",
+            "output": "1",
+            "note": "注意只能满足一个孩子"
+          }
+        ],
+        "reference": "将胃口和饼干都从小到大排序，用两个指针：若当前饼干能满足当前最“容易”的孩子，就同时前进；否则换更大的饼干。",
+        "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nstatic int cmp_int(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint main(void) {\n    int n, m, i = 0, j = 0;\n    if (scanf(\"%d%d\", &n, &m) != 2 || n < 0 || m < 0) return 0;\n    int *g = (int *)malloc(sizeof(int) * (n > 0 ? n : 1));\n    int *s = (int *)malloc(sizeof(int) * (m > 0 ? m : 1));\n    if (g == NULL || s == NULL) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%d\", &g[i]) != 1) return 0;\n    for (i = 0; i < m; i++) if (scanf(\"%d\", &s[i]) != 1) return 0;\n    qsort(g, n, sizeof(int), cmp_int);\n    qsort(s, m, sizeof(int), cmp_int);\n    i = 0; j = 0;\n    while (i < n && j < m) {\n        if (s[j] >= g[i]) { i++; j++; }\n        else j++;\n    }\n    printf(\"%d\\n\", i);\n    free(g); free(s);\n    return 0;\n}",
+        "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
       },
       {
         id: 'm5', num: 'A5', title: '链表筛选与逆置', score: 20, difficulty: '中等+',

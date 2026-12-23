@@ -1,48 +1,26 @@
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 
-struct Student {
-    int id;
-    char name[20];
-    int total;
-    double avg;
-};
-
+static int cmp_int(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
 int main(void) {
-    FILE *in = fopen("scores.txt", "r");
-    FILE *out;
-    struct Student a[100], t;
-    int n, i, j, c, m, e;
-
-    if (in == NULL) return 1;
-    if (fscanf(in, "%d", &n) != 1) { fclose(in); return 1; }
-    for (i = 0; i < n; i++) {
-        if (fscanf(in, "%d %19s %d %d %d", &a[i].id, a[i].name, &c, &m, &e) != 5) {
-            n = i;
-            break;
-        }
-        a[i].total = c + m + e;
-        a[i].avg = a[i].total / 3.0;
+    int n, m, i = 0, j = 0;
+    if (scanf("%d%d", &n, &m) != 2 || n < 0 || m < 0) return 0;
+    int *g = (int *)malloc(sizeof(int) * (n > 0 ? n : 1));
+    int *s = (int *)malloc(sizeof(int) * (m > 0 ? m : 1));
+    if (g == NULL || s == NULL) return 0;
+    for (i = 0; i < n; i++) if (scanf("%d", &g[i]) != 1) return 0;
+    for (i = 0; i < m; i++) if (scanf("%d", &s[i]) != 1) return 0;
+    qsort(g, n, sizeof(int), cmp_int);
+    qsort(s, m, sizeof(int), cmp_int);
+    i = 0; j = 0;
+    while (i < n && j < m) {
+        if (s[j] >= g[i]) { i++; j++; }
+        else j++;
     }
-    fclose(in);
-
-    for (i = 0; i < n - 1; i++) {
-        for (j = i + 1; j < n; j++) {
-            if (a[i].total < a[j].total ||
-                (a[i].total == a[j].total && a[i].id > a[j].id)) {
-                t = a[i];
-                a[i] = a[j];
-                a[j] = t;
-            }
-        }
-    }
-
-    out = fopen("result.txt", "w");
-    if (out == NULL) return 1;
-    for (i = 0; i < n; i++) {
-        printf("%d %s %d %.2f\n", a[i].id, a[i].name, a[i].total, a[i].avg);
-        fprintf(out, "%d %s %d %.2f\n", a[i].id, a[i].name, a[i].total, a[i].avg);
-    }
-    fclose(out);
+    printf("%d\n", i);
+    free(g); free(s);
     return 0;
 }

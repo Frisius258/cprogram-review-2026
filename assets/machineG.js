@@ -6,7 +6,7 @@
   "id": "machineG",
   "label": "G",
   "title": "2026 Fall 机考预测卷（G）",
-  "subtitle": "5 道完整程序题 · 一元三次方程求根、分发糖果、玩具蛇、本质上升序列、子串分值",
+  "subtitle": "5 道完整程序题 · 区间覆盖、分发糖果、玩具蛇、本质上升序列、子串分值",
   "minutes": 120,
   "total": 100,
   "confidence": "参考张四海班 2025–2026 机考与题库风格编制",
@@ -21,21 +21,20 @@
     {
       "id": "t1",
       "num": "G1",
-      "title": "一元三次方程求根",
+      "title": "区间覆盖",
       "score": 20,
       "difficulty": "困难",
       "tags": [
-        "函数",
-        "二分",
-        "浮点",
-        "循环"
+        "贪心",
+        "区间",
+        "排序"
       ],
       "timeLimitMs": 1000,
       "testCount": 10,
       "blocks": [
         {
           "type": "p",
-          "text": "给定一元三次方程 `a*x^3 + b*x^2 + c*x + d = 0`，其中 a、b、c、d 为整数，a ≠ 0。测试数据保证方程在区间 [-100, 100] 内有三个互不相同的实根，且任意两个相邻实根之差大于 1。"
+          "text": "数轴上有 n 个闭区间 [l_i, r_i]，以及一个目标区间 [L, R]。选出尽可能少的区间，使这些区间的并集完全覆盖 [L, R]。如果无法覆盖，输出 -1。"
         },
         {
           "type": "h3",
@@ -43,7 +42,7 @@
         },
         {
           "type": "p",
-          "text": "一行四个整数 a b c d。"
+          "text": "第一行两个整数 L、R；第二行一个整数 n；接下来 n 行，每行两个整数 l_i、r_i。"
         },
         {
           "type": "h3",
@@ -51,7 +50,7 @@
         },
         {
           "type": "p",
-          "text": "按从小到大的顺序输出三个实根，每个实根占一行，保留两位小数。"
+          "text": "输出最少的区间数；无法覆盖时输出 -1。"
         },
         {
           "type": "h3",
@@ -61,10 +60,10 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "读入系数并实现多项式求值（4 分）",
-            "在 [-100, 100] 检测变号区间（6 分）",
-            "用二分法求根（6 分）",
-            "去重、排序和精度控制（4 分）"
+            "按左端点排序（5 分）",
+            "维护当前覆盖右端点与最远可达位置（8 分）",
+            "正确判断无法覆盖（4 分）",
+            "输出（3 分）"
           ]
         },
         {
@@ -75,8 +74,9 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "a ≠ 0，系数绝对值不超过 10^8",
-            "保证三个实根互异、相邻间隔大于 1，且都在 [-100, 100] 内",
+            "1 ≤ n ≤ 100000",
+            "-10^9 ≤ L ≤ R ≤ 10^9",
+            "-10^9 ≤ l_i ≤ r_i ≤ 10^9",
             "时间限制 1 秒"
           ]
         },
@@ -86,28 +86,28 @@
         },
         {
           "type": "p",
-          "text": "相邻根间隔大于 1，可以按步长 0.5 扫描；注意采样点恰好是根的情况。"
+          "text": "按左端点排序；在已覆盖到当前位置的前提下，选择右端点延伸得最远的区间。"
         }
       ],
       "samples": [
         {
-          "input": "1 6 -31 -120\n",
-          "output": "-8.00\n-3.00\n5.00",
-          "note": "三个整数根"
+          "input": "1 5\n3\n1 2\n2 4\n3 5\n",
+          "output": "3",
+          "note": "覆盖成功"
         },
         {
-          "input": "1 8 -28 -80\n",
-          "output": "-10.00\n-2.00\n4.00",
-          "note": "三个实根"
+          "input": "1 4\n2\n1 2\n2 4\n",
+          "output": "2",
+          "note": "恰好两层"
         },
         {
-          "input": "1 2 -41 -42\n",
-          "output": "-7.00\n-1.00\n6.00",
-          "note": "一个负根、两个正根"
+          "input": "1 5\n2\n1 2\n3 5\n",
+          "output": "-1",
+          "note": "存在空隙"
         }
       ],
-      "reference": "用 double 计算三次多项式。以步长 0.5 从 -100 扫描到 100，检测相邻采样点是否变号；变号区间用二分法求根。把根去重、排序后按两位小数输出。",
-      "referenceCode": "#include <stdio.h>\n\nstatic double A, B, C, D;\nstatic double roots[3];\nstatic int rootCount = 0;\nstatic double f(double x) { return ((A * x + B) * x + C) * x + D; }\nstatic double dabs(double x) { return x < 0 ? -x : x; }\nstatic void add_root(double x) {\n    int i;\n    for (i = 0; i < rootCount; i++) if (dabs(roots[i] - x) < 0.01) return;\n    if (rootCount < 3) roots[rootCount++] = x;\n}\nint main(void) {\n    double x;\n    int i, j;\n    if (scanf(\"%lf%lf%lf%lf\", &A, &B, &C, &D) != 4) return 0;\n    for (x = -100.0; x < 100.0; x += 0.5) {\n        double fx = f(x), x2 = x + 0.5, fx2 = f(x2);\n        if (dabs(fx) < 1e-9) add_root(x);\n        if (dabs(fx2) < 1e-9) add_root(x2);\n        if (fx * fx2 < 0.0) {\n            double l = x, r = x2, m;\n            for (i = 0; i < 100; i++) {\n                m = (l + r) / 2.0;\n                if (f(l) * f(m) <= 0.0) r = m;\n                else l = m;\n            }\n            add_root((l + r) / 2.0);\n        }\n    }\n    if (dabs(f(100.0)) < 1e-9) add_root(100.0);\n    for (i = 0; i < rootCount; i++)\n        for (j = i + 1; j < rootCount; j++)\n            if (roots[i] > roots[j]) { double t = roots[i]; roots[i] = roots[j]; roots[j] = t; }\n    for (i = 0; i < rootCount; i++) {\n        double v = roots[i];\n        if (dabs(v) < 0.005) v = 0.0;\n        printf(\"%.2f\\n\", v);\n    }\n    return 0;\n}",
+      "reference": "将区间按左端点排序，维护当前已覆盖到的最右位置。每一步在所有左端点不超过当前位置的区间中选右端点最远的，若无法继续向右延伸则输出 -1。",
+      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct { long long l, r; } Seg;\nstatic int cmp(const void *a, const void *b) {\n    const Seg *x = (const Seg *)a, *y = (const Seg *)b;\n    if (x->l != y->l) return x->l < y->l ? -1 : 1;\n    return x->r > y->r ? -1 : (x->r < y->r ? 1 : 0);\n}\nint main(void) {\n    long long L, R, cur;\n    int n, i = 0, count = 0;\n    if (scanf(\"%lld%lld\", &L, &R) != 2) return 0;\n    if (scanf(\"%d\", &n) != 1 || n < 0) return 0;\n    Seg *a = (Seg *)malloc(sizeof(Seg) * (n > 0 ? n : 1));\n    if (a == NULL) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%lld%lld\", &a[i].l, &a[i].r) != 2) return 0;\n    qsort(a, n, sizeof(Seg), cmp);\n    cur = L; i = 0; count = 0;\n    while (cur < R) {\n        long long far = cur;\n        while (i < n && a[i].l <= cur) {\n            if (a[i].r > far) far = a[i].r;\n            i++;\n        }\n        if (far == cur) { printf(\"-1\\n\"); free(a); return 0; }\n        count++;\n        cur = far;\n    }\n    printf(\"%d\\n\", count);\n    free(a);\n    return 0;\n}",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
     {

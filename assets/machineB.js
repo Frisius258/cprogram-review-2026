@@ -15,15 +15,15 @@
     id: 'machineB',
     title: '2026 Fall 机考预测卷（B）',
     label: 'B',
-    subtitle: '5 道完整程序题 · 本地判题 · 回文素数、矩阵鞍点、字符串替换、文件排序、链表插入',
+    subtitle: '5 道完整程序题 · 本地判题 · 回文素数、矩阵鞍点、字符串替换、摆动序列、链表插入',
     minutes: 120,
     total: 100,
     confidence: '机考历年试题未公开；本卷为依据课程要求编制的模拟题',
-    note: '以完整程序为主；多数题目使用标准输入输出，N4 需要读写当前目录下的文件。',
+    note: '以完整程序为主；所有题目使用标准输入输出。',
     rules: [
       '使用 C 语言（C11），不得调用系统命令或网络。',
       '输出必须与题目要求完全一致；大小写、空格、换行与小数位均计入评分。',
-      'N4 会同时检查屏幕输出和 report.txt；判题时会自动创建 sales.txt。',
+      '每题时间限制 1 秒。',
       '判题只运行所提交的代码；不得提交具有破坏性的程序。'
     ],
     problems: [
@@ -212,84 +212,95 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'n4', num: 'B4', title: '销售数据文件', score: 25, difficulty: '中等',
-        tags: ['结构体', '文件', '排序', '格式化输出'],
-        timeLimitMs: 1000,
-        blocks: [
-          p('当前目录下有文本文件 `sales.txt`。第一行是记录数 N，接下来 N 行每行是“商品名 数量 单价”。请计算每种商品的销售额（数量 × 单价），按销售额从高到低排序；销售额相同时按商品名字典序升序排序。'),
-          h3('输入格式'),
-          p('文件 `sales.txt`：第一行一个整数 N（1 ≤ N ≤ 100）；之后 N 行，每行依次为商品名（不含空格，长度不超过 29）、数量（整数）、单价（浮点数）。'),
-          h3('输出格式'),
-          p('将排序后的结果同时输出到屏幕并写入当前目录的 `report.txt`。每行格式为 `商品名 销售额`，销售额保留两位小数；不输出表头，行末不得有多余空格。'),
-          h3('参考给分点'),
-          list([
-            "文件读取与销售额计算（8 分）",
-            "销售额降序、相同按商品名升序（8 分）",
-            "浮点计算与两位小数（5 分）",
-            "屏幕输出与 report.txt 一致、行末无空格（4 分）",
-          ]),
-          h3('数据范围'),
-          list(['1 ≤ N ≤ 100', '数量与单价均为正数']),
-          h3('提示'),
-          p('用结构体保存商品名、数量、单价与销售额；计算销售额时注意使用浮点运算；排序可用冒泡或选择排序。判题会同时检查屏幕输出和 `report.txt`。')
+        "id": "n4",
+        "num": "B4",
+        "title": "摆动序列",
+        "score": 25,
+        "difficulty": "中等",
+        "tags": [
+          "贪心",
+          "数组",
+          "序列"
         ],
-        samples: [
-          {"input":"4\nPen 10 2.5\nBook 2 39.9\nBag 1 59.0\nCup 5 6.0\n","output":"Book 79.80\nBag 59.00\nCup 30.00\nPen 25.00","note":"常规排序与两位小数","file":"sales.txt"},
-          {"input":"3\nB 2 5.0\nA 1 10.0\nC 5 2.0\n","output":"A 10.00\nB 10.00\nC 10.00","note":"销售额相同时按商品名字典序","file":"sales.txt"},
-          {"input":"1\nSolo 3 7.5\n","output":"Solo 22.50","note":"单条记录边界","file":"sales.txt"},
+        "timeLimitMs": 1000,
+        "testCount": 10,
+        "blocks": [
+          {
+            "type": "p",
+            "text": "给定 n 个整数。若一个子序列中相邻两项的差严格正负交替，则称它为摆动子序列。长度为 1 的子序列也算摆动子序列。求最长摆动子序列的长度。"
+          },
+          {
+            "type": "h3",
+            "text": "输入格式"
+          },
+          {
+            "type": "p",
+            "text": "第一行一个整数 n；第二行 n 个整数。"
+          },
+          {
+            "type": "h3",
+            "text": "输出格式"
+          },
+          {
+            "type": "p",
+            "text": "输出一个整数，表示最长摆动子序列的长度。"
+          },
+          {
+            "type": "h3",
+            "text": "参考给分点"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "理解摆动子序列的定义（5 分）",
+              "维护上升与下降两个状态（8 分）",
+              "正确处理相等与单元素（8 分）",
+              "输出（4 分）"
+            ]
+          },
+          {
+            "type": "h3",
+            "text": "数据范围"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1 ≤ n ≤ 100000",
+              "元素为整数，绝对值不超过 10^9",
+              "时间限制 1 秒"
+            ]
+          },
+          {
+            "type": "h3",
+            "text": "提示"
+          },
+          {
+            "type": "p",
+            "text": "维护以当前元素结尾、最后一步为上升/下降的最长长度；遇到相等时不更新。"
+          }
         ],
-        reference: '读取记录后计算 product = quantity × price，按销售额降序、商品名升序排序；遍历排序后的数组，分别向标准输出与 report.txt 写入 `%s %.2f` 格式的记录。',
-        referenceCode: String.raw`#include <stdio.h>
-#include <string.h>
-
-struct Sale {
-    char name[30];
-    int qty;
-    double price;
-    double total;
-};
-
-int main(void) {
-    FILE *in = fopen("sales.txt", "r");
-    FILE *out;
-    struct Sale a[100], t;
-    int n, i, j;
-    if (in == NULL) return 1;
-    if (fscanf(in, "%d", &n) != 1) { fclose(in); return 1; }
-    for (i = 0; i < n; i++) {
-        if (fscanf(in, "%29s %d %lf", a[i].name, &a[i].qty, &a[i].price) != 3) { n = i; break; }
-        a[i].total = a[i].qty * a[i].price;
-    }
-    fclose(in);
-    for (i = 0; i < n - 1; i++)
-        for (j = i + 1; j < n; j++)
-            if (a[i].total < a[j].total || (a[i].total == a[j].total && strcmp(a[i].name, a[j].name) > 0)) {
-                t = a[i]; a[i] = a[j]; a[j] = t;
-            }
-    out = fopen("report.txt", "w");
-    if (out == NULL) return 1;
-    for (i = 0; i < n; i++) {
-        printf("%s %.2f\n", a[i].name, a[i].total);
-        fprintf(out, "%s %.2f\n", a[i].name, a[i].total);
-    }
-    fclose(out);
-    return 0;
-}`,
-        starter: String.raw`#include <stdio.h>
-#include <string.h>
-
-struct Sale {
-    char name[30];
-    int qty;
-    double price;
-    double total;
-};
-
-int main(void) {
-    /* TODO: 从 sales.txt 读入、排序、输出到屏幕和 report.txt */
-    return 0;
-}`,
-        testCount: 10
+        "samples": [
+          {
+            "input": "6\n1 7 4 9 2 5\n",
+            "output": "6",
+            "note": "典型摆动序列"
+          },
+          {
+            "input": "4\n1 17 5 10\n",
+            "output": "4",
+            "note": "差交替"
+          },
+          {
+            "input": "5\n1 2 3 4 5\n",
+            "output": "2",
+            "note": "单调递增"
+          }
+        ],
+        "reference": "维护 up 和 down 两个状态：当前数比前一个大时 up = down + 1；当前数比前一个小时 down = up + 1；相等时不变。答案是 max(up, down)。",
+        "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i, up = 1, down = 1;\n    long long prev, cur;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    if (scanf(\"%lld\", &prev) != 1) return 0;\n    for (i = 1; i < n; i++) {\n        if (scanf(\"%lld\", &cur) != 1) return 0;\n        if (cur > prev) up = down + 1;\n        else if (cur < prev) down = up + 1;\n        prev = cur;\n    }\n    printf(\"%d\\n\", up > down ? up : down);\n    return 0;\n}",
+        "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
       },
       {
         id: 'n5', num: 'B5', title: '有序链表插入', score: 20, difficulty: '中等+',

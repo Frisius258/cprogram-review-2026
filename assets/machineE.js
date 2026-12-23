@@ -1,4 +1,4 @@
-/* 2026 Fall 机考预测卷（E）：较难 */
+/* 2026 Fall 机考预测卷（E） */
 (() => {
   window.EXAMS = window.EXAMS || {};
   window.EXAMS.machineSets = window.EXAMS.machineSets || [];
@@ -6,7 +6,7 @@
   "id": "machineE",
   "label": "E",
   "title": "2026 Fall 机考预测卷（E）",
-  "subtitle": "5 道完整程序题 · 较难 · 跳跃游戏、拼接最小数、含2天数、合数个数、矩阵鞍点",
+  "subtitle": "5 道完整程序题 · 较难 · 跳跃游戏、拼接最小数、含2天数、合数个数、加油站",
   "minutes": 120,
   "total": 100,
   "confidence": "依据张四海班 2025-2026 机考与题库风格编制",
@@ -381,19 +381,20 @@
     {
       "id": "r5",
       "num": "E5",
-      "title": "矩阵鞍点",
+      "title": "加油站",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "中等",
       "tags": [
-        "二维数组",
-        "条件判断"
+        "贪心",
+        "环形",
+        "数组"
       ],
       "timeLimitMs": 1000,
       "testCount": 10,
       "blocks": [
         {
           "type": "p",
-          "text": "给定一个 n 行 m 列的整数矩阵。若一个元素同时是所在行的最小值与所在列的最大值，则称它为一个鞍点。请找出所有鞍点，按行号从小到大的顺序输出；同一行按列号从小到大输出。"
+          "text": "环路上有 n 个加油站，第 i 个加油站有 gas_i 升汽油，从第 i 个加油站开到下一个加油站需要消耗 cost_i 升汽油。选择一个加油站作为起点，使汽车能绕环路行驶一周；若存在多个合法起点，输出编号最小的一个；若不存在，输出 -1。"
         },
         {
           "type": "h3",
@@ -401,7 +402,7 @@
         },
         {
           "type": "p",
-          "text": "第一行两个整数 n、m；接下来 n 行，每行 m 个整数。"
+          "text": "第一行一个整数 n；第二行 n 个整数 gas_i；第三行 n 个整数 cost_i。"
         },
         {
           "type": "h3",
@@ -409,7 +410,7 @@
         },
         {
           "type": "p",
-          "text": "第一行输出鞍点个数；随后每行输出一个鞍点的行号、列号和值，行号和列号从 1 开始。如果没有鞍点，只输出 0。"
+          "text": "输出编号最小的合法起点（从 0 开始）；若不存在，输出 -1。"
         },
         {
           "type": "h3",
@@ -419,10 +420,10 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "正确定义行最小与列最大条件（6 分）",
-            "枚举并正确判断鞍点（8 分）",
-            "处理重复值与多个鞍点（4 分）",
-            "输出格式正确（2 分）"
+            "判断总油量是否足够（4 分）",
+            "维护当前油量与候选起点（8 分）",
+            "环形扫描与最小编号（5 分）",
+            "边界与输出（3 分）"
           ]
         },
         {
@@ -433,8 +434,8 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "1 ≤ n, m ≤ 100",
-            "元素为整数，绝对值不超过 10^9",
+            "1 ≤ n ≤ 100000",
+            "0 ≤ gas_i, cost_i ≤ 10^9",
             "时间限制 1 秒"
           ]
         },
@@ -444,28 +445,28 @@
         },
         {
           "type": "p",
-          "text": "对每个位置分别检查整行与整列；行最小与列最大都允许相等，所以可能有多个鞍点。"
+          "text": "总油量不足时一定无解；否则从 0 开始扫描，一旦累计油量变负，就把候选起点移到下一个位置。"
         }
       ],
       "samples": [
         {
-          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
-          "output": "1\n3 1 7",
-          "note": "一个鞍点"
+          "input": "5\n1 2 3 4 5\n3 4 5 1 2\n",
+          "output": "3",
+          "note": "常规环路"
         },
         {
-          "input": "2 2\n1 2\n3 4\n",
-          "output": "1\n2 1 3",
-          "note": "2×2 矩阵"
+          "input": "3\n2 3 4\n3 4 3\n",
+          "output": "-1",
+          "note": "总油量不足"
         },
         {
-          "input": "2 2\n5 5\n5 5\n",
-          "output": "4\n1 1 5\n1 2 5\n2 1 5\n2 2 5",
-          "note": "所有元素相同"
+          "input": "1\n5\n5\n",
+          "output": "0",
+          "note": "只有一个加油站"
         }
       ],
-      "reference": "对矩阵中的每个元素，检查它是否不大于本行所有元素，并且不小于本列所有元素。若是，则记录其行号、列号和值；最后按行优先顺序输出。",
-      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, m, i, j, k, count = 0;\n    int a[100][100];\n    int ansI[10000], ansJ[10000], ansV[10000];\n    if (scanf(\"%d%d\", &n, &m) != 2) return 0;\n    for (i = 0; i < n; i++) for (j = 0; j < m; j++) if (scanf(\"%d\", &a[i][j]) != 1) return 0;\n    for (i = 0; i < n; i++) {\n        for (j = 0; j < m; j++) {\n            int rowMin = 1, colMax = 1;\n            for (k = 0; k < m; k++) if (a[i][k] < a[i][j]) rowMin = 0;\n            for (k = 0; k < n; k++) if (a[k][j] > a[i][j]) colMax = 0;\n            if (rowMin && colMax) {\n                ansI[count] = i; ansJ[count] = j; ansV[count] = a[i][j]; count++;\n            }\n        }\n    }\n    printf(\"%d\\n\", count);\n    for (k = 0; k < count; k++) printf(\"%d %d %d\\n\", ansI[k] + 1, ansJ[k] + 1, ansV[k]);\n    return 0;\n}",
+      "reference": "先计算总油量：若总油量小于总消耗则输出 -1。否则从 0 开始扫描，累计油量一旦为负，就把候选起点更新为下一个位置并清零累计量。",
+      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, i;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    long long *gas = (long long *)malloc(sizeof(long long) * n);\n    long long *cost = (long long *)malloc(sizeof(long long) * n);\n    if (gas == NULL || cost == NULL) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%lld\", &gas[i]) != 1) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%lld\", &cost[i]) != 1) return 0;\n    long long total = 0, tank = 0;\n    int start = 0;\n    for (i = 0; i < n; i++) {\n        total += gas[i] - cost[i];\n        tank += gas[i] - cost[i];\n        if (tank < 0) { start = i + 1; tank = 0; }\n    }\n    if (total < 0) printf(\"-1\\n\");\n    else printf(\"%d\\n\", start % n);\n    free(gas); free(cost);\n    return 0;\n}",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     }
   ]

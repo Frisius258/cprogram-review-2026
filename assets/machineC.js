@@ -15,15 +15,15 @@
     id: 'machineC',
     title: '2026 Fall 机考预测卷（C）',
     label: 'C',
-    subtitle: '5 道完整程序题 · 本地判题 · 自幂数、矩阵旋转、变位词、工资文件、链表去重',
+    subtitle: '5 道完整程序题 · 本地判题 · 自幂数、矩阵旋转、变位词、买卖股票、链表去重',
     minutes: 120,
     total: 100,
     confidence: '机考历年试题未公开；本卷为依据课程要求编制的模拟题',
-    note: '以完整程序为主；多数题目使用标准输入输出，P4 需要读写当前目录下的文件。',
+    note: '以完整程序为主；所有题目使用标准输入输出。',
     rules: [
       '使用 C 语言（C11），不得调用系统命令或网络。',
       '输出必须与题目要求完全一致；大小写、空格、换行与小数位均计入评分。',
-      'P4 会同时检查屏幕输出和 salary.txt；判题时会自动创建 employees.txt。',
+      '每题时间限制 1 秒。',
       '判题只运行所提交的代码；不得提交具有破坏性的程序。'
     ],
     problems: [
@@ -203,85 +203,95 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'p4', num: 'C4', title: '员工工资文件', score: 25, difficulty: '中等',
-        tags: ['结构体', '文件', '排序', '条件计算'],
-        timeLimitMs: 1000,
-        blocks: [
-          p('当前目录下有文本文件 `employees.txt`。第一行是员工人数 N，接下来 N 行每行是“工号 姓名 工时 时薪”。工时不超过 40 的部分按正常时薪计算；超过 40 的部分按 1.5 倍时薪计算。请计算每位员工的工资，按工资从高到低排序；工资相同时按工号升序排序。'),
-          h3('输入格式'),
-          p('文件 `employees.txt`：第一行一个整数 N（1 ≤ N ≤ 100）；之后 N 行，每行依次为工号（整数）、姓名（不含空格的字符串，长度不超过 29）、工时（整数）、时薪（浮点数）。'),
-          h3('输出格式'),
-          p('将排序后的结果同时输出到屏幕并写入当前目录的 `salary.txt`。每行格式为 `工号 姓名 工资`，工资保留两位小数；不输出表头，行末不得有多余空格。'),
-          h3('参考给分点'),
-          list([
-            "正常工时与加班工资计算，含 40 小时边界（8 分）",
-            "按工资降序、相同按工号升序排序（8 分）",
-            "文件读取与结构体存储（5 分）",
-            "屏幕输出与 salary.txt 一致、行末无空格（4 分）",
-          ]),
-          h3('数据范围'),
-          list(['1 ≤ N ≤ 100', '工时、时薪均为非负值']),
-          h3('提示'),
-          p('加班工资的计算：若 hours ≤ 40，pay = hours × rate；否则 pay = 40 × rate + (hours - 40) × rate × 1.5。判题会同时检查屏幕输出和 `salary.txt`。')
+        "id": "p4",
+        "num": "C4",
+        "title": "买卖股票",
+        "score": 25,
+        "difficulty": "中等",
+        "tags": [
+          "贪心",
+          "数组",
+          "利润"
         ],
-        samples: [
-          {"input":"4\n1001 Alice 40 20.0\n1002 Bob 45 10.0\n1003 Carol 30 25.0\n1004 David 50 12.0\n","output":"1001 Alice 800.00\n1003 Carol 750.00\n1004 David 660.00\n1002 Bob 475.00","note":"常规工资排序","file":"employees.txt"},
-          {"input":"3\n1003 C 10 10.0\n1001 A 5 20.0\n1002 B 20 5.0\n","output":"1001 A 100.00\n1002 B 100.00\n1003 C 100.00","note":"工资相同时按工号升序","file":"employees.txt"},
-          {"input":"2\n2001 X 45 20\n2002 Y 40 25\n","output":"2002 Y 1000.00\n2001 X 950.00","note":"40 小时边界与加班工资","file":"employees.txt"},
+        "timeLimitMs": 1000,
+        "testCount": 10,
+        "blocks": [
+          {
+            "type": "p",
+            "text": "给定 n 天的股票价格。每天你最多可以进行一次买卖（先买后卖），任意时刻最多持有一股，允许进行多次买卖。求最大利润。"
+          },
+          {
+            "type": "h3",
+            "text": "输入格式"
+          },
+          {
+            "type": "p",
+            "text": "第一行一个整数 n；第二行 n 个整数，表示每天的价格。"
+          },
+          {
+            "type": "h3",
+            "text": "输出格式"
+          },
+          {
+            "type": "p",
+            "text": "输出一个整数，表示最大利润。"
+          },
+          {
+            "type": "h3",
+            "text": "参考给分点"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "理解可以多次买卖（5 分）",
+              "识别所有上涨区间（8 分）",
+              "累加正利润（8 分）",
+              "边界与输出（4 分）"
+            ]
+          },
+          {
+            "type": "h3",
+            "text": "数据范围"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1 ≤ n ≤ 100000",
+              "1 ≤ 价格 ≤ 10^9",
+              "时间限制 1 秒"
+            ]
+          },
+          {
+            "type": "h3",
+            "text": "提示"
+          },
+          {
+            "type": "p",
+            "text": "只要今天的价格比昨天高，就可以获得差价；把所有上涨的差价累加即可。"
+          }
         ],
-        reference: '读入记录并计算工资；先按工作时长判断是否加班，再按工资降序、工号升序排序；最后输出到标准输出和 salary.txt。',
-        referenceCode: String.raw`#include <stdio.h>
-
-struct Emp {
-    int id;
-    char name[30];
-    int hours;
-    double rate;
-    double pay;
-};
-
-int main(void) {
-    FILE *in = fopen("employees.txt", "r");
-    FILE *out;
-    struct Emp a[100], t;
-    int n, i, j;
-    if (in == NULL) return 1;
-    if (fscanf(in, "%d", &n) != 1) { fclose(in); return 1; }
-    for (i = 0; i < n; i++) {
-        if (fscanf(in, "%d %29s %d %lf", &a[i].id, a[i].name, &a[i].hours, &a[i].rate) != 4) { n = i; break; }
-        if (a[i].hours <= 40) a[i].pay = a[i].hours * a[i].rate;
-        else a[i].pay = 40 * a[i].rate + (a[i].hours - 40) * a[i].rate * 1.5;
-    }
-    fclose(in);
-    for (i = 0; i < n - 1; i++)
-        for (j = i + 1; j < n; j++)
-            if (a[i].pay < a[j].pay || (a[i].pay == a[j].pay && a[i].id > a[j].id)) {
-                t = a[i]; a[i] = a[j]; a[j] = t;
-            }
-    out = fopen("salary.txt", "w");
-    if (out == NULL) return 1;
-    for (i = 0; i < n; i++) {
-        printf("%d %s %.2f\n", a[i].id, a[i].name, a[i].pay);
-        fprintf(out, "%d %s %.2f\n", a[i].id, a[i].name, a[i].pay);
-    }
-    fclose(out);
-    return 0;
-}`,
-        starter: String.raw`#include <stdio.h>
-
-struct Emp {
-    int id;
-    char name[30];
-    int hours;
-    double rate;
-    double pay;
-};
-
-int main(void) {
-    /* TODO: 从 employees.txt 读入、计算、排序、输出到屏幕和 salary.txt */
-    return 0;
-}`,
-        testCount: 10
+        "samples": [
+          {
+            "input": "6\n7 1 5 3 6 4\n",
+            "output": "7",
+            "note": "可多次买卖"
+          },
+          {
+            "input": "5\n1 2 3 4 5\n",
+            "output": "4",
+            "note": "连续上涨"
+          },
+          {
+            "input": "5\n7 6 4 3 1\n",
+            "output": "0",
+            "note": "持续下跌"
+          }
+        ],
+        "reference": "不断比较相邻两天的价格：若今天比昨天高，就把差值加入利润。等价于在所有上涨区间低买高卖。",
+        "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, i;\n    long long prev, cur, profit = 0;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    if (scanf(\"%lld\", &prev) != 1) return 0;\n    for (i = 1; i < n; i++) {\n        if (scanf(\"%lld\", &cur) != 1) return 0;\n        if (cur > prev) profit += cur - prev;\n        prev = cur;\n    }\n    printf(\"%lld\\n\", profit);\n    return 0;\n}",
+        "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
       },
       {
         id: 'p5', num: 'C5', title: '链表去重', score: 20, difficulty: '中等+',
