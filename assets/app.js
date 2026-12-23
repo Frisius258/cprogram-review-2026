@@ -1263,10 +1263,12 @@
 
   function writtenSubjectiveBox(q) {
     if (!W().submitted) return '';
+    const refImages = q.referenceImages || (q.referenceImage ? [q.referenceImage] : []);
     let html = `<div class="reference show"><h4>参考答案与评分要点</h4>`;
     if (q.reference) html += `<p>${inline(q.reference)}</p>`;
     if (q.referenceCode) html += codeBlock('参考代码', q.referenceCode);
     html += writtenSamplesHtml(q);
+    if (refImages.length) html += refImages.map((src) => `<div class="flow-ref-image"><img src="${esc(src)}" alt="参考流程图" loading="lazy"></div>`).join('');
     if (q.rubric && q.rubric.length) html += `<ul class="rubric">${q.rubric.map((r) => `<li>${inline(r)}</li>`).join('')}</ul>`;
     html += `<div class="self-grade"><label for="self-${esc(q.id)}">自评得分（0–${q.marks}）</label><input type="number" id="self-${esc(q.id)}" data-self-qid="${esc(q.id)}" min="0" max="${q.marks}" step="0.5" value="${W().self[q.id] ?? ''}"></div>`;
     html += '</div>';
@@ -1282,6 +1284,7 @@
   function renderWrittenQuestion(sec, q, idx) {
     const submitted = W().submitted;
     const a = writtenAnswer(q);
+    const diagrams = q.diagramImages || (q.diagramImage ? [q.diagramImage] : []);
     let body = '';
     if (q.type === 'single' || q.type === 'multi') {
       body = `<div class="opts">` + q.options.map((opt, i) => {
@@ -1300,6 +1303,8 @@
     } else if (q.type === 'fill') {
       const obj = (a && typeof a === 'object') ? a : {};
       body = `<div class="blank-grid">` + q.blanks.map((b) => `<div class="blank-item"><label>${esc(b.label)}</label><input data-wblank="${esc(b.id)}" data-wqid="${esc(q.id)}" value="${esc(obj[b.id] || '')}" ${submitted ? 'disabled' : ''}></div>`).join('') + '</div>';
+    } else if (q.type === 'flowchart') {
+      body = window.FlowChartEditor ? window.FlowChartEditor.render(q, a, submitted) : '';
     } else {
       body = `<textarea class="q-input text" data-wessay="${esc(q.id)}" placeholder="在此填写思路或代码（可选；提交后对照参考答案自评）" ${submitted ? 'disabled' : ''}>${esc(typeof a === 'string' ? a : '')}</textarea>`;
     }
@@ -1308,6 +1313,7 @@
     return `<div class="q-card" data-written-q="${esc(q.id)}">
       <div class="q-head"><span class="q-num">${idx + 1}.</span><span class="q-marks">${q.marks} 分</span></div>
       <p class="q-stem">${inline(q.stem)}</p>
+      ${diagrams.map((src) => `<div class="written-diagram"><img src="${esc(src)}" alt="题目示意图" loading="lazy"></div>`).join('')}
       ${q.code ? codeBlock('题目代码', q.code) : ''}
       <div class="q-body">${body}</div>
       ${feedback}
@@ -1378,6 +1384,12 @@
       </div>
     </div>`;
     renderRailWritten();
+    if (window.FlowChartEditor) {
+      window.FlowChartEditor.init(view, (qid, flow) => {
+        W().answers[qid] = flow;
+        saveState();
+      });
+    }
     setLastRoute(writtenRouteFor(set.id));
   }
 

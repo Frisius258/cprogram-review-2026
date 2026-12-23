@@ -609,6 +609,42 @@ kbd {
 .written-samples-title { font-weight: 700; font-size: .86rem; color: var(--ink); margin: 0 0 2px; }
 .written-samples .sample-case { margin-top: 10px; }
 .written-samples .sample-file { margin-top: 0; }
+.flow-editor { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 10px; }
+.flow-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.flow-palette { display: flex; gap: 6px; flex-wrap: wrap; }
+.flow-add, .flow-clear { border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2); color: var(--ink-soft); padding: 6px 10px; font-size: .74rem; cursor: pointer; }
+.flow-add { cursor: grab; }
+.flow-add:hover, .flow-clear:hover { border-color: var(--teal); color: var(--teal); }
+.flow-clear { margin-left: auto; }
+.flow-canvas { position: relative; height: 560px; overflow: hidden; border: 1px dashed var(--line-strong); border-radius: 10px; background-color: var(--paper-2); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 20px 20px; touch-action: none; }
+.flow-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.flow-svg .flow-edge { pointer-events: stroke; fill: none; stroke: var(--teal); stroke-width: 1.8; cursor: pointer; }
+.flow-svg .flow-edge:hover { stroke: var(--tangerine, #c2542d); stroke-width: 2.4; }
+.flow-svg .flow-temp { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.flow-svg .flow-edge-label { fill: var(--teal); font-size: 11px; font-family: var(--sans); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; text-anchor: middle; }
+.flow-svg marker path { fill: var(--teal); }
+.flow-node { position: absolute; z-index: 2; box-sizing: border-box; }
+.flow-node .flow-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.flow-node .flow-shape .shape-bg { fill: var(--paper); stroke: var(--line-strong); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.flow-node.type-start .flow-shape .shape-bg, .flow-node.type-end .flow-shape .shape-bg { fill: var(--teal-soft); }
+.flow-node.type-decision .flow-shape .shape-bg { fill: var(--paper); }
+.flow-node .flow-text { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 7px 18px; text-align: center; font-size: .75rem; line-height: 1.35; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+.flow-node.type-decision .flow-text { padding: 4px 34px; font-size: .7rem; }
+.flow-node.type-start .flow-text, .flow-node.type-end .flow-text { font-weight: 700; color: var(--teal); }
+.flow-node .flow-text:focus { background: color-mix(in srgb, var(--teal-soft) 55%, transparent); border-radius: 6px; }
+.flow-grip { position: absolute; left: 3px; top: 2px; z-index: 4; font-size: 14px; line-height: 1; color: var(--muted); cursor: grab; user-select: none; padding: 2px; }
+.flow-grip:active { cursor: grabbing; }
+.flow-del { position: absolute; right: 2px; top: 1px; z-index: 4; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--muted); font-size: 15px; line-height: 16px; cursor: pointer; }
+.flow-del:hover { color: var(--tangerine, #c2542d); background: var(--paper-3); }
+.flow-port { position: absolute; z-index: 5; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--paper); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); cursor: crosshair; touch-action: none; }
+.flow-port.in { left: 50%; top: -6px; transform: translateX(-50%); }
+.flow-port.out { left: 50%; bottom: -6px; transform: translateX(-50%); }
+.flow-node.type-decision .flow-port[data-flow-port="yes"] { left: -6px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.flow-node.type-decision .flow-port[data-flow-port="no"] { left: auto; right: -6px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.flow-port:hover { background: var(--tangerine, #c2542d); box-shadow: 0 0 0 1px var(--tangerine, #c2542d); }
+.flow-hint { margin-top: 7px; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+.written-diagram, .flow-ref-image { margin: 12px 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); }
+.written-diagram img, .flow-ref-image img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .sample-case { margin-top: 14px; }
 .sample-case-title { font-family: var(--serif); font-size: .9rem; color: var(--ink); margin: 0 0 7px; }
 .sample-case .sample-grid { margin: 0 0 14px; }
