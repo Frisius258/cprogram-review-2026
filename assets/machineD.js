@@ -20,7 +20,7 @@
   "problems": [
     {
       "id": "q1",
-      "num": "Q1",
+      "num": "D1",
       "title": "四次方程求根",
       "score": 20,
       "difficulty": "困难",
@@ -112,7 +112,7 @@
     },
     {
       "id": "q2",
-      "num": "Q2",
+      "num": "D2",
       "title": "环形分糖",
       "score": 20,
       "difficulty": "困难",
@@ -205,7 +205,7 @@
     },
     {
       "id": "q3",
-      "num": "Q3",
+      "num": "D3",
       "title": "外观数列",
       "score": 20,
       "difficulty": "困难",
@@ -295,7 +295,7 @@
     },
     {
       "id": "q4",
-      "num": "Q4",
+      "num": "D4",
       "title": "数正方形",
       "score": 20,
       "difficulty": "困难",
@@ -384,7 +384,7 @@
     },
     {
       "id": "q5",
-      "num": "Q5",
+      "num": "D5",
       "title": "阶乘约数",
       "score": 20,
       "difficulty": "困难",

@@ -1,16 +1,16 @@
-/* 2026 Fall 极难机考挑战卷（G） */
+/* 2026 Fall 机考预测卷（G） */
 (() => {
   window.EXAMS = window.EXAMS || {};
   window.EXAMS.machineSets = window.EXAMS.machineSets || [];
   window.EXAMS.machineSets.push({
   "id": "machineG",
   "label": "G",
-  "title": "2026 Fall 极难机考挑战卷（G）",
-  "subtitle": "5 道极难完整程序题 · 一元三次方程求根、分发糖果、玩具蛇、本质上升序列、子串分值",
+  "title": "2026 Fall 机考预测卷（G）",
+  "subtitle": "5 道完整程序题 · 一元三次方程求根、分发糖果、玩具蛇、本质上升序列、子串分值",
   "minutes": 120,
   "total": 100,
-  "confidence": "参考张四海班 2025 期末、2026 期中与题库的压轴题编制",
-  "note": "极难挑战卷；所有题目使用标准输入输出，每题时间限制 1 秒。",
+  "confidence": "参考张四海班 2025–2026 机考与题库风格编制",
+  "note": "5 道完整程序题；所有题目使用标准输入输出，每题时间限制 1 秒。",
   "rules": [
     "使用 C 语言（C11），不得调用系统命令或网络。",
     "输出必须与题目要求完全一致；大小写、空格、换行与小数位均计入评分。",
@@ -20,10 +20,10 @@
   "problems": [
     {
       "id": "t1",
-      "num": "T1",
+      "num": "G1",
       "title": "一元三次方程求根",
       "score": 20,
-      "difficulty": "极难",
+      "difficulty": "困难",
       "tags": [
         "函数",
         "二分",
@@ -112,10 +112,10 @@
     },
     {
       "id": "t2",
-      "num": "T2",
+      "num": "G2",
       "title": "分发糖果",
       "score": 20,
-      "difficulty": "极难",
+      "difficulty": "困难",
       "tags": [
         "数组",
         "贪心",
@@ -204,10 +204,10 @@
     },
     {
       "id": "t3",
-      "num": "T3",
+      "num": "G3",
       "title": "玩具蛇",
       "score": 20,
-      "difficulty": "极难",
+      "difficulty": "困难",
       "tags": [
         "递归",
         "搜索",
@@ -294,10 +294,10 @@
     },
     {
       "id": "t4",
-      "num": "T4",
+      "num": "G4",
       "title": "本质上升序列",
       "score": 20,
-      "difficulty": "极难",
+      "difficulty": "困难",
       "tags": [
         "DP",
         "子序列",
@@ -384,10 +384,10 @@
     },
     {
       "id": "t5",
-      "num": "T5",
+      "num": "G5",
       "title": "子串分值",
       "score": 20,
-      "difficulty": "极难",
+      "difficulty": "困难",
       "tags": [
         "字符串",
         "枚举",

@@ -24,7 +24,7 @@
     ],
     problems: [
       {
-        id: 'm1', num: 'M1', title: '区间素数', score: 15, difficulty: '基础',
+        id: 'm1', num: 'A1', title: '区间素数', score: 15, difficulty: '基础',
         tags: ['循环', '函数', '素数', '格式控制'],
         timeLimitMs: 1000,
         blocks: [
@@ -87,7 +87,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'm2', num: 'M2', title: '矩阵转置与对角线', score: 20, difficulty: '基础+',
+        id: 'm2', num: 'A2', title: '矩阵转置与对角线', score: 20, difficulty: '基础+',
         tags: ['二维数组', '矩阵', '循环'],
         timeLimitMs: 1000,
         blocks: [
@@ -153,7 +153,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'm3', num: 'M3', title: '单词整理', score: 20, difficulty: '中等',
+        id: 'm3', num: 'A3', title: '单词整理', score: 20, difficulty: '中等',
         tags: ['字符串', '字符数组', '指针', 'ctype'],
         timeLimitMs: 1000,
         blocks: [
@@ -236,7 +236,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'm4', num: 'M4', title: '学生成绩文件', score: 25, difficulty: '中等',
+        id: 'm4', num: 'A4', title: '学生成绩文件', score: 25, difficulty: '中等',
         tags: ['结构体', '文件', '排序', '格式化输出'],
         timeLimitMs: 1000,
         blocks: [
@@ -330,7 +330,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'm5', num: 'M5', title: '链表筛选与逆置', score: 20, difficulty: '中等+',
+        id: 'm5', num: 'A5', title: '链表筛选与逆置', score: 20, difficulty: '中等+',
         tags: ['链表', 'malloc/free', '指针', '逆置'],
         timeLimitMs: 1000,
         blocks: [

@@ -28,7 +28,7 @@
     ],
     problems: [
       {
-        id: 'p1', num: 'P1', title: '自幂数', score: 15, difficulty: '基础',
+        id: 'p1', num: 'C1', title: '自幂数', score: 15, difficulty: '基础',
         tags: ['函数', '循环', '整数运算'],
         timeLimitMs: 1000,
         blocks: [
@@ -94,7 +94,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'p2', num: 'P2', title: '矩阵顺时针旋转', score: 20, difficulty: '基础+',
+        id: 'p2', num: 'C2', title: '矩阵顺时针旋转', score: 20, difficulty: '基础+',
         tags: ['二维数组', '矩阵', '坐标变换'],
         timeLimitMs: 1000,
         blocks: [
@@ -149,7 +149,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'p3', num: 'P3', title: '变位词判断', score: 20, difficulty: '基础+',
+        id: 'p3', num: 'C3', title: '变位词判断', score: 20, difficulty: '基础+',
         tags: ['字符串', '字符计数', '数组'],
         timeLimitMs: 1000,
         blocks: [
@@ -203,7 +203,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'p4', num: 'P4', title: '员工工资文件', score: 25, difficulty: '中等',
+        id: 'p4', num: 'C4', title: '员工工资文件', score: 25, difficulty: '中等',
         tags: ['结构体', '文件', '排序', '条件计算'],
         timeLimitMs: 1000,
         blocks: [
@@ -284,7 +284,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'p5', num: 'P5', title: '链表去重', score: 20, difficulty: '中等+',
+        id: 'p5', num: 'C5', title: '链表去重', score: 20, difficulty: '中等+',
         tags: ['链表', '指针', 'malloc/free', '去重'],
         timeLimitMs: 1000,
         blocks: [

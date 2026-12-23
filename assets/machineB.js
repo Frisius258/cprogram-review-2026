@@ -28,7 +28,7 @@
     ],
     problems: [
       {
-        id: 'n1', num: 'N1', title: '回文素数', score: 15, difficulty: '基础',
+        id: 'n1', num: 'B1', title: '回文素数', score: 15, difficulty: '基础',
         tags: ['函数', '素数', '回文', '循环'],
         timeLimitMs: 1000,
         blocks: [
@@ -89,7 +89,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'n2', num: 'N2', title: '矩阵鞍点', score: 20, difficulty: '基础+',
+        id: 'n2', num: 'B2', title: '矩阵鞍点', score: 20, difficulty: '基础+',
         tags: ['二维数组', '矩阵', '查找'],
         timeLimitMs: 1000,
         blocks: [
@@ -149,7 +149,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'n3', num: 'N3', title: '字符串替换', score: 20, difficulty: '中等',
+        id: 'n3', num: 'B3', title: '字符串替换', score: 20, difficulty: '中等',
         tags: ['字符串', '字符数组', '指针'],
         timeLimitMs: 1000,
         blocks: [
@@ -212,7 +212,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'n4', num: 'N4', title: '销售数据文件', score: 25, difficulty: '中等',
+        id: 'n4', num: 'B4', title: '销售数据文件', score: 25, difficulty: '中等',
         tags: ['结构体', '文件', '排序', '格式化输出'],
         timeLimitMs: 1000,
         blocks: [
@@ -292,7 +292,7 @@ int main(void) {
         testCount: 10
       },
       {
-        id: 'n5', num: 'N5', title: '有序链表插入', score: 20, difficulty: '中等+',
+        id: 'n5', num: 'B5', title: '有序链表插入', score: 20, difficulty: '中等+',
         tags: ['链表', 'malloc', '指针', '有序插入'],
         timeLimitMs: 1000,
         blocks: [

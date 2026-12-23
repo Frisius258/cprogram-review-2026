@@ -20,7 +20,7 @@
   "problems": [
     {
       "id": "s1",
-      "num": "S1",
+      "num": "F1",
       "title": "分段函数",
       "score": 20,
       "difficulty": "中等",
@@ -110,7 +110,7 @@
     },
     {
       "id": "s2",
-      "num": "S2",
+      "num": "F2",
       "title": "成绩排序",
       "score": 20,
       "difficulty": "中等",
@@ -202,7 +202,7 @@
     },
     {
       "id": "s3",
-      "num": "S3",
+      "num": "F3",
       "title": "拼数",
       "score": 20,
       "difficulty": "困难",
@@ -293,7 +293,7 @@
     },
     {
       "id": "s4",
-      "num": "S4",
+      "num": "F4",
       "title": "互质数对",
       "score": 20,
       "difficulty": "困难",
@@ -382,7 +382,7 @@
     },
     {
       "id": "s5",
-      "num": "S5",
+      "num": "F5",
       "title": "语法符号",
       "score": 20,
       "difficulty": "困难",

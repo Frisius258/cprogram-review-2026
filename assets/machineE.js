@@ -20,7 +20,7 @@
   "problems": [
     {
       "id": "r1",
-      "num": "R1",
+      "num": "E1",
       "title": "跳跃游戏",
       "score": 20,
       "difficulty": "困难",
@@ -111,7 +111,7 @@
     },
     {
       "id": "r2",
-      "num": "R2",
+      "num": "E2",
       "title": "拼接最小数",
       "score": 20,
       "difficulty": "困难",
@@ -202,7 +202,7 @@
     },
     {
       "id": "r3",
-      "num": "R3",
+      "num": "E3",
       "title": "含2天数",
       "score": 20,
       "difficulty": "困难",
@@ -292,7 +292,7 @@
     },
     {
       "id": "r4",
-      "num": "R4",
+      "num": "E4",
       "title": "合数个数",
       "score": 20,
       "difficulty": "困难",
@@ -380,7 +380,7 @@
     },
     {
       "id": "r5",
-      "num": "R5",
+      "num": "E5",
       "title": "矩阵鞍点",
       "score": 20,
       "difficulty": "困难",
