@@ -84,21 +84,13 @@
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
-    const ports = [];
-    if (!readOnly) {
-      if (type !== 'start') ports.push(`<span class="flow-port in" data-flow-port="in" data-flow-node="${esc(n.id)}" title="连接点"></span>`);
-      if (type === 'decision') {
-        ports.push(`<span class="flow-port out" data-flow-port="yes" data-flow-node="${esc(n.id)}" data-label="是" title="是"></span>`);
-        ports.push(`<span class="flow-port out" data-flow-port="no" data-flow-node="${esc(n.id)}" data-label="否" title="否"></span>`);
-      } else if (type !== 'end') {
-        ports.push(`<span class="flow-port out" data-flow-port="out" data-flow-node="${esc(n.id)}" title="连接点"></span>`);
-      }
-    }
-    return `<div class="flow-node type-${type}" data-flow-node="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px">
+    const title = type === 'decision'
+      ? '点击节点左/右边缘分别开始“是/否”分支连线；点击文字编辑；按住拖动移动'
+      : '点击节点边缘开始连线；点击文字编辑；按住拖动移动';
+    return `<div class="flow-node type-${type}" data-flow-node="${esc(n.id)}" title="${title}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px">
       <svg class="flow-shape" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">${shapeSvg(type)}</svg>
-      ${readOnly ? '' : `<span class="flow-grip" data-flow-grip="${esc(n.id)}" title="拖动节点">⠿</span><button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除节点">×</button>`}
+      ${readOnly ? '' : `<button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除节点">×</button>`}
       <div class="flow-text" contenteditable="${readOnly ? 'false' : 'plaintext-only'}" spellcheck="false" data-flow-text="${esc(n.id)}">${esc(n.text)}</div>
-      ${ports.join('')}
     </div>`;
   }
 
@@ -122,7 +114,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；拖动节点左上角的手柄移动；从节点边缘圆点拖到另一个节点即可连线；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点边缘开始连线，再点击另一个节点完成连接（判断节点左/右边缘分别为“是/否”分支）；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -199,10 +191,97 @@
     const state = states.get(qid);
     const commit = () => onChange(qid, state);
     const rerender = () => {
+      cancelPending();
       editor.innerHTML = editorBody(qid, state, readOnly);
       layout(editor, qid, state, readOnly);
     };
     const canvasRect = () => editor.querySelector('.flow-canvas').getBoundingClientRect();
+    let pending = null;
+
+    function cancelPending() {
+      if (!pending) return;
+      window.removeEventListener('pointermove', pending.onMove);
+      window.removeEventListener('pointerdown', pending.onDown, true);
+      window.removeEventListener('keydown', pending.onKey);
+      if (pending.temp && pending.temp.parentNode) pending.temp.remove();
+      if (pending.sourceEl) pending.sourceEl.classList.remove('flow-source');
+      editor.classList.remove('flow-connecting');
+      pending = null;
+    }
+
+    function focusText(el, x, y) {
+      el.focus({ preventScroll: true });
+      let range = null;
+      if (typeof document.caretRangeFromPoint === 'function') {
+        const r = document.caretRangeFromPoint(x, y);
+        if (r && el.contains(r.startContainer)) range = r;
+      } else if (typeof document.caretPositionFromPoint === 'function') {
+        const pos = document.caretPositionFromPoint(x, y);
+        if (pos && el.contains(pos.offsetNode)) {
+          range = document.createRange();
+          range.setStart(pos.offsetNode, pos.offset);
+          range.collapse(true);
+        }
+      }
+      if (!range) {
+        range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+      }
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+    }
+
+    function finishConnection(targetId) {
+      if (!pending) return;
+      const source = state.nodes.find((n) => n.id === pending.sourceId);
+      const target = state.nodes.find((n) => n.id === targetId);
+      if (!source || !target || target.id === source.id || target.type === 'start' || source.type === 'end') {
+        cancelPending();
+        return;
+      }
+      const fromPort = pending.fromPort;
+      if (!state.edges.some((e) => e.from === source.id && e.fromPort === fromPort && e.to === target.id)) {
+        state.edges.push({ id: 'e' + state.nextId++, from: source.id, fromPort, to: target.id });
+        commit();
+      }
+      cancelPending();
+      layout(editor, qid, state, readOnly);
+    }
+
+    function startConnection(node, fromPort, event) {
+      cancelPending();
+      const svg = editor.querySelector('.flow-svg');
+      if (!svg) return;
+      const temp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      temp.setAttribute('class', 'flow-temp');
+      temp.setAttribute('marker-end', `url(#${markerIdFor(qid)})`);
+      svg.appendChild(temp);
+      const update = (ev) => {
+        const rect = canvasRect();
+        const s = portPoint(node, fromPort, 'out');
+        const geo = edgePath(s, { x: ev.clientX - rect.left, y: ev.clientY - rect.top });
+        temp.setAttribute('d', geo.d);
+      };
+      const onMove = (ev) => update(ev);
+      const onDown = (ev) => { if (!editor.contains(ev.target)) cancelPending(); };
+      const onKey = (ev) => { if (ev.key === 'Escape') cancelPending(); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerdown', onDown, true);
+      window.addEventListener('keydown', onKey);
+      pending = {
+        sourceId: node.id,
+        fromPort,
+        temp,
+        onMove,
+        onDown,
+        onKey,
+        sourceEl: editor.querySelector(`.flow-node[data-flow-node="${node.id}"]`)
+      };
+      if (pending.sourceEl) pending.sourceEl.classList.add('flow-source');
+      editor.classList.add('flow-connecting');
+      update(event);
+    }
 
     editor.addEventListener('click', (event) => {
       if (readOnly) return;
@@ -278,74 +357,72 @@
 
     editor.addEventListener('pointerdown', (event) => {
       if (readOnly) return;
-      const grip = event.target.closest('[data-flow-grip]');
-      if (grip) {
-        event.preventDefault();
-        const id = grip.getAttribute('data-flow-grip');
-        const node = state.nodes.find((n) => n.id === id);
-        if (!node) return;
-        const startX = event.clientX;
-        const startY = event.clientY;
-        const nodeX = node.x;
-        const nodeY = node.y;
-        const canvas = editor.querySelector('.flow-canvas');
-        const maxX = Math.max(0, canvas.clientWidth - TYPES[validType(node.type)].w);
-        const maxY = Math.max(0, canvas.clientHeight - TYPES[validType(node.type)].h);
-        const move = (ev) => {
-          node.x = clamp(nodeX + ev.clientX - startX, 0, maxX);
-          node.y = clamp(nodeY + ev.clientY - startY, 0, maxY);
-          const el = editor.querySelector(`.flow-node[data-flow-node="${id}"]`);
-          if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
-          layout(editor, qid, state, readOnly);
-        };
-        const up = () => {
-          window.removeEventListener('pointermove', move);
-          window.removeEventListener('pointerup', up);
-          commit();
-        };
-        window.addEventListener('pointermove', move);
-        window.addEventListener('pointerup', up, { once: true });
-        return;
+      if (event.button !== undefined && event.button !== 0) return;
+      if (pending) {
+        if (event.target.closest('[data-flow-del]') || event.target.closest('.flow-toolbar')) {
+          cancelPending();
+        } else {
+          const targetNode = event.target.closest('.flow-node');
+          if (targetNode) {
+            event.preventDefault();
+            event.stopPropagation();
+            finishConnection(targetNode.getAttribute('data-flow-node'));
+            return;
+          }
+          cancelPending();
+          if (!event.target.closest('[data-flow-add]') && !event.target.closest('[data-flow-clear]') && !event.target.closest('[data-flow-edge]')) return;
+        }
       }
-      const port = event.target.closest('.flow-port.out');
-      if (!port) return;
+      if (event.target.closest('[data-flow-del]') || event.target.closest('.flow-toolbar')) return;
+      const nodeEl = event.target.closest('.flow-node');
+      if (!nodeEl) return;
+      const id = nodeEl.getAttribute('data-flow-node');
+      const node = state.nodes.find((n) => n.id === id);
+      if (!node) return;
+      const textEl = event.target.closest('.flow-text');
+      const startX = event.clientX, startY = event.clientY;
+      const nodeX = node.x, nodeY = node.y;
+      let moved = false;
       event.preventDefault();
-      const sourceId = port.getAttribute('data-flow-node');
-      const sourcePort = port.getAttribute('data-flow-port');
-      const source = state.nodes.find((n) => n.id === sourceId);
-      if (!source) return;
-      const svg = editor.querySelector('.flow-svg');
-      const temp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      temp.setAttribute('class', 'flow-temp');
-      temp.setAttribute('marker-end', `url(#${markerIdFor(qid)})`);
-      temp.setAttribute('d', '');
-      svg.appendChild(temp);
+      const canvas = editor.querySelector('.flow-canvas');
+      const maxX = Math.max(0, canvas.clientWidth - TYPES[validType(node.type)].w);
+      const maxY = Math.max(0, canvas.clientHeight - TYPES[validType(node.type)].h);
       const move = (ev) => {
-        const s = portPoint(source, sourcePort, 'out');
-        const rect = canvasRect();
-        const x = ev.clientX - rect.left;
-        const y = ev.clientY - rect.top;
-        const geo = edgePath(s, { x, y });
-        temp.setAttribute('d', geo.d);
+        if (!moved) {
+          if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 4) return;
+          moved = true;
+          editor.classList.add('flow-dragging');
+        }
+        node.x = clamp(nodeX + ev.clientX - startX, 0, maxX);
+        node.y = clamp(nodeY + ev.clientY - startY, 0, maxY);
+        const el = editor.querySelector('.flow-node[data-flow-node="' + id + '"]');
+        if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
+        layout(editor, qid, state, readOnly);
       };
       const up = (ev) => {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
-        temp.remove();
-        const el = document.elementFromPoint(ev.clientX, ev.clientY);
-        const targetEl = el && el.closest('.flow-node');
-        if (!targetEl) return;
-        const targetId = targetEl.getAttribute('data-flow-node');
-        if (!targetId || targetId === sourceId) return;
-        const target = state.nodes.find((n) => n.id === targetId);
-        if (!target || target.type === 'start') return;
-        if (state.edges.some((e) => e.from === sourceId && e.fromPort === sourcePort && e.to === targetId)) return;
-        state.edges.push({ id: 'e' + state.nextId++, from: sourceId, fromPort: sourcePort, to: targetId });
-        commit();
-        layout(editor, qid, state, readOnly);
+        window.removeEventListener('pointercancel', up);
+        editor.classList.remove('flow-dragging');
+        if (moved) {
+          commit();
+          return;
+        }
+        if (textEl) {
+          focusText(textEl, ev.clientX, ev.clientY);
+          return;
+        }
+        if (node.type === 'end') return;
+        let port = 'out';
+        if (node.type === 'decision') {
+          const rect = nodeEl.getBoundingClientRect();
+          port = ev.clientX < rect.left + rect.width / 2 ? 'yes' : 'no';
+        }
+        startConnection(node, port, ev);
       };
       window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up, { once: true });
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
     });
 
     layout(editor, qid, state, readOnly);
