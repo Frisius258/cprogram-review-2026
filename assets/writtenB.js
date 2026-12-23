@@ -14,9 +14,9 @@
     minutes: 120,
     total: 100,
     confidence: '依据公开试题风格编制，非官方命题',
-    note: '本卷为精编预测卷（B）：题量较标准卷压缩，主观题分值相应提高；满分 100 分，建议限时 120 分钟。客观题、读程序与程序填空可自动判分；改错、算法设计与编程题需对照参考答案自评。',
+    note: '本卷为精编预测卷（B）：题量较标准卷压缩，主观题分值相应提高；满分 100 分，建议限时 120 分钟。客观题、读程序与程序填空可自动判分；改错、画流程图与编程题需对照参考答案自评。',
     rationale: [
-      '精编卷的设置目的是在有限练习时间内覆盖更多核心能力，因此将选择题压缩至 12 道，并将分值向读程序、程序填空、算法设计与编程倾斜。',
+      '精编卷的设置目的是在有限练习时间内覆盖更多核心能力，因此将选择题压缩至 12 道，并将分值向读程序、程序填空、画流程图与编程倾斜。',
       '知识点覆盖：表达式与数据类型、数组与字符串、函数与作用域、指针、结构体与文件、链表、排序与查找。'
     ],
     sections: [
@@ -269,28 +269,14 @@ int main(void) {
         ]
       },
       {
-        id: 'wb6', title: '六、算法设计', marks: 10,
-        desc: '写出算法思想，并用 C 语言实现；最后说明时间与额外空间复杂度。',
+        id: 'wb6', title: '六、画流程图', marks: 10,
+        desc: '用流程图描述算法；注意折半区间、分支和终止条件。',
         questions: [
           {
-            id: 'wb-d1', type: 'design', marks: 10,
-            stem: '给定按非降序排列的整型数组 a（长度 n）和目标值 key。设计算法返回第一个大于或等于 key 的元素下标；若所有元素都小于 key，返回 n。\n要求：（1）说明算法思想（3 分）；（2）实现 `int lower_bound(int a[], int n, int key)`（4 分）；（3）分析时间复杂度与额外空间复杂度（3 分）。',
+            id: 'wb-d1', type: 'flowchart', marks: 10,
+            stem: '给定按非降序排列的整型数组 a（长度 n）和目标值 key。请用流程图描述返回第一个大于或等于 key 的元素下标的算法；若所有元素都小于 key，返回 n。',
             reference: '算法思想：把搜索范围设为 [low, high)，初始 low=0、high=n。每轮取 mid=(low+high)/2；若 a[mid] < key，说明答案在 mid 右侧，令 low=mid+1；否则答案在 mid 或其左侧，令 high=mid。循环结束时 low 即为第一个大于或等于 key 的位置。',
-            referenceCode: String.raw`int lower_bound(int a[], int n, int key) {
-    int low = 0, high = n;
-    while (low < high) {
-        int mid = low + (high - low) / 2;
-        if (a[mid] < key) low = mid + 1;
-        else high = mid;
-    }
-    return low;
-}`,
-            sampleLabels: { input: '调用', output: '返回' },
-            samples: [
-              { note: '等于 key 时返回第一个位置', input: 'a = [1, 3, 5, 7], n = 4, key = 5', output: '2' },
-              { note: '所有元素都小于 key', input: 'a = [1, 3, 5, 7], n = 4, key = 8', output: '4' }
-            ],
-            rubric: ['写出折半缩小的区间与终止条件（3 分）', '函数实现正确（4 分）', '时间复杂度 O(log n)、额外空间 O(1)（3 分）']
+            rubric: ['流程体现 [low, high) 折半区间与终止条件（4 分）', '正确写出 mid 与比较分支（3 分）', '返回位置正确（3 分）']
           }
         ]
       },
