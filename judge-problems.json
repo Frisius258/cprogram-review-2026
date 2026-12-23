@@ -693,7 +693,7 @@
     },
     {
       "id": "p1",
-      "title": "水仙花数",
+      "title": "自幂数",
       "timeLimitMs": 1000,
       "tests": [
         {
