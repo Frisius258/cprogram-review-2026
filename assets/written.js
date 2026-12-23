@@ -25,7 +25,7 @@
           {
             id: 'w-s1', type: 'single', marks: 1.5,
             stem: '下列用户标识符中，合法的是：',
-            options: ['2_sum', 'int', '_sum26', 'a-b'],
+            options: ['`2_sum`', '`int`', '`_sum26`', '`a-b`'],
             answer: 2,
             explain: '标识符只能由字母、数字、下划线组成，不能以数字开头，不能是关键字，也不能含减号。_sum26 合法；int 是关键字；2_sum 以数字开头；a-b 含减号。'
           },
@@ -46,7 +46,7 @@
           {
             id: 'w-s4', type: 'single', marks: 1.5,
             stem: '`char c = \'M\';`，要正确判断 c 是否为小写字母，应使用：',
-            options: ["'a' <= c <= 'z'", "(c >= 'a') || (c <= 'z')", "(c >= 'a') && (c <= 'z')", "(c >= 'a') and (c <= 'z')"],
+            options: ["`'a' <= c <= 'z'`", "`(c >= 'a') || (c <= 'z')`", "`(c >= 'a') && (c <= 'z')`", "`(c >= 'a') and (c <= 'z')`"],
             answer: 2,
             explain: '范围判断必须用逻辑与连接两个关系表达式。C 不支持连续比较；|| 会使判断过宽；and 不是 C 运算符。'
           },
@@ -98,7 +98,7 @@ printf("%d", s);`,
           {
             id: 'w-s9', type: 'single', marks: 1.5,
             stem: '下列二维数组定义中，语法正确的是：',
-            options: ['int a[2][] = {{1,2,3},{4,5,6}};', 'int a[][3] = {1,2,3,4,5,6};', 'int a[2][3] = {{1,2,3},{4,5,6},{7,8,9}};', 'int a[][] = {1,2,3};'],
+            options: ['`int a[2][] = {{1,2,3},{4,5,6}};`', '`int a[][3] = {1,2,3,4,5,6};`', '`int a[2][3] = {{1,2,3},{4,5,6},{7,8,9}};`', '`int a[][] = {1,2,3};`'],
             answer: 1,
             explain: '二维数组的第二维必须给出。A、D 缺第二维；C 初值个数超过 2×3 个元素；B 合法，行数由初值自动确定。'
           },
@@ -112,7 +112,7 @@ printf("%d", s);`,
           {
             id: 'w-s11', type: 'single', marks: 1.5,
             stem: '有数组定义 `int a[2][3];`，下面哪种形参能接收实参 `a`？',
-            options: ['int *p', 'int (*p)[3]', 'int *p[3]', 'int **p'],
+            options: ['`int *p`', '`int (*p)[3]`', '`int *p[3]`', '`int **p`'],
             answer: 1,
             explain: '二维数组名 a 会退化为指向“含 3 个 int 的数组”的指针，类型为 `int (*)[3]`；形参可写 `int p[][3]` 或 `int (*p)[3]`。'
           },
@@ -178,7 +178,7 @@ struct S a[3];
 struct S *p = a;
 p++;
 printf("%d", (int)(p - a));`,
-            options: ['0', '1', 'sizeof(struct S)', '编译错误'],
+            options: ['0', '1', '`sizeof(struct S)`', '编译错误'],
             answer: 1,
             explain: 'p 从 a[0] 移到 a[1]；同类型指针相减得到相隔的元素个数，结果为 1。'
           },
@@ -192,14 +192,14 @@ printf("%d", (int)(p - a));`,
           {
             id: 'w-s18', type: 'single', marks: 1.5,
             stem: '在单链表中，指针 p 指向某结点，要把新结点 s 插入到 p 之后，正确的语句组是：',
-            options: ['s->next = p; p->next = s;', 's->next = p->next; p->next = s;', 'p->next = s; s->next = p->next;', 's = p->next; p->next = s;'],
+            options: ['`s->next = p; p->next = s;`', '`s->next = p->next; p->next = s;`', '`p->next = s; s->next = p->next;`', '`s = p->next; p->next = s;`'],
             answer: 1,
             explain: '必须先把 s 的 next 指向 p 原来的后继，再让 p 的 next 指向 s；否则会丢失 p 后面的链表。'
           },
           {
             id: 'w-s19', type: 'single', marks: 1.5,
             stem: '要动态分配恰好能存放 5 个 int 元素的空间，下列写法正确的是：',
-            options: ['int *p = (int *)malloc(5 * sizeof(int));', 'int *p = (int *)malloc(5);', 'int *p = (int *)malloc(5 * sizeof(int *));', 'int p = (int)malloc(5 * sizeof(int));'],
+            options: ['`int *p = (int *)malloc(5 * sizeof(int));`', '`int *p = (int *)malloc(5);`', '`int *p = (int *)malloc(5 * sizeof(int *));`', '`int p = (int)malloc(5 * sizeof(int));`'],
             answer: 0,
             explain: '每个 int 需要 sizeof(int) 字节，5 个元素需要 5*sizeof(int)；返回值转换为 int * 后赋给指针变量。'
           },

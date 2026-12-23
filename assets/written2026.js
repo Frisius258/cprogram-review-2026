@@ -1817,10 +1817,10 @@ window.EXAMS.writtenSets.push(...[
             "marks": 1,
             "stem": "以下程序所表示的分段函数是（ ）。",
             "options": [
-              "f(x) = { 0 (x ≤ 0)，2x + 1 (x > 0) }",
-              "f(x) = { 0 (x ≥ 0)，2x + 1 (x < 0) }",
-              "f(x) = { 2x + 1 (x < 0)，0 (x ≥ 0) }",
-              "f(x) = { 0 (x < 0)，2x + 1 (x ≥ 0) }"
+              "$f(x)=\\begin{cases}0,&x\\le0,\\\\2x+1,&x>0.\\end{cases}$",
+              "$f(x)=\\begin{cases}0,&x\\ge0,\\\\2x+1,&x<0.\\end{cases}$",
+              "$f(x)=\\begin{cases}2x+1,&x<0,\\\\0,&x\\ge0.\\end{cases}$",
+              "$f(x)=\\begin{cases}0,&x<0,\\\\2x+1,&x\\ge0.\\end{cases}$"
             ],
             "answer": 3,
             "explain": "",
@@ -2513,7 +2513,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-4-pf4",
             "type": "fill",
             "marks": 3,
-            "stem": "下列函数 `tax` 根据收入金额 `salary` (≥0)对应不同税率计算应缴税额，并返回应缴税额。税率计算公式 `f(x)` 如下：\n\n`f(x) = { 0 (x < 1000)，5% (1000 ≤ x < 3500)，10% (3500 ≤ x < 5000)，15% (x ≥ 5000) }`",
+            "stem": "下列函数 \\`tax\\` 根据收入金额 \\`salary\\` (≥0)对应不同税率计算应缴税额，并返回应缴税额。税率计算公式 $f(x)$ 如下：\n\n$f(x)=\\begin{cases}0,&x<1000,\\\\5\\%,&1000\\le x<3500,\\\\10\\%,&3500\\le x<5000,\\\\15\\%,&x\\ge5000.\\end{cases}$",
             "code": "float tax(int salary){\n    switch ((13)) {\n        case 0:\n        case 1:\n            return 0;\n        case 2:\n        case 3:\n        case 4:\n        case 5:\n        case 6:\n            (14);\n        case 7:\n        case 8:\n        case 9:\n            return salary*0.1;\n        default:\n            (15);\n    };\n}",
             "blanks": [
               {

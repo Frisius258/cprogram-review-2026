@@ -132,6 +132,25 @@
     return out;
   }
 
+  function blankUnderline(answer) {
+    const width = Array.from(String(answer == null ? '' : answer)).reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 2 : 1), 0);
+    return Math.max(4, Math.min(20, width + 2));
+  }
+
+  function fillStem(q, text) {
+    if (!q || q.type !== 'fill' || !Array.isArray(q.blanks) || !q.blanks.length) return text || '';
+    let index = 0;
+    return String(text || '').split(/(`[^`]*`)/g).map((part) => {
+      if (part.startsWith('`')) return part;
+      return part.replace(/_{4,}/g, (run) => {
+        const blank = q.blanks[index];
+        index += 1;
+        if (!blank) return run;
+        return (blank.label || `(${index})`) + '_'.repeat(blankUnderline(blank.answer));
+      });
+    }).join('');
+  }
+
   function richCard(s) {
     const src = String(s == null ? '' : s);
     let out = '';
@@ -967,7 +986,7 @@
         const found = findWrittenQuestion(w.qid);
         if (!found) return;
         const q = found.q;
-        items.push(`<div class="wrong-item"><div class="wi-meta">${esc(found.set.title || '笔试预测卷')} · ${esc(found.section.title)}</div><div class="wi-q">${q.stem ? inline(q.stem) : ''}${q.code ? codeBlock('题目代码', q.code) : ''}${q.stemAfter ? `<p class="q-stem">${inline(q.stemAfter)}</p>` : ''}</div><div class="wi-a"><strong>正确答案 / 参考：</strong>${writtenAnswerText(q)}<br><span>${inline(q.explain || '')}</span></div><div class="quiz-actions"><button class="btn small ghost" type="button" data-remove-wrong="${esc(w.key)}">移出错题本</button><a class="btn small soft" href="${writtenRouteFor(found.set.id)}">回到预测卷</a></div></div>`);
+        items.push(`<div class="wrong-item"><div class="wi-meta">${esc(found.set.title || '笔试预测卷')} · ${esc(found.section.title)}</div><div class="wi-q">${q.stem ? inline(fillStem(q, q.stem)) : ''}${q.code ? codeBlock('题目代码', q.code) : ''}${q.stemAfter ? `<p class="q-stem">${inline(fillStem(q, q.stemAfter))}</p>` : ''}</div><div class="wi-a"><strong>正确答案 / 参考：</strong>${writtenAnswerText(q)}<br><span>${inline(q.explain || '')}</span></div><div class="quiz-actions"><button class="btn small ghost" type="button" data-remove-wrong="${esc(w.key)}">移出错题本</button><a class="btn small soft" href="${writtenRouteFor(found.set.id)}">回到预测卷</a></div></div>`);
       }
     });
     document.title = '错题本 · 计算机程序设计复习';
@@ -1288,7 +1307,7 @@
     return `<div class="written-samples">
       <div class="written-samples-title">自测样例</div>
       ${samples.map((s, i) => `<div class="sample-case">
-        <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${esc(s.note)}` : ''}</div>
+        <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${inline(s.note)}` : ''}</div>
         <div class="sample-grid">
           <div class="sample"><h4>${esc(labels.input || '输入')}</h4><pre>${esc(s.input || '')}</pre></div>
           <div class="sample"><h4>${esc(labels.output || '输出')}</h4><pre>${esc(s.output || '')}</pre></div>
@@ -1349,10 +1368,10 @@
     const reference = submitted && !['single', 'multi', 'read', 'fill'].includes(q.type) ? writtenSubjectiveBox(q) : '';
     return `<div class="q-card" data-written-q="${esc(q.id)}">
       <div class="q-head"><span class="q-num">${idx + 1}.</span><span class="q-marks">${q.marks} 分</span></div>
-      ${q.stem ? `<p class="q-stem">${inline(q.stem)}</p>` : ''}
+      ${q.stem ? `<p class="q-stem">${inline(fillStem(q, q.stem))}</p>` : ''}
       ${diagrams.map((src) => `<div class="written-diagram"><img src="${esc(src)}" alt="题目示意图" loading="lazy"></div>`).join('')}
       ${q.code ? codeBlock('题目代码', q.code) : ''}
-      ${q.stemAfter ? `<p class="q-stem q-stem-after">${inline(q.stemAfter)}</p>` : ''}
+      ${q.stemAfter ? `<p class="q-stem q-stem-after">${inline(fillStem(q, q.stemAfter))}</p>` : ''}
       <div class="q-body">${body}</div>
       ${feedback}
       ${reference}
@@ -1922,7 +1941,7 @@
     const blocks = renderBlocks(p.blocks, { id: p.id, hintDetails: true }).html;
     const sampleItems = p.samples || [];
     const samples = sampleItems.map((s, i) => `<div class="sample-case">
-      <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${esc(s.note)}` : ''}</div>
+      <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${inline(s.note)}` : ''}</div>
       <div class="sample-grid">
         <div class="sample"><h4>${s.file ? `文件 ${esc(s.file)}` : '输入'}</h4><pre>${esc(s.input || '')}</pre></div>
         <div class="sample"><h4>输出</h4><pre>${esc(s.output || '')}</pre></div>

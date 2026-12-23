@@ -84,11 +84,13 @@
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
-    const title = type === 'decision'
-      ? '点击左右圆点分别开始“是/否”分支连线；点击文字编辑；按住拖动移动'
-      : '点击下方圆点开始连线；点击文字编辑；按住拖动移动';
+    let title = '点击下方圆点开始连线，上方圆点为连线入口；点击文字编辑；按住拖动移动';
+    if (type === 'start') title = '点击下方圆点开始连线；点击文字编辑；按住拖动移动';
+    else if (type === 'end') title = '上方圆点为连线入口；点击文字编辑；按住拖动移动';
+    else if (type === 'decision') title = '点击左右圆点分别开始“是/否”分支连线；上方圆点为连线入口；点击文字编辑；按住拖动移动';
     const dots = [];
     if (!readOnly) {
+      if (type !== 'start') dots.push('<span class="flow-connect in" data-flow-in="in" title="连线从这里进入"></span>');
       if (type === 'decision') {
         dots.push('<span class="flow-connect" data-flow-connect="yes" title="从“是”分支开始连线"></span>');
         dots.push('<span class="flow-connect" data-flow-connect="no" title="从“否”分支开始连线"></span>');
@@ -124,7 +126,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点上的圆点开始连线，再点击另一个节点完成连接（判断节点左右圆点分别为“是/否”分支）；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点下方的圆点开始连线，再点击变色的可进入节点完成连接（判断节点左右圆点分别为“是/否”分支）；上方圆点为连线入口；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -215,6 +217,7 @@
       window.removeEventListener('keydown', pending.onKey);
       if (pending.temp && pending.temp.parentNode) pending.temp.remove();
       if (pending.sourceEl) pending.sourceEl.classList.remove('flow-source');
+      editor.querySelectorAll('.flow-target').forEach((el) => el.classList.remove('flow-target'));
       editor.classList.remove('flow-connecting');
       pending = null;
     }
@@ -289,6 +292,12 @@
         sourceEl: editor.querySelector(`.flow-node[data-flow-node="${node.id}"]`)
       };
       if (pending.sourceEl) pending.sourceEl.classList.add('flow-source');
+      editor.querySelectorAll('.flow-node').forEach((el) => {
+        const id = el.getAttribute('data-flow-node');
+        if (id === node.id) return;
+        const candidate = state.nodes.find((n) => n.id === id);
+        if (candidate && candidate.type !== 'start') el.classList.add('flow-target');
+      });
       editor.classList.add('flow-connecting');
       update(event);
     }
@@ -384,6 +393,10 @@
         }
       }
       if (event.target.closest('[data-flow-del]') || event.target.closest('.flow-toolbar')) return;
+      if (event.target.closest('[data-flow-in]')) {
+        event.preventDefault();
+        return;
+      }
       const connectDot = event.target.closest('[data-flow-connect]');
       if (connectDot) {
         const nodeEl = connectDot.closest('.flow-node');

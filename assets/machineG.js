@@ -358,7 +358,7 @@
         },
         {
           "type": "p",
-          "text": "令 dp[c] 表示以字符 c 结尾的本质不同递增子序列数。处理字符 c 时，新的 dp[c] = 1 + sum_{d<c} dp[d]。"
+          "text": "令 $dp[c]$ 表示以字符 $c$ 结尾的本质不同递增子序列数。处理字符 $c$ 时，新的 $dp[c] = 1 + ∑_{d<c} dp[d]$。"
         }
       ],
       "samples": [
@@ -378,7 +378,7 @@
           "note": "aaa"
         }
       ],
-      "reference": "用 dp[26] 记录以每个字母结尾的本质不同递增子序列数量。每读到一个字符 c，就令 dp[c] = 1 + sum_{d<c} dp[d]；最后把所有 dp 相加。",
+      "reference": "用 $dp[26]$ 记录以每个字母结尾的本质不同递增子序列数量。每读到一个字符 $c$，就令 $dp[c] = 1 + ∑_{d<c} dp[d]$；最后把所有 $dp$ 相加。",
       "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char s[205];\n    long long dp[26] = {0};\n    const long long MOD = 1000000007LL;\n    int i, j;\n    long long ans = 0;\n    if (scanf(\"%204s\", s) != 1) return 0;\n    for (i = 0; s[i] != '\\0'; i++) {\n        int c = s[i] - 'a';\n        if (c < 0 || c >= 26) continue;\n        long long v = 1;\n        for (j = 0; j < c; j++) v = (v + dp[j]) % MOD;\n        dp[c] = v;\n    }\n    for (j = 0; j < 26; j++) ans = (ans + dp[j]) % MOD;\n    printf(\"%lld\\n\", ans);\n    return 0;\n}",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
