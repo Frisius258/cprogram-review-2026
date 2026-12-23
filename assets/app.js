@@ -511,7 +511,7 @@
           <div class="tip-block">
             <h3>考核要点</h3>
             <p><strong>自 2022 年起：</strong>考核更侧重基本概念理解、程序阅读、模块（算法）设计与编码，纯语法记忆比例下降。</p>
-            <p style="margin-top:8px"><strong>题型范围：</strong>单选、多选、读程序写结果、程序改错、填空/程序填空、画流程图、编程都可能出现，每年调整。</p>
+            <p style="margin-top:8px"><strong>题型范围：</strong>单选、多选、读程序写结果、程序填空、画流程图；题量与分值以当年说明为准。</p>
             <p style="margin-top:8px"><strong>复习顺序：</strong>指针/数组/字符串 → 函数与 static → 链表/文件 → 排序/查找/读程序。</p>
           </div>
           <div class="tip-block">
@@ -1031,7 +1031,7 @@
   function renderSearchResults(query) {
     const q = String(query || '').trim();
     if (!q) {
-      searchResults.innerHTML = `<div class="search-empty">输入任意关键词开始搜索。<br>例如：指针、sizeof、链表、文件模式、递归、程序改错。</div>`;
+      searchResults.innerHTML = `<div class="search-empty">输入任意关键词开始搜索。<br>例如：指针、sizeof、链表、文件模式、递归、画流程图。</div>`;
       return;
     }
     const low = q.toLowerCase();
@@ -1380,7 +1380,7 @@
           <span style="color:var(--muted);font-size:.74rem">交卷后客观题自动判分，主观题按评分要点自评。</span>
         </div>
         ${writtenScorePanel()}
-        <p class="exam-footnote">自动判分适用于单选、多选、读程序与程序填空；改错、画流程图与编程题需对照参考答案自评。建议先独立完成，再核对答案。</p>
+        <p class="exam-footnote">自动判分适用于单选、多选、读程序与程序填空；画流程图题需交卷后对照参考流程自评。建议先独立完成，再核对答案。</p>
       </div>
     </div>`;
     renderRailWritten();

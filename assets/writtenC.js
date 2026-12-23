@@ -10,11 +10,11 @@
     id: 'writtenC',
     label: 'C',
     title: '2026 Fall 期末笔试预测卷（C）',
-    subtitle: '精编结构：23 题 / 100 分 / 120 分钟',
+    subtitle: '精编结构：20 题 / 100 分 / 120 分钟',
     minutes: 120,
     total: 100,
     confidence: '依据公开试题风格编制，非官方命题',
-    note: '本卷为精编预测卷（C）：题量较标准卷压缩，主观题分值相应提高；满分 100 分，建议限时 120 分钟。客观题、读程序与程序填空可自动判分；改错、画流程图与编程题需对照参考答案自评。',
+    note: '本卷为精编预测卷（C）：题量较标准卷压缩，主观题分值相应提高；满分 100 分，建议限时 120 分钟。客观题、读程序与程序填空可自动判分；画流程图题需对照参考流程自评。',
     rationale: [
       '本卷侧重于指针、链表、文件与字符串处理的综合运用，与（A）卷、（B）卷形成难度与题型上的互补。',
       '知识点覆盖：数据类型与表达式、控制结构、数组与字符串、函数与递归、指针、结构体与链表、文件操作、排序与查找。'
@@ -210,11 +210,11 @@ int main(void) {
         ]
       },
       {
-        id: 'wc4', title: '四、程序填空', marks: 12,
-        desc: '共 2 题、6 空，每空 2 分。填写适当的表达式或语句，使程序实现指定功能。',
+        id: 'wc4', title: '四、程序填空', marks: 36,
+        desc: '共 2 题、6 空，每空 6 分。填写适当的表达式或语句，使程序实现指定功能。',
         questions: [
           {
-            id: 'wc-f1', type: 'fill', marks: 6,
+            id: 'wc-f1', type: 'fill', marks: 18,
             stem: '下列函数返回数组 a 中 n 个元素的最大值。填第 (1)–(3) 空；每空只写一条表达式或语句。',
             code: String.raw`int find_max(int a[], int n) {
     int i, max = (1) ;
@@ -230,7 +230,7 @@ int main(void) {
             explain: '最大值初值取第一个元素；循环中若当前元素更大则更新 max；最后返回 max。'
           },
           {
-            id: 'wc-f2', type: 'fill', marks: 6,
+            id: 'wc-f2', type: 'fill', marks: 18,
             stem: '下列函数用指针把字符串 src 复制到 dst，并补上字符串结束符。填第 (4)–(6) 空。',
             code: String.raw`void my_strcpy(char *dst, char *src) {
     while ( (4) ) {
@@ -250,199 +250,18 @@ int main(void) {
         ]
       },
       {
-        id: 'wc5', title: '五、程序改错', marks: 8,
-        desc: '指出错误所在行并改正；本题共有三处错误。',
-        questions: [
-          {
-            id: 'wc-c1', type: 'correct', marks: 8,
-            stem: '下面的函数旨在返回 3×4 矩阵中所有元素之和。程序中有三处错误，请写出错误行号并改正。',
-            code: String.raw`int sum_matrix(int a[3][4]) {        /* 第 1 行 */
-    int i, j, s;                      /* 第 2 行 */
-    for (i = 0; i <= 3; i++)          /* 第 3 行 */
-        for (j = 0; j <= 4; j++)      /* 第 4 行 */
-            s += a[i][j];             /* 第 5 行 */
-    return s;                         /* 第 6 行 */
-}                                     /* 第 7 行 */`,
-            reference: '错误 1（第 2 行）：s 未初始化，应改为 `int i, j, s = 0;`。\n错误 2（第 3 行）：行下标应为 0..2，应改为 `for (i = 0; i < 3; i++)`。\n错误 3（第 4 行）：列下标应为 0..3，应改为 `for (j = 0; j < 4; j++)`。',
-            rubric: ['指出 s 未初始化并置为 0', '行循环上界应为 i < 3', '列循环上界应为 j < 4']
-          }
-        ]
-      },
-      {
-        id: 'wc6', title: '六、画流程图', marks: 10,
+        id: 'wc5', title: '五、画流程图', marks: 26,
         desc: '用流程图描述算法；注意双指针、循环和结束符处理。',
         questions: [
           {
-            id: 'wc-d1', type: 'flowchart', marks: 10,
+            id: 'wc-d1', type: 'flowchart', marks: 26,
             stem: '给定一个字符串 s，请用流程图描述删除其中所有连续重复字符、只保留一个的算法；要求原地完成。例如 `aaabbbcc` 处理后为 `abc`。',
             reference: '算法思想：使用读指针 p 与写指针 q。先保留首字符，令 p 与 q 都指向第二个字符；p 依次扫描原串，若当前字符与已保留的最后一个字符不同，就把它写到写指针处并后移写指针；否则跳过。扫描结束后在写指针处补上字符串结束符。',
             rubric: ['流程体现读、写双指针（4 分）', '正确比较并写回不同字符（3 分）', '结束符与空串边界处理（3 分）']
           }
         ]
       },
-      {
-        id: 'wc7', title: '七、编程', marks: 32,
-        desc: '按给定的函数原型完成程序；注意边界、指针与文件操作。',
-        questions: [
-          {
-            id: 'wc-p1', type: 'program', marks: 16,
-            stem: '程序从键盘读入一组整数（以 -1 结束），用尾插法建立单链表；随后读入一个整数 x，删除链表中所有值为 x 的结点，再将链表原地逆置。请完成 `create_tail`、`delete_all` 与 `reverse` 三个函数。',
-            code: String.raw`#include <stdio.h>
-#include <stdlib.h>
 
-typedef struct Node { int data; struct Node *next; } Node;
-
-Node *create_tail(void);
-Node *delete_all(Node *head, int x);
-Node *reverse(Node *head);
-
-int count_list(Node *head) {
-    int n = 0;
-    while (head != NULL) { n++; head = head->next; }
-    return n;
-}
-
-int main(void) {
-    Node *head = create_tail(), *p;
-    int x;
-    if (scanf("%d", &x) != 1) x = 0;
-    head = delete_all(head, x);
-    head = reverse(head);
-    printf("count=%d\n", count_list(head));
-    for (p = head; p != NULL; p = p->next) printf("%d ", p->data);
-    printf("\n");
-    return 0;
-}`,
-            reference: 'create_tail 由 head/tail 维护尾插法；delete_all 遍历时维护前驱指针，删除头结点时更新 head，删除每个结点后 free；reverse 使用 pre/cur/next 三指针原地逆置。',
-            referenceCode: String.raw`Node *create_tail(void) {
-    Node *head = NULL, *tail = NULL, *p;
-    int x;
-    while (scanf("%d", &x) == 1 && x != -1) {
-        p = (Node *)malloc(sizeof(Node));
-        if (p == NULL) break;
-        p->data = x; p->next = NULL;
-        if (head == NULL) head = tail = p;
-        else { tail->next = p; tail = p; }
-    }
-    return head;
-}
-
-Node *delete_all(Node *head, int x) {
-    Node *p = head, *pre = NULL, *t;
-    while (p != NULL) {
-        if (p->data == x) {
-            if (pre == NULL) head = p->next;
-            else pre->next = p->next;
-            t = p;
-            p = p->next;
-            free(t);
-        } else {
-            pre = p;
-            p = p->next;
-        }
-    }
-    return head;
-}
-
-Node *reverse(Node *head) {
-    Node *pre = NULL, *cur = head, *next;
-    while (cur != NULL) {
-        next = cur->next;
-        cur->next = pre;
-        pre = cur;
-        cur = next;
-    }
-    return pre;
-}`,
-            sampleLabels: { output: '屏幕输出' },
-            samples: [
-              {
-                note: '删除所有 2 后逆置；每个数字后有一个空格',
-                input: '2 1 2 3 2 -1 2',
-                output: `count=2
-3 1 `
-              },
-              {
-                note: 'x 不存在时只逆置；每个数字后有一个空格',
-                input: '1 2 3 -1 4',
-                output: `count=3
-3 2 1 `
-              }
-            ],
-            rubric: ['create_tail：尾插法与结束条件正确（6 分）', 'delete_all：删除头及各位置、释放内存、返回新 head（5 分）', 'reverse：三指针原地逆置（5 分）']
-          },
-          {
-            id: 'wc-p2', type: 'program', marks: 16,
-            stem: '当前目录下有文本文件 `c_data.txt`，其中存放若干整数（以空白分隔，个数不超过 100）。请完成 `read_data`、`sort_desc` 与 `save_data` 三个函数，使 main 能读入数据、降序排序并写入 `c_sorted.txt`。',
-            code: String.raw`#include <stdio.h>
-
-int read_data(char *filename, int a[]);
-void sort_desc(int a[], int n);
-int save_data(char *filename, int a[], int n);
-
-int main(void) {
-    int a[100], n;
-    n = read_data("c_data.txt", a);
-    sort_desc(a, n);
-    printf("count=%d\n", n);
-    printf("saved=%d\n", save_data("c_sorted.txt", a, n));
-    return 0;
-}`,
-            reference: 'read_data 以读模式打开文件，循环 fscanf 直到结束，返回读入个数，打开失败返回 0；sort_desc 用冒泡或选择排序按降序排列；save_data 以写模式打开文件，每行写入一个整数，关闭文件并返回 n。',
-            referenceCode: String.raw`int read_data(char *filename, int a[]) {
-    FILE *fp = fopen(filename, "r");
-    int n = 0;
-    if (fp == NULL) return 0;
-    while (n < 100 && fscanf(fp, "%d", &a[n]) == 1) n++;
-    fclose(fp);
-    return n;
-}
-
-void sort_desc(int a[], int n) {
-    int i, j, t;
-    for (i = 0; i < n - 1; i++)
-        for (j = i + 1; j < n; j++)
-            if (a[i] < a[j]) { t = a[i]; a[i] = a[j]; a[j] = t; }
-}
-
-int save_data(char *filename, int a[], int n) {
-    FILE *fp = fopen(filename, "w");
-    int i;
-    if (fp == NULL) return 0;
-    for (i = 0; i < n; i++) fprintf(fp, "%d\n", a[i]);
-    fclose(fp);
-    return n;
-}`,
-            sampleLabels: { input: '文件 c_data.txt', output: '屏幕输出' },
-            samples: [
-              {
-                note: '读取、降序排序并写入 c_sorted.txt',
-                input: '3 8 1 8 5',
-                output: `count=5
-saved=5`,
-                file: 'c_sorted.txt',
-                fileOutput: `8
-8
-5
-3
-1`
-              },
-              {
-                note: '含重复与负数',
-                input: '-2 7 0 7',
-                output: `count=4
-saved=4`,
-                file: 'c_sorted.txt',
-                fileOutput: `7
-7
-0
--2`
-              }
-            ],
-            rubric: ['read_data：文件模式、循环读取、计数与失败处理（6 分）', 'sort_desc：降序排序正确（4 分）', 'save_data：写入格式、关闭文件与返回计数（6 分）']
-          }
-        ]
-      }
     ]
   });
 })();

@@ -10,13 +10,13 @@
     id: 'writtenB',
     label: 'B',
     title: '2026 Fall 期末笔试预测卷（B）',
-    subtitle: '精编结构：23 题 / 100 分 / 120 分钟',
+    subtitle: '精编结构：20 题 / 100 分 / 120 分钟',
     minutes: 120,
     total: 100,
     confidence: '依据公开试题风格编制，非官方命题',
-    note: '本卷为精编预测卷（B）：题量较标准卷压缩，主观题分值相应提高；满分 100 分，建议限时 120 分钟。客观题、读程序与程序填空可自动判分；改错、画流程图与编程题需对照参考答案自评。',
+    note: '本卷为精编预测卷（B）：题量较标准卷压缩，主观题分值相应提高；满分 100 分，建议限时 120 分钟。客观题、读程序与程序填空可自动判分；画流程图题需对照参考流程自评。',
     rationale: [
-      '精编卷的设置目的是在有限练习时间内覆盖更多核心能力，因此将选择题压缩至 12 道，并将分值向读程序、程序填空、画流程图与编程倾斜。',
+      '精编卷的设置目的是在有限练习时间内覆盖更多核心能力，因此将选择题压缩至 12 道，并将分值向读程序、程序填空与画流程图倾斜。',
       '知识点覆盖：表达式与数据类型、数组与字符串、函数与作用域、指针、结构体与文件、链表、排序与查找。'
     ],
     sections: [
@@ -205,11 +205,11 @@ int main(void) {
         ]
       },
       {
-        id: 'wb4', title: '四、程序填空', marks: 12,
-        desc: '共 2 题、6 空，每空 2 分。填写适当的表达式或语句，使程序实现指定功能。',
+        id: 'wb4', title: '四、程序填空', marks: 36,
+        desc: '共 2 题、6 空，每空 6 分。填写适当的表达式或语句，使程序实现指定功能。',
         questions: [
           {
-            id: 'wb-f1', type: 'fill', marks: 6,
+            id: 'wb-f1', type: 'fill', marks: 18,
             stem: '下列函数用指针遍历数组，返回数组 a 中 n 个元素之和。填第 (1)–(3) 空；每空只写一条表达式或语句。',
             code: String.raw`int sum_array(int *a, int n) {
     int s = 0;
@@ -226,7 +226,7 @@ int main(void) {
             explain: '定义指针 p 指向数组首元素；循环中通过 *p 取当前元素；最后返回累加和 s。'
           },
           {
-            id: 'wb-f2', type: 'fill', marks: 6,
+            id: 'wb-f2', type: 'fill', marks: 18,
             stem: '下列函数删除单链表中第一次出现的值为 x 的结点，并返回头指针；若不存在则原样返回。填第 (4)–(6) 空。',
             code: String.raw`Node *delete_first(Node *head, int x) {
     Node *p = head, *pre = NULL;
@@ -250,180 +250,18 @@ int main(void) {
         ]
       },
       {
-        id: 'wb5', title: '五、程序改错', marks: 8,
-        desc: '指出错误所在行并改正；本题共有三处错误。',
-        questions: [
-          {
-            id: 'wb-c1', type: 'correct', marks: 8,
-            stem: '下面的函数旨在返回数组 a 中偶数的个数。程序中有三处错误，请写出错误行号并改正。',
-            code: String.raw`int count_even(int a[], int n) {   /* 第 1 行 */
-    int i, cnt;                       /* 第 2 行 */
-    for (i = 0; i <= n; i++)          /* 第 3 行 */
-        if (a[i] % 2 = 0)             /* 第 4 行 */
-            cnt++;                    /* 第 5 行 */
-    return cnt;                       /* 第 6 行 */
-}                                     /* 第 7 行 */`,
-            reference: '错误 1（第 2 行）：cnt 未初始化，应改为 `int i, cnt = 0;`。\n错误 2（第 3 行）：循环多执行一次并访问越界，应改为 `for (i = 0; i < n; i++)`。\n错误 3（第 4 行）：条件判断应使用 `==`，应改为 `if (a[i] % 2 == 0)`。',
-            rubric: ['指出 cnt 未初始化并改为 `cnt = 0`', '循环条件应为 `i < n`', '条件判断应为 `a[i] % 2 == 0`']
-          }
-        ]
-      },
-      {
-        id: 'wb6', title: '六、画流程图', marks: 10,
+        id: 'wb5', title: '五、画流程图', marks: 26,
         desc: '用流程图描述算法；注意折半区间、分支和终止条件。',
         questions: [
           {
-            id: 'wb-d1', type: 'flowchart', marks: 10,
+            id: 'wb-d1', type: 'flowchart', marks: 26,
             stem: '给定按非降序排列的整型数组 a（长度 n）和目标值 key。请用流程图描述返回第一个大于或等于 key 的元素下标的算法；若所有元素都小于 key，返回 n。',
             reference: '算法思想：把搜索范围设为 [low, high)，初始 low=0、high=n。每轮取 mid=(low+high)/2；若 a[mid] < key，说明答案在 mid 右侧，令 low=mid+1；否则答案在 mid 或其左侧，令 high=mid。循环结束时 low 即为第一个大于或等于 key 的位置。',
             rubric: ['流程体现 [low, high) 折半区间与终止条件（4 分）', '正确写出 mid 与比较分支（3 分）', '返回位置正确（3 分）']
           }
         ]
       },
-      {
-        id: 'wb7', title: '七、编程', marks: 32,
-        desc: '按给定的函数原型完成程序；注意函数边界、文件操作与字符串指针。',
-        questions: [
-          {
-            id: 'wb-p1', type: 'program', marks: 16,
-            stem: '学生记录定义为 `struct Student { int id; char name[20]; float score; };`。程序从键盘读入 N 及 N 条记录，按成绩降序排序；成绩相同时按学号升序。请完成以下三个函数。\n（1）`sort_students`：对结构体数组排序（6 分）。\n（2）`average`：返回所有学生的平均成绩（4 分）。\n（3）`save_students`：把排序后的记录写入文本文件 filename，格式为 `学号 姓名 成绩`（成绩保留 1 位小数），返回写入条数（6 分）。',
-            code: String.raw`#include <stdio.h>
 
-struct Student { int id; char name[20]; float score; };
-
-void sort_students(struct Student a[], int n);
-double average(struct Student a[], int n);
-int save_students(struct Student a[], int n, char *filename);
-
-int main(void) {
-    struct Student a[100];
-    int n, i;
-    if (scanf("%d", &n) != 1) return 0;
-    for (i = 0; i < n; i++)
-        scanf("%d%19s%f", &a[i].id, a[i].name, &a[i].score);
-    sort_students(a, n);
-    for (i = 0; i < n; i++)
-        printf("%d %s %.1f\n", a[i].id, a[i].name, a[i].score);
-    printf("average=%.2f\n", average(a, n));
-    printf("saved=%d\n", save_students(a, n, "b_result.txt"));
-    return 0;
-}`,
-            reference: '排序使用冒泡或选择排序，比较“成绩降序，成绩相同按学号升序”；平均分用 double 累加后除以 n；保存时以写模式打开文件，逐条 fprintf，最后 fclose 并返回条数。',
-            referenceCode: String.raw`void sort_students(struct Student a[], int n) {
-    int i, j;
-    struct Student t;
-    for (i = 0; i < n - 1; i++)
-        for (j = i + 1; j < n; j++)
-            if (a[i].score < a[j].score ||
-                (a[i].score == a[j].score && a[i].id > a[j].id)) {
-                t = a[i]; a[i] = a[j]; a[j] = t;
-            }
-}
-
-double average(struct Student a[], int n) {
-    int i;
-    double sum = 0;
-    if (n <= 0) return 0;
-    for (i = 0; i < n; i++) sum += a[i].score;
-    return sum / n;
-}
-
-int save_students(struct Student a[], int n, char *filename) {
-    FILE *fp = fopen(filename, "w");
-    int i;
-    if (fp == NULL) return 0;
-    for (i = 0; i < n; i++)
-        fprintf(fp, "%d %s %.1f\n", a[i].id, a[i].name, a[i].score);
-    fclose(fp);
-    return n;
-}`,
-            sampleLabels: { output: '屏幕输出' },
-            samples: [
-              {
-                note: '成绩降序，同分按学号升序',
-                input: `4
-3 Wang 80
-1 Li 90
-2 Zhang 90
-4 Zhao 70`,
-                output: `1 Li 90.0
-2 Zhang 90.0
-3 Wang 80.0
-4 Zhao 70.0
-average=82.50
-saved=4`,
-                file: 'b_result.txt',
-                fileOutput: `1 Li 90.0
-2 Zhang 90.0
-3 Wang 80.0
-4 Zhao 70.0`
-              },
-              {
-                note: '单条记录',
-                input: `1
-7 Chen 88.5`,
-                output: `7 Chen 88.5
-average=88.50
-saved=1`,
-                file: 'b_result.txt',
-                fileOutput: '7 Chen 88.5'
-              }
-            ],
-            rubric: ['sort_students：排序规则与交换逻辑正确（6 分）', 'average：double 累加并处理 n=0（4 分）', 'save_students：文件模式、格式、计数与 fclose（6 分）']
-          },
-          {
-            id: 'wb-p2', type: 'program', marks: 16,
-            stem: '输入一行文本（长度不超过 200，可含空格）。程序先删除其中所有非字母字符，再将剩余字符串原地逆序，最后输出处理后的字符串和长度。请完成 `filter_alpha` 与 `reverse_string` 两个函数。',
-            code: String.raw`#include <stdio.h>
-#include <string.h>
-
-void filter_alpha(char *s);
-void reverse_string(char *s);
-
-int main(void) {
-    char s[205];
-    if (fgets(s, sizeof(s), stdin) == NULL) return 0;
-    s[strcspn(s, "\n")] = '\0';
-    filter_alpha(s);
-    reverse_string(s);
-    printf("%s\n", s);
-    printf("length=%zu\n", strlen(s));
-    return 0;
-}`,
-            reference: 'filter_alpha 用读、写两个指针扫描原串，只把字母复制到写指针位置，最后补 \\0；reverse_string 用左右指针向中间交换字符，遇到空串时直接返回。',
-            referenceCode: String.raw`void filter_alpha(char *s) {
-    char *p = s, *q = s;
-    while (*p) {
-        if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')) *q++ = *p;
-        p++;
-    }
-    *q = '\0';
-}
-
-void reverse_string(char *s) {
-    char *l = s, *r = s, t;
-    if (*s == '\0') return;
-    while (*r) r++;
-    r--;
-    while (l < r) {
-        t = *l;
-        *l = *r;
-        *r = t;
-        l++;
-        r--;
-    }
-}`,
-            sampleLabels: { output: '屏幕输出' },
-            samples: [
-              { note: '去除非字母后逆序', input: 'a1b2c3', output: `cba
-length=3` },
-              { note: '含空格、标点与大写字母', input: 'Hello, World!', output: `dlroWolleH
-length=10` }
-            ],
-            rubric: ['filter_alpha：正确保留字母并补结束符（8 分）', 'reverse_string：原地逆置、正确处理空串与边界（8 分）']
-          }
-        ]
-      }
     ]
   });
 })();

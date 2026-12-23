@@ -7,15 +7,15 @@
     id: 'written',
     label: 'A',
     title: '2026 Fall 期末笔试预测卷（A）',
-    subtitle: '依据 2022 年后的考核目标编制：概念判断、程序阅读、改错、画流程图与编程',
+    subtitle: '依据 2026 课程题型整理：概念判断、程序阅读、程序填空与画流程图',
     minutes: 120,
     total: 100,
     confidence: '依据公开试题风格编制，非官方命题',
-    note: '本卷满分 100 分，建议限时 120 分钟。客观题、程序填空与读程序题可自动判分；程序改错、画流程图和编程题需对照参考答案自评。',
+    note: '本卷满分 100 分，建议限时 120 分钟。客观题、程序填空与读程序题可自动判分；画流程图题需对照参考流程自评。',
     rationale: [
-      '题型参考：2021 秋 A/B 的单选题、多选题、程序填空与编程题；2020 秋的读程序题；2023 秋说明列出的改错、画流程图与编程。',
+      '题型参考：2021 秋 A/B 的单选题、多选题、程序填空题；2020 秋的读程序题；2026 复习用测试题中的画流程图题。',
       '知识点分布：指针/数组/字符串约 30%，控制与表达式约 15%，函数/作用域/递归约 15%，结构体/链表/文件约 25%，算法与其他约 15%。',
-      '编题原则：减少孤立语法，侧重对程序的理解、修改与编写能力；主观题按 2023 说明强调算法思想与逻辑正确性。'
+      '编题原则：减少孤立语法，侧重对程序的理解、程序填空与流程图表达。'
     ],
     sections: [
       {
@@ -334,11 +334,11 @@ int main(void) {
         ]
       },
       {
-        id: 'w4', title: '四、程序填空', marks: 15,
-        desc: '共 3 题、10 空，每空 1.5 分。填写适当的表达式或语句，使程序实现指定功能。',
+        id: 'w4', title: '四、程序填空', marks: 30,
+        desc: '共 3 题、10 空，每空 3 分。填写适当的表达式或语句，使程序实现指定功能。',
         questions: [
           {
-            id: 'w-f1', type: 'fill', marks: 4.5,
+            id: 'w-f1', type: 'fill', marks: 9,
             stem: '在升序数组 a（长度 n）中进行折半查找。若找到返回该元素下标，否则返回 -1。填第 (1)–(3) 空。',
             code: `int binary_search(int a[], int n, int key) {
     int low = 0, high = n - 1, mid;
@@ -358,7 +358,7 @@ int main(void) {
             explain: '折半查找的循环条件是 low <= high；目标比中间元素大时更新 low，否则更新 high。'
           },
           {
-            id: 'w-f2', type: 'fill', marks: 4.5,
+            id: 'w-f2', type: 'fill', marks: 9,
             stem: '下列函数删除字符串 s 中的所有数字字符，其余字符保持原顺序，并在末尾补字符串结束符。填第 (4)–(6) 空。',
             code: `void del_digits(char *s) {
     char *p = s, *q = s;
@@ -379,7 +379,7 @@ int main(void) {
             explain: 'p 负责扫描原字符串，q 负责写回保留的字符；每保留一个字符 q 前移；最后在 q 处补结束符。'
           },
           {
-            id: 'w-f3', type: 'fill', marks: 6,
+            id: 'w-f3', type: 'fill', marks: 12,
             stem: 'head 指向按 data 升序排列的单链表。函数把新值 x 插入到第一个大于 x 的结点之前；若不存在这样的结点，则插到表尾（相同元素保持原有相对顺序）。填第 (7)–(10) 空。',
             code: `typedef struct Node {
     int data;
@@ -415,154 +415,18 @@ Node *insert(Node *head, int x) {
         ]
       },
       {
-        id: 'w5', title: '五、程序改错', marks: 9,
-        desc: '共 2 题，每题 4.5 分。指出错误所在行并改正；若一题有多处错误，应全部指出。',
-        questions: [
-          {
-            id: 'w-c1', type: 'correct', marks: 4.5,
-            stem: '下面的函数旨在返回数组 a 中 n 个元素的平均值。程序中有三处错误，请写出错误行号并改正。',
-            code: `float average(int a[], int n) {      /* 第 1 行 */
-    int i, sum;                      /* 第 2 行 */
-    for (i = 0; i <= n; i++)         /* 第 3 行 */
-        sum += a[i];                 /* 第 4 行 */
-    return sum / n;                  /* 第 5 行 */
-}                                    /* 第 6 行 */`,
-            reference: '错误 1（第 2 行）：sum 未初始化，应改为 `int i, sum = 0;`。\n错误 2（第 3 行）：循环多执行一次且越界，应改为 `for (i = 0; i < n; i++)`。\n错误 3（第 5 行）：sum 和 n 都是 int，除法会截断；应改为 `return (float)sum / n;`（或先强制转换）。',
-            rubric: ['指出 sum 未初始化并给出 `sum = 0`', '指出循环边界应为 `i < n`', '指出整数除法问题并改为 `(float)sum / n` 或等价写法']
-          },
-          {
-            id: 'w-c2', type: 'correct', marks: 4.5,
-            stem: '下面程序要把 in.txt 的内容复制到 out.txt。共有三处错误，请指出并改正。',
-            code: `#include <stdio.h>                /* 第 1 行 */
-int main(void) {                  /* 第 2 行 */
-    FILE *in, *out;               /* 第 3 行 */
-    int ch;                       /* 第 4 行 */
-    in = fopen("in.txt", "r");    /* 第 5 行 */
-    out = fopen("out.txt", "r");  /* 第 6 行 */
-    while ((ch = fgetc(in)) == EOF) /* 第 7 行 */
-        fputc(ch, out);           /* 第 8 行 */
-    fclose(in); fclose(in);       /* 第 9 行 */
-    return 0;                     /* 第 10 行 */
-}                                 /* 第 11 行 */`,
-            reference: '错误 1（第 6 行）：out.txt 应以写模式打开，应改为 `out = fopen("out.txt", "w");`。\n错误 2（第 7 行）：读到 EOF 时应结束循环，应改为 `while ((ch = fgetc(in)) != EOF)`。\n错误 3（第 9 行）：只关闭了 in，应改为 `fclose(in); fclose(out);`。',
-            rubric: ['把 out.txt 的打开模式改为 "w"', '把循环条件改为 `!= EOF`', '把第二个 fclose 的参数改为 out']
-          }
-        ]
-      },
-      {
-        id: 'w6', title: '六、画流程图', marks: 8,
+        id: 'w5', title: '五、画流程图', marks: 14,
         desc: '用流程图描述算法；注意分支、循环和边界处理。',
         questions: [
           {
-            id: 'w-d1', type: 'flowchart', marks: 8,
+            id: 'w-d1', type: 'flowchart', marks: 14,
             stem: '输入一个不含空格的字符串 s（长度不超过 1000）。请用流程图描述判断 s 是否为回文串的算法。',
             reference: '算法思想：设置左右两个指针，分别指向字符串首字符和最后一个字符；向中间移动并逐对比较。若发现不相等的字符立即返回 0；全部比较完返回 1。空串或单字符视为回文。',
             rubric: ['流程体现首尾双指针与逐对比较（3 分）', '正确处理相等、不等与结束条件（3 分）', '边界（空串/单字符）与返回值正确（2 分）']
           }
         ]
       },
-      {
-        id: 'w7', title: '七、编程', marks: 12,
-        desc: '按给定的函数原型完成程序；注意边界情况、头指针的更新和文件操作。',
-        questions: [
-          {
-            id: 'w-p1', type: 'program', marks: 12,
-            stem: '学生记录定义为 `struct Student { int id; char name[20]; float score; struct Student *next; };`。请完成以下三个函数：\n（1）`create`：从键盘读入学生记录，直到学号为 -1 结束；每条记录格式为“学号 姓名 成绩”，用尾插法建立链表并返回头指针。（4 分）\n（2）`filter`：删除链表中成绩低于 pass 的结点（释放其内存），返回新的头指针。（5 分）\n（3）`save`：把链表中剩余记录按 `学号 姓名 成绩` 的格式（成绩保留 1 位小数）逐行写入文本文件 filename，返回写入的记录数。（3 分）\n注意：main 函数已给出，不得修改。',
-            code: `#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
-struct Student {
-    int id;
-    char name[20];
-    float score;
-    struct Student *next;
-};
-
-struct Student *create(void);
-struct Student *filter(struct Student *head, float pass);
-int save(struct Student *head, char *filename);
-
-int main(void) {
-    struct Student *head = create();
-    head = filter(head, 60.0f);
-    printf("%d\\n", save(head, "pass.txt"));
-    return 0;
-}`,
-            reference: 'create 用尾插法维护 head/tail；filter 用前驱指针删除结点，删除头结点时更新 head，并返回新 head；save 以写模式打开文件，遍历链表用 fprintf 写入，最后 fclose 并返回计数。',
-            referenceCode: `struct Student *create(void) {
-    struct Student *head = NULL, *tail = NULL, *p;
-    int id; char name[20]; float score;
-    while (scanf("%d", &id) == 1 && id != -1) {
-        if (scanf("%19s %f", name, &score) != 2) break;
-        p = (struct Student *)malloc(sizeof(struct Student));
-        if (p == NULL) break;
-        p->id = id;
-        strcpy(p->name, name);
-        p->score = score;
-        p->next = NULL;
-        if (head == NULL) head = tail = p;
-        else { tail->next = p; tail = p; }
-    }
-    return head;
-}
-
-struct Student *filter(struct Student *head, float pass) {
-    struct Student *p = head, *pre = NULL, *t;
-    while (p != NULL) {
-        if (p->score < pass) {
-            if (pre == NULL) head = p->next;
-            else pre->next = p->next;
-            t = p;
-            p = p->next;
-            free(t);
-        } else {
-            pre = p;
-            p = p->next;
-        }
-    }
-    return head;
-}
-
-int save(struct Student *head, char *filename) {
-    FILE *fp = fopen(filename, "w");
-    struct Student *p;
-    int n = 0;
-    if (fp == NULL) return 0;
-    for (p = head; p != NULL; p = p->next) {
-        fprintf(fp, "%d %s %.1f\\n", p->id, p->name, p->score);
-        n++;
-    }
-    fclose(fp);
-    return n;
-}`,
-            sampleLabels: { output: '屏幕输出' },
-            samples: [
-              {
-                note: '删除不及格记录，60 分保留',
-                input: `1 Zhang 85
-2 Li 45
-3 Wang 60
--1`,
-                output: '2',
-                file: 'pass.txt',
-                fileOutput: `1 Zhang 85.0
-3 Wang 60.0`
-              },
-              {
-                note: '59.9 被删除，60.0 保留',
-                input: `4 Zhao 59.9
-5 Qian 60.0
--1`,
-                output: '1',
-                file: 'pass.txt',
-                fileOutput: '5 Qian 60.0'
-              }
-            ],
-            rubric: ['create：尾插、正确读取到 -1、返回 head（4 分）', 'filter：正确处理头结点/中间结点/不存在，释放内存，返回新 head（5 分）', 'save：正确文件模式、格式与计数，fclose（3 分）']
-          }
-        ]
-      }
     ]
   };
   window.EXAMS.writtenSets = window.EXAMS.writtenSets || [];
