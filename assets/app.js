@@ -222,9 +222,17 @@
   function renderBlocks(blocks, ctx = {}) {
     const headings = [];
     let html = '';
-    (blocks || []).forEach((b, idx) => {
-      if (!b) return;
+    const list = blocks || [];
+    for (let idx = 0; idx < list.length; idx++) {
+      const b = list[idx];
+      if (!b) continue;
       const type = b.type;
+      if (ctx.hintDetails && type === 'h3' && b.text === '提示') {
+        const rest = renderBlocks(list.slice(idx + 1), { ...ctx, hintDetails: false });
+        html += `<details class="hint-details"><summary>提示</summary>${rest.html}</details>`;
+        headings.push(...rest.headings);
+        break;
+      }
       if (type === 'lead') html += `<p class="lead">${inline(b.text)}</p>`;
       else if (type === 'p') html += `<p>${inline(b.text)}</p>`;
       else if (type === 'h2') {
@@ -268,7 +276,7 @@
       } else if (type === 'quote') {
         html += `<blockquote>${inline(b.text)}</blockquote>`;
       }
-    });
+    }
     return { html, headings };
   }
 
@@ -1882,7 +1890,7 @@
       return `<a class="set-tab ${x.id === set.id ? 'active' : ''}" href="${first ? '#/machine/' + first.id : '#/machine'}">${esc(x.label || ('机考卷 ' + String.fromCharCode(65 + i)))}</a>`;
     }).join('');
     const tabs = (set.problems || []).map((x) => `<a class="problem-tab ${x.id === p.id ? 'active' : ''}" href="#/machine/${x.id}"><span class="pt-id">${x.num}</span><span>${esc(x.title)}</span><span class="pt-score">${x.score}分</span></a>`).join('');
-    const blocks = renderBlocks(p.blocks, { id: p.id }).html;
+    const blocks = renderBlocks(p.blocks, { id: p.id, hintDetails: true }).html;
     const sampleItems = p.samples || [];
     const samples = sampleItems.map((s, i) => `<div class="sample-case">
       <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${esc(s.note)}` : ''}</div>

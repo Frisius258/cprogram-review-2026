@@ -564,6 +564,13 @@ kbd {
 .q-stem { margin: 0; font-size: .92rem; color: var(--ink); line-height: 1.75; }
 .q-stem + .codeblock { margin-top: 10px; }
 .q-stem-after { margin-top: 10px; }
+.hint-details { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); padding: 0 14px; }
+.hint-details > summary { display: flex; align-items: center; gap: 7px; padding: 10px 0; list-style: none; cursor: pointer; font-weight: 700; color: var(--teal); }
+.hint-details > summary::-webkit-details-marker { display: none; }
+.hint-details > summary::before { content: "▸"; color: var(--accent); font-weight: 800; }
+.hint-details[open] > summary::before { content: "▾"; }
+.hint-details > p { margin: 0 0 12px; }
+.hint-details > .callout { margin: 0 0 12px; }
 .q-body { margin-top: 11px; }
 .q-body .opts { gap: 6px; }
 .q-body .opt { background: var(--paper-2); }
