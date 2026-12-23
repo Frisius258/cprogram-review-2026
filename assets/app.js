@@ -103,11 +103,32 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function mathHtml(tex) {
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      try {
+        return window.katex.renderToString(tex, { throwOnError: false, strict: 'ignore', displayMode: false });
+      } catch (err) {
+        /* fall through to plain text */
+      }
+    }
+    return `<code>${esc(tex)}</code>`;
+  }
+
   function inline(s) {
-    let out = esc(s);
-    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    out = out.replace(/\n/g, '<br>');
+    const src = String(s == null ? '' : s);
+    const re = /`([^`]+)`|\$([^$\n]+)\$|\*\*([^*]+)\*\*|\n/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1] !== undefined) out += `<code>${esc(m[1])}</code>`;
+      else if (m[2] !== undefined) out += mathHtml(m[2]);
+      else if (m[3] !== undefined) out += `<strong>${inline(m[3])}</strong>`;
+      else out += '<br>';
+      last = re.lastIndex;
+    }
+    out += esc(src.slice(last));
     return out;
   }
 
@@ -120,6 +141,14 @@
         const j = src.indexOf('`', i + 1);
         if (j > i) {
           out += `<code>${esc(src.slice(i + 1, j))}</code>`;
+          i = j + 1;
+          continue;
+        }
+      }
+      if (src[i] === '$') {
+        const j = src.indexOf('$', i + 1);
+        if (j > i && !src.slice(i + 1, j).includes('\n')) {
+          out += mathHtml(src.slice(i + 1, j));
           i = j + 1;
           continue;
         }

@@ -77,7 +77,7 @@
     if (t === 'decision') {
       return '<polygon class="shape-bg" points="50,1.5 98.5,32 50,62.5 1.5,32"/>';
     }
-    return '<rect class="shape-bg" x="1.5" y="1.5" width="97" height="61" rx="8"/>';
+    return '<rect class="shape-bg" x="1.5" y="1.5" width="97" height="61" rx="15"/>';
   }
 
   function nodeHtml(n, readOnly) {
@@ -85,12 +85,22 @@
     const w = TYPES[type].w;
     const h = TYPES[type].h;
     const title = type === 'decision'
-      ? '点击节点左/右边缘分别开始“是/否”分支连线；点击文字编辑；按住拖动移动'
-      : '点击节点边缘开始连线；点击文字编辑；按住拖动移动';
+      ? '点击左右圆点分别开始“是/否”分支连线；点击文字编辑；按住拖动移动'
+      : '点击下方圆点开始连线；点击文字编辑；按住拖动移动';
+    const dots = [];
+    if (!readOnly) {
+      if (type === 'decision') {
+        dots.push('<span class="flow-connect" data-flow-connect="yes" title="从“是”分支开始连线"></span>');
+        dots.push('<span class="flow-connect" data-flow-connect="no" title="从“否”分支开始连线"></span>');
+      } else if (type !== 'end') {
+        dots.push('<span class="flow-connect" data-flow-connect="out" title="点击圆点开始连线"></span>');
+      }
+    }
     return `<div class="flow-node type-${type}" data-flow-node="${esc(n.id)}" title="${title}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px">
       <svg class="flow-shape" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">${shapeSvg(type)}</svg>
       ${readOnly ? '' : `<button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除节点">×</button>`}
       <div class="flow-text" contenteditable="${readOnly ? 'false' : 'plaintext-only'}" spellcheck="false" data-flow-text="${esc(n.id)}">${esc(n.text)}</div>
+      ${dots.join('')}
     </div>`;
   }
 
@@ -114,7 +124,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点边缘开始连线，再点击另一个节点完成连接（判断节点左/右边缘分别为“是/否”分支）；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点上的圆点开始连线，再点击另一个节点完成连接（判断节点左右圆点分别为“是/否”分支）；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -374,6 +384,16 @@
         }
       }
       if (event.target.closest('[data-flow-del]') || event.target.closest('.flow-toolbar')) return;
+      const connectDot = event.target.closest('[data-flow-connect]');
+      if (connectDot) {
+        const nodeEl = connectDot.closest('.flow-node');
+        const node = nodeEl && state.nodes.find((n) => n.id === nodeEl.getAttribute('data-flow-node'));
+        if (node) {
+          event.preventDefault();
+          startConnection(node, connectDot.getAttribute('data-flow-connect'), event);
+        }
+        return;
+      }
       const nodeEl = event.target.closest('.flow-node');
       if (!nodeEl) return;
       const id = nodeEl.getAttribute('data-flow-node');

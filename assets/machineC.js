@@ -53,7 +53,7 @@
           {"input":"150 160\n","output":"153\ncount=1","note":"单个自幂数"},
           {"input":"500 550\n","output":"count=0","note":"无自幂数区间"},
         ],
-        reference: '对区间内每个数，先统计位数 d，再逐位提取数字并计算 digit^d，最后比较累加和与原数是否相等。',
+        reference: '对区间内每个数，先统计位数 $d$，再逐位提取数字并计算其 $d$ 次幂，最后比较累加和与原数是否相等。',
         referenceCode: String.raw`#include <stdio.h>
 
 int digits(int n) {
@@ -259,7 +259,7 @@ int main(void) {
             "ordered": false,
             "items": [
               "1 ≤ n ≤ 100000",
-              "1 ≤ 价格 ≤ 10^9",
+              "1 ≤ 价格 ≤ $10^9$",
               "时间限制 1 秒"
             ]
           },

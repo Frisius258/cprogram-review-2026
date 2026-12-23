@@ -22,7 +22,7 @@ window.EXAMS.writtenSets.push(...[
             "id": "w2026-1-s1",
             "type": "single",
             "marks": 2,
-            "stem": "与数学公式 `3x^n/(2x-1)` 对应的 C 语言表达式是（ ）。",
+            "stem": "与数学公式 $3x^n/(2x-1)$ 对应的 C 语言表达式是（ ）。",
             "options": [
               "`3*x^n/(2*x-1)`",
               "`3*x**n/(2*x-1)`",
@@ -30,7 +30,7 @@ window.EXAMS.writtenSets.push(...[
               "`3*pow(n,x)*(2*x-1)`"
             ],
             "answer": 2,
-            "explain": "ANSI C 没有幂运算符，计算 x^n 需要用幂运算函数 pow(x,n)"
+            "explain": "ANSI C 没有幂运算符，计算 $x^n$ 需要用幂运算函数 pow(x,n)"
           },
           {
             "id": "w2026-1-s2",

@@ -660,6 +660,11 @@ kbd {
 .flow-node.flow-source .flow-shape .shape-bg { fill: var(--teal-soft); stroke: var(--teal); stroke-width: 2; }
 .flow-editor.flow-connecting .flow-canvas, .flow-editor.flow-connecting .flow-node { cursor: crosshair; }
 .flow-editor.flow-dragging .flow-text { user-select: none; }
+.flow-connect { position: absolute; z-index: 6; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--paper); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); cursor: crosshair; touch-action: none; }
+.flow-connect:hover { background: var(--tangerine, #c2542d); box-shadow: 0 0 0 1px var(--tangerine, #c2542d); }
+.flow-node > .flow-connect[data-flow-connect="out"] { left: 50%; bottom: -7px; transform: translateX(-50%); }
+.flow-node.type-decision > .flow-connect[data-flow-connect="yes"] { left: -7px; top: 50%; transform: translateY(-50%); }
+.flow-node.type-decision > .flow-connect[data-flow-connect="no"] { right: -7px; top: 50%; transform: translateY(-50%); }
 .flow-hint { margin-top: 7px; color: var(--muted); font-size: .72rem; line-height: 1.6; }
 .written-diagram, .flow-ref-image { margin: 12px 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); }
 .written-diagram img, .flow-ref-image img { display: block; width: 100%; height: auto; border-radius: 6px; }

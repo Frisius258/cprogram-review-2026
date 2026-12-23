@@ -9,7 +9,7 @@
   "subtitle": "5 道完整程序题 · 较难 · 分段函数、成绩排序、拼数、互质数对、语法符号",
   "minutes": 120,
   "total": 100,
-  "confidence": "依据张四海班 2025-2026 机考与题库风格编制",
+  "confidence": "依据 2025-2026 机考与题库风格编制",
   "note": "以完整程序为主；所有题目使用标准输入输出，每题时间限制 1 秒。",
   "rules": [
     "使用 C 语言（C11），不得调用系统命令或网络。",
@@ -334,7 +334,7 @@
           "ordered": false,
           "items": [
             "理解欧拉函数的含义（8 分）",
-            "用筛法计算 φ(1) 到 φ(n)（6 分）",
+            "用筛法计算 $φ(1)$ 到 $φ(n)$（6 分）",
             "正确累加并处理 64 位范围（6 分）"
           ]
         },
@@ -356,7 +356,7 @@
         },
         {
           "type": "p",
-          "text": "固定较大的数 j，与 j 互质且小于 j 的数有 φ(j) 个；答案就是 sum_{j=2}^{n} φ(j)。"
+          "text": "固定较大的数 $j$，与 $j$ 互质且小于 $j$ 的数有 $φ(j)$ 个；答案就是 $∑_{j=2}^{n} φ(j)$。"
         }
       ],
       "samples": [
@@ -376,7 +376,7 @@
           "note": "n = 3"
         }
       ],
-      "reference": "用线性或埃氏筛法求出 1 到 n 的欧拉函数 φ(k)，然后把 φ(2) 到 φ(n) 相加。答案可能超过 32 位，使用 long long。",
+      "reference": "用线性或埃氏筛法求出 1 到 n 的欧拉函数 $φ(k)$，然后把 $φ(2)$ 到 $φ(n)$ 相加。答案可能超过 32 位，使用 long long。",
       "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, i, j;\n    if (scanf(\"%d\", &n) != 1 || n < 1) return 0;\n    long long *phi = (long long *)malloc(sizeof(long long) * (n + 1));\n    if (phi == NULL) return 0;\n    for (i = 0; i <= n; i++) phi[i] = i;\n    for (i = 2; i <= n; i++)\n        if (phi[i] == i)\n            for (j = i; j <= n; j += i) phi[j] -= phi[j] / i;\n    long long ans = 0;\n    for (i = 2; i <= n; i++) ans += phi[i];\n    printf(\"%lld\\n\", ans);\n    free(phi);\n    return 0;\n}",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
@@ -446,7 +446,7 @@
         },
         {
           "type": "p",
-          "text": "行长度每轮翻倍，n=20 时长度为 2^19；使用两个字符数组交替保存当前行与下一行。"
+          "text": "行长度每轮翻倍，$n=20$ 时长度为 $2^{19}$；使用两个字符数组交替保存当前行与下一行。"
         }
       ],
       "samples": [
