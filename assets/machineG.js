@@ -6,7 +6,7 @@
   "id": "machineG",
   "label": "G",
   "title": "2026 Fall 机考预测卷（G）",
-  "subtitle": "5 道完整程序题 · 区间覆盖、分发糖果、玩具蛇、本质上升序列、子串分值",
+  "subtitle": "5 道完整程序题 · 区间覆盖、合并果子、玩具蛇、本质上升序列、子串分值",
   "minutes": 120,
   "total": 100,
   "confidence": "参考 2025–2026 机考与题库风格编制",
@@ -113,20 +113,20 @@
     {
       "id": "t2",
       "num": "G2",
-      "title": "分发糖果",
+      "title": "合并果子",
       "score": 20,
       "difficulty": "困难",
       "tags": [
-        "数组",
         "贪心",
-        "双向处理"
+        "堆",
+        "优先队列"
       ],
       "timeLimitMs": 1000,
       "testCount": 10,
       "blocks": [
         {
           "type": "p",
-          "text": "n 个小朋友站成一排，第 i 个小朋友的评分为 $r_i$。每个小朋友至少分到 1 颗糖；相邻两个小朋友中，评分较高的必须比评分较低的得到更多糖。求最少需要多少颗糖。"
+          "text": "有 n 堆果子，第 i 堆有 $a_i$ 个果子。每次可以选择两堆合并，消耗的体力为两堆果子数之和；合并后的新堆放回原处。求把所有果子合并成一堆所需的最小总体力。"
         },
         {
           "type": "h3",
@@ -134,7 +134,7 @@
         },
         {
           "type": "p",
-          "text": "第一行一个整数 n；第二行 n 个整数 $r_1, r_2, …, r_n$。"
+          "text": "第一行一个整数 n；第二行 n 个整数 $a_1, a_2, …, a_n$。"
         },
         {
           "type": "h3",
@@ -142,7 +142,7 @@
         },
         {
           "type": "p",
-          "text": "输出一个整数，表示最少糖果总数。"
+          "text": "输出一个整数，表示最小总体力。"
         },
         {
           "type": "h3",
@@ -152,10 +152,10 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "从左到右满足上升约束（6 分）",
-            "从右到左修正下降约束（6 分）",
-            "正确处理相等评分（4 分）",
-            "总数与数据范围（4 分）"
+            "理解每次合并的代价并发现贪心策略（4 分）",
+            "使用最小堆维护当前所有堆（6 分）",
+            "合并后把新堆放回堆中（5 分）",
+            "处理 n=1、相同重量与 64 位答案（5 分）"
           ]
         },
         {
@@ -167,7 +167,7 @@
           "ordered": false,
           "items": [
             "1 ≤ n ≤ 100000",
-            "$0 ≤ r_i ≤ 10^9$",
+            "$1 ≤ a_i ≤ 10^9$",
             "答案在 64 位有符号整数范围内",
             "时间限制 1000ms"
           ]
@@ -178,28 +178,28 @@
         },
         {
           "type": "p",
-          "text": "先从左到右，若 $r_i > r_{i-1}$ 则 $c_i = c_{i-1} + 1$，否则 $c_i = 1$；再从右到左修正下降的部分。"
+          "text": "每次合并当前最小的两堆，最终总体力最小；可用数组模拟最小堆。"
         }
       ],
       "samples": [
         {
-          "input": "3\n1 0 2\n",
-          "output": "5",
-          "note": "三个小朋友"
+          "input": "3\n1 2 3\n",
+          "output": "9",
+          "note": "三堆合并"
         },
         {
-          "input": "3\n1 2 2\n",
-          "output": "4",
-          "note": "相邻评分相等"
+          "input": "4\n1 2 3 4\n",
+          "output": "19",
+          "note": "四堆合并"
         },
         {
-          "input": "5\n1 2 3 4 5\n",
-          "output": "15",
-          "note": "递增序列"
+          "input": "1\n7\n",
+          "output": "0",
+          "note": "无需合并"
         }
       ],
-      "reference": "使用两遍扫描。第一遍从左到右保证上升段；第二遍从右到左，若 $r_i > r_{i+1}$ 且当前糖果数不够，就把它提高到 $c_{i+1}+1$。最后求和。",
-      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, i;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    int *r = (int *)malloc(sizeof(int) * n);\n    long long *c = (long long *)malloc(sizeof(long long) * n);\n    if (r == NULL || c == NULL) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%d\", &r[i]) != 1) return 0;\n    c[0] = 1;\n    for (i = 1; i < n; i++) c[i] = (r[i] > r[i - 1]) ? c[i - 1] + 1 : 1;\n    for (i = n - 2; i >= 0; i--) if (r[i] > r[i + 1] && c[i] <= c[i + 1]) c[i] = c[i + 1] + 1;\n    long long total = 0;\n    for (i = 0; i < n; i++) total += c[i];\n    printf(\"%lld\\n\", total);\n    free(r); free(c);\n    return 0;\n}",
+      "reference": "用最小堆维护当前所有堆的果子数：每次取出最小的两堆合并，累加合并代价，再把新堆放回堆中。n=1 时没有合并，答案为 0。",
+      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nstatic void swap(long long *h, int i, int j) {\n    long long t = h[i];\n    h[i] = h[j];\n    h[j] = t;\n}\n\nstatic void siftUp(long long *h, int i) {\n    while (i > 0) {\n        int p = (i - 1) / 2;\n        if (h[p] <= h[i]) break;\n        swap(h, p, i);\n        i = p;\n    }\n}\n\nstatic void siftDown(long long *h, int n, int i) {\n    for (;;) {\n        int l = i * 2 + 1;\n        int r = l + 1;\n        int m = i;\n        if (l < n && h[l] < h[m]) m = l;\n        if (r < n && h[r] < h[m]) m = r;\n        if (m == i) break;\n        swap(h, i, m);\n        i = m;\n    }\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    long long *h = (long long *)malloc(sizeof(long long) * n);\n    if (h == NULL) return 0;\n    for (int i = 0; i < n; i++) {\n        if (scanf(\"%lld\", &h[i]) != 1) {\n            free(h);\n            return 0;\n        }\n    }\n    for (int i = n / 2 - 1; i >= 0; i--) siftDown(h, n, i);\n    long long total = 0;\n    int size = n;\n    while (size > 1) {\n        long long a = h[0];\n        h[0] = h[--size];\n        if (size > 0) siftDown(h, size, 0);\n        long long b = h[0];\n        h[0] = h[--size];\n        if (size > 0) siftDown(h, size, 0);\n        long long c = a + b;\n        total += c;\n        h[size] = c;\n        siftUp(h, size);\n        size++;\n    }\n    printf(\"%lld\\n\", total);\n    free(h);\n    return 0;\n}\n",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
     {

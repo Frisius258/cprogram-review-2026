@@ -1759,7 +1759,7 @@
       const wrapped = buildStaticCode(code, t);
       let r;
       try {
-        r = await runStaticCode(wrapped, t.input || '', 1000);
+        r = await runStaticCode(wrapped, t.input || '', 5000);
       } catch (e) {
         if (e.timeout) {
           verdicts.push({
@@ -1819,14 +1819,17 @@
           }
         }
       }
-      const pass = mainPass && filesPass && r.exitCode === 0;
+      // 浏览器内首次编译可能超过 1 秒；外层多给编译时间，真正的运行时间单独判断。
+      const overTime = Number.isFinite(r.runMs) && r.runMs > 1000;
+      const pass = mainPass && filesPass && r.exitCode === 0 && !overTime;
       if (pass) passed++;
       const verdict = {
         index: i,
         sample: !!t.sample,
         pass,
         exitCode: r.exitCode,
-        timeMs: Math.round((r.compileMs || 0) + (r.runMs || 0))
+        timeMs: Math.round((r.compileMs || 0) + (r.runMs || 0)),
+        timedOut: overTime
       };
       if (!pass && r.exitCode !== 0 && looksLikeMemoryError(r.stderr || '')) verdict.mle = true;
       if (!pass || t.sample) {
