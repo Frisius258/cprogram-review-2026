@@ -5,6 +5,11 @@ let compiler = null;
 let compilerPromise = null;
 
 function assetBaseUrl() {
+  // GitHub Pages 对 28 MB 左右的编译器资源限速明显，公开站改用同仓库的 jsDelivr 镜像；
+  // 本地服务和其他部署方式仍读取本站 clang/ 目录，避免外部依赖影响本地开发。
+  if (self.location.hostname === 'frisius258.github.io') {
+    return 'https://gcore.jsdelivr.net/gh/Frisius258/cprogram-review-2026@main/clang/';
+  }
   return new URL('../clang/', self.location.href).href;
 }
 

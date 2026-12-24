@@ -48,7 +48,7 @@ node server.mjs
 ## 静态判题
 
 - 判题方式由运行环境决定：本地服务模式优先使用本机 `gcc`；GitHub Pages 等静态托管使用浏览器内编译器。
-- 静态判题器使用 `@live-codes/clang-wasm`（Clang 编译为 WebAssembly）。首次点击判题会从本站同源目录加载约 30 MB 的编译器资源，通常需要 10–30 秒，页面会显示加载进度。加载完成后，后续判题会复用已初始化的 Worker 和编译器。
+- 静态判题器使用 `@live-codes/clang-wasm`（Clang 编译为 WebAssembly）。首次点击判题需要加载约 30 MB 的编译器资源并初始化，通常需要 10–30 秒，页面会显示加载进度。GitHub Pages 上编译器资源从 jsDelivr 镜像读取，本地服务仍读取同源 `clang/`；判题测试数据按题压缩存放，只加载当前题。
 - 静态判题会把题目要求的输入文件写入虚拟文件系统，检查标准输出，并在程序结束后检查输出文件；与本地服务模式的测试点一致。
 - 单组程序运行超过 1000 ms 会立即终止，判为 TLE；浏览器内判题会终止当前判题 Worker，若还有后续测试点会重新初始化 Worker 继续测试。
 - 编译器资源与应用脚本源码位于本仓库；LLVM/Clang 相关许可与第三方声明见 `clang/LICENSE.txt` 与 `clang/THIRD-PARTY-NOTICES.md`。
@@ -167,7 +167,7 @@ G 卷：
 ```
 index.html
 server.mjs              本地静态服务器 + gcc 判题接口
-judge-problems.json     机考测试数据
+judge-data/            机考测试数据（按题 gzip，判题时只加载当前题）
 solutions/*.c            参考程序（m1..m5、n1..n5、p1..p5、q1..q5、r1..r5、s1..s5、t1..t5）
 assets/
   style.css
@@ -183,7 +183,7 @@ clang/                  clang-wasm 编译器与 sysroot 资源（约 29 MB）
 start-ebook.cmd         Windows 本地启动脚本
 ```
 
-判题测试数据由参考程序生成；若在本地修改 `solutions/` 或测试用例，需要重新生成 `judge-problems.json`，并重启 `server.mjs`。开发用的生成与测试脚本不包含在网站发布目录中。
+判题测试数据由参考程序生成；若在本地修改 `solutions/` 或测试用例，需要重新生成 `judge-data/`，并重启 `server.mjs`。开发用的生成与测试脚本不包含在网站发布目录中。
 
 ## 数据来源
 

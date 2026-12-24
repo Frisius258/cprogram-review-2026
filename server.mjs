@@ -7,21 +7,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { gunzipSync } from 'node:zlib';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
 const JUDGE_DIR = path.join(ROOT, '.judge');
-const DATA_FILE = path.join(ROOT, 'judge-problems.json');
+const DATA_DIR = path.join(ROOT, 'judge-data');
 
 fs.mkdirSync(JUDGE_DIR, { recursive: true });
 
 let judgeData = null;
 try {
-  judgeData = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  const problems = [];
+  for (const name of fs.readdirSync(DATA_DIR).sort()) {
+    if (!name.endsWith('.json.gz')) continue;
+    const obj = JSON.parse(gunzipSync(fs.readFileSync(path.join(DATA_DIR, name))).toString('utf8'));
+    if (Array.isArray(obj.problems)) problems.push(...obj.problems);
+  }
+  if (!problems.length) throw new Error('judge-data 为空');
+  judgeData = { version: 1, problems };
 } catch (e) {
-  console.error('[judge] cannot read judge-problems.json:', e.message);
+  console.error('[judge] cannot read judge-data:', e.message);
 }
 
 function hasGcc() {
@@ -315,7 +323,7 @@ function serveFile(res, file, headOnly = false) {
 server.listen(PORT, HOST, () => {
   console.log(`电子书已启动: http://${HOST}:${PORT}`);
   console.log(`判题服务: ${GCC_OK ? 'gcc 可用' : '未找到 gcc（判题不可用）'}`);
-  if (!judgeData) console.log('警告: judge-problems.json 不可用，判题不可用');
+  if (!judgeData) console.log('警告: judge-data 不可用，判题不可用');
 });
 
 process.on('SIGINT', () => {

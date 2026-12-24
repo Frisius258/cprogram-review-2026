@@ -1476,7 +1476,7 @@
   let staticWorkerReady = null;
   let staticJudgeLoaded = false;
   let staticWorkerSeq = 0;
-  let staticProblemDataPromise = null;
+  const staticProblemDataPromises = new Map();
 
   function currentMachineProblem() {
     const route = routeState();
@@ -1649,17 +1649,21 @@
     }));
   }
 
-  function loadStaticProblemData() {
-    if (!staticProblemDataPromise) {
-      staticProblemDataPromise = fetch(new URL('judge-problems.json', location.href)).then((r) => {
+  function loadStaticProblemData(problemId) {
+    const key = String(problemId || '');
+    if (!key) return Promise.reject(new Error('缺少题目编号，无法加载判题测试数据'));
+    if (!staticProblemDataPromises.has(key)) {
+      const promise = fetch(new URL(`judge-data/${encodeURIComponent(key)}.json.gz`, location.href)).then(async (r) => {
         if (!r.ok) throw new Error('判题测试数据加载失败（HTTP ' + r.status + '）');
-        return r.json();
+        if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压判题测试数据');
+        return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
       }).catch((e) => {
-        staticProblemDataPromise = null;
+        staticProblemDataPromises.delete(key);
         throw e;
       });
+      staticProblemDataPromises.set(key, promise);
     }
-    return staticProblemDataPromise;
+    return staticProblemDataPromises.get(key);
   }
 
   function staticCString(value) {
@@ -1742,7 +1746,7 @@
   }
 
   async function runStaticJudge(p, code, mode, out) {
-    const data = await loadStaticProblemData();
+    const data = await loadStaticProblemData(p.id);
     const problem = (data.problems || []).find((x) => x.id === p.id);
     if (!problem) throw new Error('未找到静态判题测试数据');
     const tests = mode === 'sample' ? (problem.tests || []).filter((t) => t.sample) : (problem.tests || []);
