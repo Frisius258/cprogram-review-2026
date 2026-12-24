@@ -574,7 +574,7 @@
           <div class="home-cards">
             <a class="home-card" href="#/chapter/ch0"><span class="hc-icon">01</span><strong>考核范围与题型</strong><p>明确考核范围、题型结构与复习优先级，减少低优先级内容的干扰。</p><span class="hc-arrow">进入课程导论 →</span></a>
             <a class="home-card" href="#/chapter/ch6"><span class="hc-icon">02</span><strong>系统级编程</strong><p>指针、字符串、结构体链表与文件操作是历年试卷的主要组成部分。</p><span class="hc-arrow">进入第 06 章 →</span></a>
-            <a class="home-card" href="#/written"><span class="hc-icon">03</span><strong>模拟测试</strong><p>共 ${wCount} 套笔试与 ${mCount} 套机考，均限时 120 分钟；机考可在页面内编译运行并提交判题。</p><span class="hc-arrow">打开笔试预测卷 →</span></a>
+            <a class="home-card" href="#/written"><span class="hc-icon">03</span><strong>模拟测试</strong><p>共 ${wCount} 套笔试与 ${mCount} 套机考，均限时 120 分钟；机考可在页面内编译运行并提交。</p><span class="hc-arrow">打开笔试预测卷 →</span></a>
             <a class="home-card" href="#/cards"><span class="hc-icon">04</span><strong>闪卡复习</strong><p>考前回顾核心概念，包括指针与数组、static、文件模式及链表操作。</p><span class="hc-arrow">打开闪卡 →</span></a>
             <a class="home-card" href="#/wrong"><span class="hc-icon">05</span><strong>错题回顾</strong><p>汇总章节自测与笔试预测卷中的错题。</p><span class="hc-arrow">打开错题本 →</span></a>
             <a class="home-card" href="#/machine/m1"><span class="hc-icon">06</span><strong>上机练习</strong><p>7 套完整程序题，覆盖基础语法、数组、字符串、贪心、搜索与递推；每题 10 组测试点。</p><span class="hc-arrow">打开机考预测卷 →</span></a>
@@ -2010,7 +2010,7 @@
             <div class="prose problem-desc">${blocks}</div>
             <div class="samples-title" style="margin-top:16px;font-weight:700;font-size:.86rem;color:var(--ink)">测试样例</div>
             ${samples}
-            <div class="samples-note">提交判题共 ${p.testCount || 10} 组测试点；以上为 ${sampleItems.length} 组代表样例。</div>
+            <div class="samples-note">提交后共 ${p.testCount || 10} 组测试点；以上为 ${sampleItems.length} 组代表样例。</div>
             <div class="editor-card">
               <div class="editor-bar"><span class="lang-label">C11</span><span>main.c</span><span class="editor-hint">Tab 缩进 · Ctrl+Enter 运行样例</span></div>
               <div class="editor-wrap">
@@ -2023,7 +2023,7 @@
             </div>
             <div class="judge-actions">
               <button class="btn small teal" type="button" id="runSampleBtn" data-judge="sample">运行样例</button>
-              <button class="btn small primary" type="button" id="submitCodeBtn" data-judge="submit">提交判题</button>
+              <button class="btn small primary" type="button" id="submitCodeBtn" data-judge="submit">提交</button>
               <button class="btn small ghost" type="button" data-toggle-solution>查看参考代码</button>
               <button class="btn small ghost" type="button" data-reset-code>重置代码</button>
               ${judgeServiceHtml()}
@@ -2129,7 +2129,7 @@
     saveState();
     if (out) {
       const loadingStatic = judgeMode === 'static' && !staticJudgeLoaded;
-      const initialStatus = loadingStatic ? '正在加载静态判题器…' : (mode === 'sample' ? '正在运行样例…' : '正在提交判题…');
+      const initialStatus = loadingStatic ? '正在加载静态判题器…' : (mode === 'sample' ? '正在运行样例…' : '正在提交…');
       out.classList.add('show');
       out.innerHTML = `<div class="judge-summary"><strong>${initialStatus}</strong>${loadingStatic ? '<span class="chip">首次加载，可能需要 10–30 秒</span>' : (judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : '')}</div>`;
     }
