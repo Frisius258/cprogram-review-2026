@@ -1580,7 +1580,7 @@
           updateJudgeStatus('正在加载静态判题器 ' + pct + '%', '');
           const out = document.getElementById('judgeOutput');
           if (out && out.classList.contains('show')) {
-            out.innerHTML = `<div class="judge-summary"><strong>正在加载静态判题器 ${pct}%</strong><span class="chip">首次加载，可能需要 10–30 秒</span></div>`;
+            out.innerHTML = `<div class="judge-summary"><strong>正在加载静态判题器 ${pct}%</strong><span class="chip">首次加载，可能需要 20–60 秒</span></div>`;
           }
           return;
         }
@@ -2038,7 +2038,7 @@
               ${codeBlock('参考代码', p.referenceCode || '')}
               ${machineExtraSolutions(p.id).map((item, i) => `${item.note ? `<div class="callout tip"><div class="callout-title">${esc(item.noteTitle || '另一种思路')}</div><p>${inline(item.note)}</p></div>` : ''}${codeBlock(item.label || `参考代码 ${i + 2}`, item.code || '')}`).join('')}
             </div>
-            <p class="problem-footnote">首次使用静态判题器可能需要等待 10–30 秒。</p>
+            <p class="problem-footnote">首次使用静态判题器可能需要等待 20–60 秒。</p>
           </div>
         </div>
       </div>
@@ -2135,7 +2135,7 @@
       const loadingStatic = judgeMode === 'static' && !staticJudgeLoaded;
       const initialStatus = loadingStatic ? '正在加载静态判题器…' : (mode === 'sample' ? '正在运行样例…' : '正在提交…');
       out.classList.add('show');
-      out.innerHTML = `<div class="judge-summary"><strong>${initialStatus}</strong>${loadingStatic ? '<span class="chip">首次加载，可能需要 10–30 秒</span>' : (judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : '')}</div>`;
+      out.innerHTML = `<div class="judge-summary"><strong>${initialStatus}</strong>${loadingStatic ? '<span class="chip">首次加载，可能需要 20–60 秒</span>' : (judgeMode === 'static' ? '<span class="chip">浏览器内判题</span>' : '')}</div>`;
     }
     judgeBusy = true;
     const btns = [document.getElementById('runSampleBtn'), document.getElementById('submitCodeBtn')];
