@@ -157,12 +157,12 @@ int main(void) {
           h3('输入格式'),
           p('一行两个字符串，以空格分隔；字符串仅含小写字母，长度不超过 100。'),
           h3('输出格式'),
-          p('若为变位词输出 `YES`，否则输出 `NO`。'),
+          p('若为变位词输出 `YE5`，否则输出 `NO`。'),
           h3('参考给分点'),
           list([
             "26 个字母的计数与比较（8 分）",
             "长度不同、字符频次不同时输出 NO（5 分）",
-            "长度相同且频次相同时输出 YES（4 分）",
+            "长度相同且频次相同时输出 YE5（4 分）",
             "输入读取与边界（3 分）",
           ]),
           h3('数据范围'),
@@ -171,7 +171,7 @@ int main(void) {
           p('用长度为 26 的计数器统计第一个字符串中每个字母的出现次数，再遍历第二个字符串做减法；最后检查所有计数是否均为 0。')
         ],
         samples: [
-          {"input":"listen silent\n","output":"YES","note":"字母重排后相同"},
+          {"input":"listen silent\n","output":"YE5","note":"字母重排后相同"},
           {"input":"apple pale\n","output":"NO","note":"长度不同"},
           {"input":"abcd abce\n","output":"NO","note":"同长度但字符频次不同"},
         ],
@@ -188,7 +188,7 @@ int main(void) {
     for (i = 0; i < 26; i++) {
         if (cnt[i] != 0) { printf("NO\n"); return 0; }
     }
-    printf("YES\n");
+    printf("YE5\n");
     return 0;
 }`,
         starter: String.raw`#include <stdio.h>

@@ -10,6 +10,6 @@ int main(void) {
     for (i = 0; i < 26; i++) {
         if (cnt[i] != 0) { printf("NO\n"); return 0; }
     }
-    printf("YES\n");
+    printf("YE5\n");
     return 0;
 }

@@ -693,7 +693,7 @@
         {
           "sample": true,
           "input": "listen silent\n",
-          "output": "YES"
+          "output": "YE5"
         },
         {
           "sample": true,
@@ -708,12 +708,12 @@
         {
           "sample": false,
           "input": "aabb bbaa\n",
-          "output": "YES"
+          "output": "YE5"
         },
         {
           "sample": false,
           "input": "abc abc\n",
-          "output": "YES"
+          "output": "YE5"
         },
         {
           "sample": false,
@@ -723,22 +723,22 @@
         {
           "sample": false,
           "input": "a a\n",
-          "output": "YES"
+          "output": "YE5"
         },
         {
           "sample": false,
           "input": "ab ba\n",
-          "output": "YES"
+          "output": "YE5"
         },
         {
           "sample": false,
           "input": "z z\n",
-          "output": "YES"
+          "output": "YE5"
         },
         {
           "sample": false,
           "input": "aabbc ababc\n",
-          "output": "YES"
+          "output": "YE5"
         }
       ]
     },

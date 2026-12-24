@@ -275,6 +275,15 @@
       const b = list[idx];
       if (!b) continue;
       const type = b.type;
+      if (ctx.hintDetails && type === 'h3' && b.text === '参考给分点') {
+        let next = idx + 1;
+        while (next < list.length && !(list[next] && list[next].type === 'h3')) next++;
+        const body = renderBlocks(list.slice(idx + 1, next), { ...ctx, hintDetails: false });
+        html += `<details class="rubric-details"><summary>参考给分点</summary>${body.html}</details>`;
+        headings.push(...body.headings);
+        idx = next - 1;
+        continue;
+      }
       if (ctx.hintDetails && type === 'h3' && b.text === '提示') {
         const rest = renderBlocks(list.slice(idx + 1), { ...ctx, hintDetails: false });
         html += `<details class="hint-details"><summary>提示</summary>${rest.html}</details>`;
@@ -1967,7 +1976,7 @@
           <div class="problem-detail">
             <div class="problem-head">
               <div><span class="chip teal">${esc(p.num)} · ${p.score} 分</span> <span class="chip">${esc(p.difficulty)}</span></div>
-              <span class="chip-row">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</span>
+              <details class="tag-details"><summary>算法标签</summary><span class="chip-row">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</span></details>
             </div>
             <h2 class="problem-title" style="margin-top:10px">${esc(p.title)}</h2>
             <div class="prose problem-desc">${blocks}</div>
