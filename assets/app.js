@@ -371,6 +371,12 @@
     if (el) el.style.width = pct + '%';
   }
 
+  const TOC_ICONS = {
+    cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="12" height="15" rx="2"/><path d="M4.5 7.5v9A1.5 1.5 0 0 0 6 18h9.5"/><path d="M10 8.5h6M10 11.5h4"/></svg>',
+    wrong: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17"/><path d="M12.5 9.5l3.6 3.6M16.1 9.5l-3.6 3.6"/></svg>',
+    resources: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h3.8l2 2H18a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/><path d="M8 12h8M8 15h5"/></svg>'
+  };
+
   function buildTOC() {
     if (!toc) return;
     const groups = [];
@@ -404,15 +410,18 @@
     groups.push({
       title: '学习工具',
       items: [
-        { href: '#/cards', num: '卡', title: '复习闪卡', id: 'cards' },
-        { href: '#/wrong', num: '错', title: '错题本', id: 'wrong' },
-        { href: '#/resources', num: '资', title: '资料链接', id: 'resources' }
+        { href: '#/cards', title: '复习闪卡', id: 'cards' },
+        { href: '#/wrong', title: '错题本', id: 'wrong' },
+        { href: '#/resources', title: '资料链接', id: 'resources' }
       ]
     });
     toc.innerHTML = groups.map((g) => {
       const items = g.items.map((it) => {
         const read = it.id && state.read[it.id] ? '<span class="toc-check">✓</span>' : '';
-        return `<a class="toc-link${it.exam ? ' exam-link' : ''}" href="${it.href}" data-toc="${it.id || ''}" title="${esc(it.title)}"><span class="toc-num">${esc(it.num || '')}</span><span class="toc-title">${esc(it.title)}</span>${read}</a>`;
+        const num = TOC_ICONS[it.id]
+          ? `<span class="toc-num toc-icon">${TOC_ICONS[it.id]}</span>`
+          : `<span class="toc-num">${esc(it.num || '')}</span>`;
+        return `<a class="toc-link${it.exam ? ' exam-link' : ''}" href="${it.href}" data-toc="${it.id || ''}" title="${esc(it.title)}">${num}<span class="toc-title">${esc(it.title)}</span>${read}</a>`;
       }).join('');
       return `<div class="toc-group"><div class="toc-group-title">${esc(g.title)}</div>${items}</div>`;
     }).join('');
@@ -532,7 +541,7 @@
               <div class="cover-badge">依据公开资料与历年试题分析编制 · 非官方命题</div>
               <div class="eyebrow">计算机程序设计 · C 语言 · 2026 Fall</div>
               <h1 class="cover-title">课程复习<br>与模拟训练</h1>
-              <p class="cover-sub">全书共 11 章，含 ${qTotal} 道章节自测、${cTotal} 张复习闪卡，以及 ${wCount} 套笔试预测卷与 ${mCount} 套机考预测卷。阅读、自测、练习与模拟均可在本页面完成。</p>
+              <p class="cover-sub">全书共 11 章，含 ${qTotal} 道章节自测、${cTotal} 张复习闪卡，以及 ${wCount} 套笔试预测卷与 ${mCount} 套机考预测卷。推荐先做与当前考核风格更接近的机考 D/E/F 卷；阅读、自测、练习与模拟均可在本页面完成。</p>
               <div class="cover-actions">
                 <a class="btn primary" href="#/chapter/ch0">开始阅读</a>
                 <a class="btn teal" href="#/written">笔试预测卷</a>
@@ -561,7 +570,7 @@
         </a></section>` : ''}
 
         <section class="home-section">
-          <div class="home-section-head"><h2>使用说明</h2><p>建议依次进行阅读、自测、练习与模拟</p></div>
+          <div class="home-section-head"><h2>使用说明</h2><p>建议先做机考 D/E/F，再按阅读、自测与整套模拟推进</p></div>
           <div class="home-cards">
             <a class="home-card" href="#/chapter/ch0"><span class="hc-icon">01</span><strong>考核范围与题型</strong><p>明确考核范围、题型结构与复习优先级，减少低优先级内容的干扰。</p><span class="hc-arrow">进入课程导论 →</span></a>
             <a class="home-card" href="#/chapter/ch6"><span class="hc-icon">02</span><strong>系统级编程</strong><p>指针、字符串、结构体链表与文件操作是历年试卷的主要组成部分。</p><span class="hc-arrow">进入第 06 章 →</span></a>
@@ -578,6 +587,7 @@
             <p><strong>自 2022 年起：</strong>考核更侧重基本概念理解、程序阅读、模块（算法）设计与编码，纯语法记忆比例下降。</p>
             <p style="margin-top:8px"><strong>题型范围：</strong>单选、多选、读程序写结果、程序填空、画流程图；题量与分值以当年说明为准。</p>
             <p style="margin-top:8px"><strong>复习顺序：</strong>指针/数组/字符串 → 函数与 static → 链表/文件 → 排序/查找/读程序。</p>
+            <p style="margin-top:8px"><strong>机考优先：</strong>D/E/F 卷与当前考核风格更接近，建议先做；随后再做 A/B/C/G。</p>
           </div>
           <div class="tip-block">
             <h3>七日复习安排</h3>
@@ -1392,11 +1402,9 @@
     const s = W().submitted ? writtenScoreInfo() : null;
     const sections = (set && set.sections) || [];
     const structure = sections.map((sec) => `<li><button type="button" class="rail-jump" data-scroll="${esc(sec.id)}">${esc(sec.title)} · ${sec.marks} 分</button></li>`).join('');
-    const others = writtenSets().filter((x) => !set || x.id !== set.id).map((x) => `<a class="rail-btn" href="${writtenRouteFor(x.id)}">${esc(x.label || '试卷')}</a>`).join('');
     rail.innerHTML = `
       <div class="rail-card"><h3>本卷结构</h3><ul class="rail-list">${structure}</ul></div>
       ${s ? `<div class="rail-card"><h3>当前得分</h3><div class="rail-quote"><strong style="font-size:1.6rem;color:var(--ink)">${s.total.toFixed(1)}</strong> / ${set ? set.total : 100}<br><span style="font-size:.72rem">自动 ${s.auto.toFixed(1)} + 自评 ${s.self.toFixed(1)}</span></div></div>` : ''}
-      ${others ? `<div class="rail-card"><h3>切换试卷</h3><div class="rail-actions">${others}</div></div>` : ''}
       <div class="rail-card"><h3>操作</h3><div class="rail-actions"><a class="rail-btn" href="#/machine/m1">机考预测</a><a class="rail-btn" href="#/wrong">错题本</a><a class="rail-btn" href="#/cards">复习闪卡</a><button class="rail-btn" type="button" onclick="window.print()">打印本卷</button></div></div>`;
   }
 
@@ -1719,6 +1727,10 @@
     return { mainOutput, files };
   }
 
+  function looksLikeMemoryError(value) {
+    return /out of memory|cannot enlarge memory|maximum memory|memory grow|allocation failed|bad_alloc|cannot allocate memory/i.test(String(value || ''));
+  }
+
   function normalizeStaticOutput(value) {
     return String(value ?? '')
       .replace(/\r\n/g, '\n')
@@ -1757,7 +1769,22 @@
             actual: '',
             input: t.input || ''
           });
-          return { ok: true, compileError: false, passed, total: tests.length, verdicts, static: true };
+          continue;
+        }
+        if (looksLikeMemoryError(e && e.message || e)) {
+          verdicts.push({
+            index: i,
+            sample: !!t.sample,
+            pass: false,
+            exitCode: null,
+            timeMs: 1000,
+            mle: true,
+            expected: t.output,
+            actual: '',
+            input: t.input || ''
+          });
+          try { terminateStaticJudge(e); } catch (err) { /* ignore */ }
+          continue;
         }
         throw e;
       }
@@ -1797,6 +1824,7 @@
         exitCode: r.exitCode,
         timeMs: Math.round((r.compileMs || 0) + (r.runMs || 0))
       };
+      if (!pass && r.exitCode !== 0 && looksLikeMemoryError(r.stderr || '')) verdict.mle = true;
       if (!pass || t.sample) {
         verdict.expected = t.output;
         verdict.actual = parsed.mainOutput;
@@ -2019,12 +2047,21 @@
     saveState();
   }
 
+  function verdictType(v) {
+    if (v.pass) return 'AC';
+    if (v.mle) return 'MLE';
+    if (v.timedOut) return 'TLE';
+    if (v.exitCode !== 0 && v.exitCode !== null) return 'RE';
+    return 'WA';
+  }
+
   function verdictHtml(v) {
     const label = v.sample ? `样例 ${v.index + 1}` : `测试点 ${v.index + 1}`;
-    const status = v.timedOut ? 'TLE' : (v.pass ? '通过' : '未通过');
+    const kind = verdictType(v);
     let detail = '';
-    if (v.timedOut) detail += '<div><strong>运行超时</strong>，请检查循环或输入是否读到结束。</div>';
-    if (v.exitCode !== 0 && !v.timedOut) detail += `<div>程序退出码：${v.exitCode}${v.stderr ? '（stderr 有输出）' : ''}</div>`;
+    if (kind === 'TLE') detail += '<div><strong>运行超时</strong>，请检查循环或输入是否读到结束。</div>';
+    if (kind === 'MLE') detail += '<div><strong>内存超限</strong>，请检查数组和动态分配的大小。</div>';
+    if (kind === 'RE') detail += `<div>程序退出码：${v.exitCode}${v.stderr ? '（stderr 有输出）' : ''}</div>`;
     if (!v.pass && v.expected !== undefined) {
       detail += `<pre>期望输出：\n${esc(v.expected)}\n实际输出：\n${esc(v.actual || '')}</pre>`;
       if (v.input) detail += `<pre>输入：\n${esc(v.input)}</pre>`;
@@ -2038,7 +2075,7 @@
         else if (v.sample) detail += `<div>文件 ${esc(name)} 检查通过</div>`;
       }
     }
-    return `<div class="verdict ${v.pass ? 'pass' : 'fail'}"><span class="v-mark">${v.pass ? '✓' : '✗'}</span><div><strong>${label} · ${status}</strong> <span style="color:var(--muted)">${v.timeMs} ms</span>${detail}</div></div>`;
+    return `<div class="verdict ${v.pass ? 'pass' : 'fail'} v-${kind.toLowerCase()}"><span class="v-badge ${kind.toLowerCase()}">${kind}</span><div><strong>${label}</strong> <span style="color:var(--muted)">${v.timeMs} ms</span>${detail}</div></div>`;
   }
 
   function showJudgeResult(j, mode) {
@@ -2050,7 +2087,7 @@
       return;
     }
     if (j.compileError) {
-      out.innerHTML = `<div class="judge-summary"><strong>编译错误</strong>${j.static ? '<span class="chip">浏览器内判题</span>' : ''}</div><div class="compile-error">${esc(j.compileOutput || '')}</div>`;
+      out.innerHTML = `<div class="judge-summary"><strong>编译错误</strong><span class="v-badge ce">CE</span>${j.static ? '<span class="chip">浏览器内判题</span>' : ''}</div><div class="compile-error">${esc(j.compileOutput || '')}</div>`;
       return;
     }
     if (!j.ok && j.error) {

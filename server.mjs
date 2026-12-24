@@ -162,9 +162,7 @@ function judge(problemId, code, mode) {
   const verdicts = [];
   let passed = 0;
 
-  let stopAfterTimeout = false;
   tests.forEach((test, idx) => {
-    if (stopAfterTimeout) return;
     const testDir = path.join(work, `t${idx}`);
     fs.mkdirSync(testDir, { recursive: true });
     for (const [name, content] of Object.entries(test.files || {})) {
@@ -213,6 +211,7 @@ function judge(problemId, code, mode) {
       timeMs: Math.round(timeMs * 10) / 10,
       timedOut: run.errorCode === 'ETIMEDOUT'
     };
+    if (!pass && /out of memory|cannot enlarge memory|maximum memory|memory grow|allocation failed|bad_alloc|cannot allocate memory/i.test(stderr)) verdict.mle = true;
     if (test.sample || !pass) {
       verdict.input = test.input || '';
       verdict.expected = test.output;
@@ -232,7 +231,6 @@ function judge(problemId, code, mode) {
       }
     }
     verdicts.push(verdict);
-    if (verdict.timedOut) stopAfterTimeout = true;
   });
 
   try { fs.rmSync(work, { recursive: true, force: true }); } catch { /* sandbox may deny delete */ }
