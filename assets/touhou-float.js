@@ -20,7 +20,7 @@
   const STORAGE_KEY = "cprogram-touhou-float-v1";
   const MARGIN = 14;
   const TOP_GAP = 12;
-  const NAME_FLASH_MS = 1500;
+  const NAME_FLASH_MS = 900;
 
   const state = { index: 0, x: 1, y: 1 };
   let host = null;
@@ -106,6 +106,12 @@
     }
   }
 
+  function clearNameFlash() {
+    if (!wrap) return;
+    wrap.classList.remove("show-name");
+    window.clearTimeout(nameTimer);
+  }
+
   function flashName() {
     wrap.classList.add("show-name");
     window.clearTimeout(nameTimer);
@@ -179,8 +185,7 @@
       top: rect.top,
       moved: false,
     };
-    wrap.classList.remove("show-name");
-    window.clearTimeout(nameTimer);
+    clearNameFlash();
     try {
       wrap.setPointerCapture(event.pointerId);
     } catch (error) {
@@ -229,6 +234,9 @@
     wrap.addEventListener("pointermove", onPointerMove);
     wrap.addEventListener("pointerup", onPointerUp);
     wrap.addEventListener("pointercancel", onPointerCancel);
+    wrap.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse") clearNameFlash();
+    });
     wrap.addEventListener("dragstart", (event) => event.preventDefault());
     wrap.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
