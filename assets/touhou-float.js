@@ -21,8 +21,11 @@
   const MARGIN = 14;
   const TOP_GAP = 12;
   const NAME_FLASH_MS = 900;
+  const IMAGE_LOADING_DELAY_MS = 120;
 
   const state = { index: 0, x: 1, y: 1 };
+  const preloadedImages = new Map();
+  let preloadStarted = false;
   let host = null;
   let shadow = null;
   let wrap = null;
@@ -31,12 +34,29 @@
   let labelText = null;
   let drag = null;
   let nameTimer = 0;
+  let loadingTimer = 0;
+  let imageRequest = 0;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 
   function characterUrl(character) {
     return new URL(`assets/touhou/${character.id}.png`, document.baseURI).href;
+  }
+
+  function preloadCharacterImage(character) {
+    if (preloadedImages.has(character.id)) return;
+    const image = new Image();
+    image.decoding = "async";
+    if ("fetchPriority" in image) image.fetchPriority = "low";
+    image.src = characterUrl(character);
+    preloadedImages.set(character.id, image);
+  }
+
+  function preloadCharacters(currentId) {
+    for (const character of CHARACTERS) {
+      if (character.id !== currentId) preloadCharacterImage(character);
+    }
   }
 
   function loadState() {
@@ -83,15 +103,52 @@
     return Math.min(base, max);
   }
 
+  function showCharacterImage(character, animate) {
+    const requestId = ++imageRequest;
+    let done = false;
+    window.clearTimeout(loadingTimer);
+    wrap.classList.remove("loading");
+    wrap.setAttribute("aria-busy", "true");
+    art.classList.remove("pop");
+    art.alt = "";
+
+    const finish = (loaded) => {
+      if (done || requestId !== imageRequest) return;
+      done = true;
+      window.clearTimeout(loadingTimer);
+      wrap.classList.remove("loading");
+      wrap.removeAttribute("aria-busy");
+      if (!loaded) {
+        art.alt = "图片加载失败";
+        return;
+      }
+      art.alt = `${character.name}的Q版小人像`;
+      if (!preloadStarted) {
+        preloadStarted = true;
+        preloadCharacters(character.id);
+      }
+      if (animate) {
+        void art.offsetWidth;
+        art.classList.add("pop");
+      }
+    };
+
+    loadingTimer = window.setTimeout(() => {
+      if (requestId === imageRequest) wrap.classList.add("loading");
+    }, IMAGE_LOADING_DELAY_MS);
+
+    art.onload = () => finish(true);
+    art.onerror = () => finish(false);
+    art.src = characterUrl(character);
+    if (art.complete) finish(art.naturalWidth > 0);
+  }
+
   function setCharacter(index, animate) {
     if (!CHARACTERS.length || !art || !wrap) return;
     const next = ((index % CHARACTERS.length) + CHARACTERS.length) % CHARACTERS.length;
     const character = CHARACTERS[next];
     state.index = next;
 
-    art.classList.remove("pop");
-    art.src = characterUrl(character);
-    art.alt = `${character.name}的Q版小人像`;
     if (labelText) labelText.textContent = character.name;
     else if (label) label.textContent = character.name;
     host.dataset.character = character.id;
@@ -100,10 +157,7 @@
       `东方Project悬浮小人：${character.name}。点击切换角色，可拖动，悬停显示名称。`
     );
 
-    if (animate) {
-      void art.offsetWidth;
-      art.classList.add("pop");
-    }
+    showCharacterImage(character, animate);
   }
 
   function clearNameFlash() {
@@ -299,9 +353,11 @@
           pointer-events: none;
           user-select: none;
           -webkit-user-drag: none;
-          transition: transform .18s ease;
+          opacity: 1;
+          transition: opacity .18s ease, transform .18s ease;
         }
         .wrap:hover .art { transform: translateY(-2px); }
+        .wrap.loading .art { opacity: .35; transform: scale(.94); }
         .wrap.dragging .art { transform: none; }
         .art.pop { animation: touhou-pop .34s cubic-bezier(.2,.8,.3,1.2); }
         @keyframes touhou-pop {
@@ -309,6 +365,30 @@
           65% { transform: scale(1.06) translateY(-1px); opacity: 1; }
           100% { transform: scale(1) translateY(0); opacity: 1; }
         }
+        .loader {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 34px;
+          height: 34px;
+          margin: -17px 0 0 -17px;
+          border: 3px solid rgba(255, 246, 225, .38);
+          border-top-color: #ffd88f;
+          border-radius: 50%;
+          background: rgba(48, 28, 59, .42);
+          box-shadow: 0 4px 14px rgba(38, 16, 34, .28);
+          opacity: 0;
+          pointer-events: none;
+          z-index: 2;
+          transition: opacity .16s ease;
+          animation: touhou-spin .8s linear infinite;
+          animation-play-state: paused;
+        }
+        .wrap.loading .loader {
+          opacity: 1;
+          animation-play-state: running;
+        }
+        @keyframes touhou-spin { to { transform: rotate(360deg); } }
         .name {
           position: absolute;
           left: 50%;
@@ -395,15 +475,17 @@
         }
         .wrap.dragging .name { opacity: 0; }
         @media (prefers-reduced-motion: reduce) {
-          .art, .name { transition: none; }
+          .art, .name, .loader { transition: none; }
           .art.pop { animation: none; }
+          .wrap.loading .loader { animation: none; }
         }
         @media print {
           :host { display: none !important; }
         }
       </style>
       <div class="wrap" tabindex="0" role="button" aria-label="东方Project悬浮小人，点击切换角色">
-        <img class="art" alt="" draggable="false" decoding="async">
+        <img class="art" alt="" draggable="false" decoding="async" fetchpriority="high">
+        <span class="loader" aria-hidden="true"></span>
         <span class="name" aria-hidden="true">
           <span class="nameText"></span>
         </span>
@@ -414,10 +496,6 @@
     art = shadow.querySelector(".art");
     label = shadow.querySelector(".name");
     labelText = shadow.querySelector(".nameText");
-
-    art.addEventListener("error", () => {
-      art.alt = "图片加载失败";
-    });
 
     bindWidgetEvents();
     document.documentElement.appendChild(host);
