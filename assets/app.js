@@ -1493,7 +1493,7 @@
 
   function renderRailMachine(p, set) {
     rail.innerHTML = `
-      <div class="rail-card"><h3>本题信息</h3><ul class="rail-list"><li>${esc(set.label || '机考卷')} · ${esc(p.num)} ${esc(p.title)}</li><li>${p.score} 分 · ${esc(p.difficulty)}</li><li>${p.testCount || 0} 组测试点（其中 ${(p.samples || []).length} 组样例）</li></ul></div>
+      <div class="rail-card"><h3>本题信息</h3><ul class="rail-list"><li>${esc(set.label || '机考卷')} · ${esc(p.num)} ${esc(p.title)}</li><li>${p.score} 分 · <span class="hover-pop"><button class="hover-trigger inline-trigger" type="button" aria-describedby="rail-diff-${esc(p.id)}">难度</button><span class="hover-panel diff-panel" id="rail-diff-${esc(p.id)}" role="tooltip">${esc(p.difficulty)}</span></span></li><li>${p.testCount || 0} 组测试点（其中 ${(p.samples || []).length} 组样例）</li></ul></div>
       <div class="rail-card"><h3>操作</h3><div class="rail-actions"><button class="rail-btn" type="button" data-toggle-solution>参考代码</button><button class="rail-btn" type="button" data-reset-code>重置代码</button><a class="rail-btn" href="#/written">笔试预测</a><a class="rail-btn" href="#/wrong">错题本</a></div></div>`;
   }
 
@@ -2016,8 +2016,8 @@
           <div class="problem-nav">${tabs}</div>
           <div class="problem-detail">
             <div class="problem-head">
-              <div><span class="chip teal">${esc(p.num)} · ${p.score} 分</span> <span class="chip">${esc(p.difficulty)}</span></div>
-              <details class="tag-details"><summary>算法标签</summary><span class="chip-row">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</span></details>
+              <div><span class="chip teal">${esc(p.num)} · ${p.score} 分</span> <span class="hover-pop"><button class="chip hover-trigger" type="button" aria-describedby="head-diff-${esc(p.id)}">难度</button><span class="hover-panel diff-panel" id="head-diff-${esc(p.id)}" role="tooltip">${esc(p.difficulty)}</span></span></div>
+              <span class="hover-pop"><button class="chip hover-trigger" type="button" aria-describedby="head-tags-${esc(p.id)}">算法标签</button><span class="hover-panel tag-panel" id="head-tags-${esc(p.id)}" role="tooltip"><span class="chip-row">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</span></span></span>
             </div>
             <h2 class="problem-title" style="margin-top:10px">${esc(p.title)}</h2>
             <div class="prose problem-desc">${blocks}</div>

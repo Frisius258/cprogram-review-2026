@@ -332,11 +332,20 @@ kbd {
 .chip.gold { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
 .chip.blue { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
 .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
-.tag-details > summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-2); color: var(--muted); font-size: .74rem; cursor: pointer; list-style: none; }
-.tag-details > summary::-webkit-details-marker { display: none; }
-.tag-details > summary::before { content: "▸"; color: var(--accent); font-weight: 800; }
-.tag-details[open] > summary::before { content: "▾"; }
-.tag-details > .chip-row { margin-top: 8px; justify-content: flex-end; max-width: 360px; }
+.hover-pop { position: relative; display: inline-flex; align-items: center; }
+.hover-trigger { appearance: none; font-family: inherit; cursor: pointer; }
+.hover-trigger.chip:hover { color: var(--ink); border-color: var(--muted); }
+.hover-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hover-trigger.inline-trigger { padding: 0 2px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: inherit; line-height: inherit; text-decoration: underline dotted; text-underline-offset: 2px; }
+.hover-trigger.inline-trigger:hover { color: var(--ink); }
+.hover-panel { position: absolute; right: calc(100% + 8px); top: 50%; z-index: 30; display: flex; align-items: center; gap: 6px; width: max-content; max-width: min(360px, calc(100vw - 32px)); padding: 4px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 26px rgba(0, 0, 0, .18); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-50%) translateX(4px); transition: opacity .16s ease, visibility .16s ease, transform .16s ease; }
+.hover-panel .chip-row { margin: 0; flex-wrap: nowrap; }
+.hover-panel.diff-panel { padding: 4px 10px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.hover-pop:hover > .hover-panel,
+.hover-trigger:focus-visible + .hover-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%) translateX(0); }
+@media (hover: none) {
+  .hover-pop:focus-within > .hover-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%) translateX(0); }
+}
 .callout {
   margin: 22px 0;
   padding: 15px 17px 14px 18px;
