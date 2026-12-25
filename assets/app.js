@@ -1834,7 +1834,9 @@
         sample: !!t.sample,
         pass,
         exitCode: r.exitCode,
-        timeMs: Math.round((r.compileMs || 0) + (r.runMs || 0)),
+        // 展示与实际限时都只计运行时间，编译耗时不计入 1000ms。
+        timeMs: Math.round(r.runMs || 0),
+        compileMs: Math.round(r.compileMs || 0),
         timedOut: overTime
       };
       if (!pass && r.exitCode !== 0 && looksLikeMemoryError(r.stderr || '')) verdict.mle = true;
