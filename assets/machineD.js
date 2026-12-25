@@ -307,7 +307,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "在一个 N×N 的点阵上（每行、每列各有 N 个点），取其中 4 个点恰好组成一个正方形的 4 个顶点，一共有多少种不同的取法？请输出答案对 1,000,000,007 取模的结果。"
+          "text": "在一个 N×M 的点阵上（每行有 M 个点，每列有 N 个点），取其中 4 个点恰好组成一个正方形的 4 个顶点，一共有多少种不同的取法？请输出答案对 1,000,000,007 取模的结果。"
         },
         {
           "type": "h3",
@@ -315,7 +315,7 @@
         },
         {
           "type": "p",
-          "text": "一个整数 N。"
+          "text": "两个整数 N、M，分别表示点阵的行数和列数。"
         },
         {
           "type": "h3",
@@ -333,7 +333,7 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "推导或使用正确的计数公式（8 分）",
+            "推导或使用 N×M 点阵的计数公式（8 分）",
             "用循环计算并按模运算（6 分）",
             "正确处理大范围与边界（6 分）"
           ]
@@ -346,7 +346,7 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "2 ≤ N ≤ 1,000,000",
+            "2 ≤ N, M ≤ 1,000,000",
             "时间限制 1000ms"
           ]
         },
@@ -356,28 +356,28 @@
         },
         {
           "type": "p",
-          "text": "总数为 $∑_{k=1}^{N-1} k(N-k)^2$；在循环中边乘边取模，避免溢出。"
+          "text": "总数为 $\\sum_{k=1}^{\\min(N,M)-1} k(N-k)(M-k)$；在循环中边乘边取模，避免溢出。"
         }
       ],
       "samples": [
         {
-          "input": "2\n",
-          "output": "1",
-          "note": "2×2 点阵"
+          "input": "2 3\n",
+          "output": "2",
+          "note": "2×3 点阵"
         },
         {
-          "input": "3\n",
+          "input": "3 3\n",
           "output": "6",
           "note": "3×3 点阵"
         },
         {
-          "input": "4\n",
-          "output": "20",
-          "note": "4×4 点阵"
+          "input": "3 4\n",
+          "output": "10",
+          "note": "3×4 点阵"
         }
       ],
-      "reference": "所有正方形可按其对点阵的跨度分类，总数为 sum_{k=1}^{N-1} k*(N-k)^2。用 long long 循环计算，每一步都对 1,000,000,007 取模。",
-      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    long long k, mod = 1000000007LL, ans = 0;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    for (k = 1; k < n; k++) {\n        long long a = (k % mod) * ((n - k) % mod) % mod;\n        ans = (ans + a * ((n - k) % mod)) % mod;\n    }\n    printf(\"%lld\\n\", ans);\n    return 0;\n}",
+      "reference": "所有正方形可按其在点阵中占据的跨度分类，总数为 $\\sum_{k=1}^{\\min(N,M)-1} k(N-k)(M-k)$。用 long long 循环计算，每一步都对 1,000,000,007 取模。",
+      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    long long n, m, mod = 1000000007LL, ans = 0;\n    if (scanf(\"%lld %lld\", &n, &m) != 2) return 0;\n    long long limit = n < m ? n : m;\n    for (long long k = 1; k < limit; k++) {\n        long long a = (k % mod) * ((n - k) % mod) % mod;\n        ans = (ans + a * ((m - k) % mod)) % mod;\n    }\n    printf(\"%lld\\n\", ans);\n    return 0;\n}\n",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}",
       "testCount": 10
     },
