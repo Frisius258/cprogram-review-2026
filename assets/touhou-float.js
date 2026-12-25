@@ -36,6 +36,7 @@
   let nameTimer = 0;
   let loadingTimer = 0;
   let imageRequest = 0;
+  let closeButton = null;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
@@ -154,7 +155,7 @@
     host.dataset.character = character.id;
     wrap.setAttribute(
       "aria-label",
-      `东方Project悬浮小人：${character.name}。点击切换角色，可拖动，悬停显示名称。`
+      `东方Project悬浮小人：${character.name}。点击切换角色，可拖动，悬停显示名称，右上角按钮可关闭。`
     );
 
     showCharacterImage(character, animate);
@@ -179,6 +180,29 @@
     flashName();
   }
 
+  function closeWidget() {
+    window.clearTimeout(nameTimer);
+    window.clearTimeout(loadingTimer);
+    imageRequest++;
+    if (art) {
+      art.onload = null;
+      art.onerror = null;
+    }
+    window.removeEventListener("resize", applyGeometry);
+    if (host) host.remove();
+    host = null;
+    shadow = null;
+    wrap = null;
+    art = null;
+    label = null;
+    labelText = null;
+    closeButton = null;
+    drag = null;
+    nameTimer = 0;
+    loadingTimer = 0;
+    /* 关闭只生效到刷新，不写入 localStorage。 */
+  }
+
   function applyGeometry() {
     if (!host || !wrap) return;
     const topbar = topbarHeight();
@@ -195,6 +219,8 @@
     host.style.setProperty("top", `${top}px`, "important");
     const nameSize = Math.min(24, Math.max(12, size * 0.11));
     host.style.setProperty("--touhou-name-size", `${nameSize.toFixed(2)}px`);
+    const closeSize = clamp(size * 0.16, 24, 28);
+    host.style.setProperty("--touhou-close-size", `${closeSize.toFixed(2)}px`);
     wrap.classList.toggle("tooltip-below", top < topbar + 64);
   }
 
@@ -292,6 +318,11 @@
       if (event.pointerType === "mouse") clearNameFlash();
     });
     wrap.addEventListener("dragstart", (event) => event.preventDefault());
+    closeButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closeWidget();
+    });
     wrap.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
@@ -482,6 +513,50 @@
         @media print {
           :host { display: none !important; }
         }
+        .close {
+          position: absolute;
+          top: 0;
+          right: 0;
+          z-index: 3;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: var(--touhou-close-size, 24px);
+          height: var(--touhou-close-size, 24px);
+          margin: 0;
+          padding: 0;
+          border: 1px solid rgba(255, 236, 190, .55);
+          border-radius: 50%;
+          background: rgba(48, 28, 59, .68);
+          color: #fff3dd;
+          font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+          font-size: calc(var(--touhou-close-size, 24px) * .72);
+          font-weight: 700;
+          line-height: 1;
+          cursor: pointer;
+          opacity: .72;
+          box-shadow: 0 3px 9px rgba(38, 16, 34, .28);
+          transition: opacity .16s ease, background .16s ease, transform .16s ease;
+          -webkit-appearance: none;
+          appearance: none;
+          touch-action: manipulation;
+        }
+        .close:hover,
+        .close:focus-visible {
+          opacity: 1;
+          background: rgba(178, 58, 58, .94);
+          transform: scale(1.06);
+        }
+        .close:focus-visible {
+          outline: 2px solid rgba(255, 216, 143, .9);
+          outline-offset: 2px;
+        }
+        @media (hover: none) {
+          .close { opacity: .92; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .close { transition: none; }
+        }
       </style>
       <div class="wrap" tabindex="0" role="button" aria-label="东方Project悬浮小人，点击切换角色">
         <img class="art" alt="" draggable="false" decoding="async" fetchpriority="high">
@@ -490,12 +565,14 @@
           <span class="nameText"></span>
         </span>
       </div>
+      <button class="close" type="button" data-act="close" aria-label="关闭悬浮小人，刷新后恢复" title="关闭悬浮小人（刷新后恢复）">×</button>
     `;
 
     wrap = shadow.querySelector(".wrap");
     art = shadow.querySelector(".art");
     label = shadow.querySelector(".name");
     labelText = shadow.querySelector(".nameText");
+    closeButton = shadow.querySelector(".close");
 
     bindWidgetEvents();
     document.documentElement.appendChild(host);
