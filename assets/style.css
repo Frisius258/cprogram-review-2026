@@ -686,6 +686,10 @@ kbd {
 .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
 .sample { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--paper-2); }
 .sample h4 { margin: 0; padding: 7px 11px; font-size: .69rem; letter-spacing: .08em; color: var(--muted); background: color-mix(in srgb, var(--paper-3) 62%, transparent); border-bottom: 1px solid var(--line); }
+.sample-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 7px 4px 11px; background: color-mix(in srgb, var(--paper-3) 62%, transparent); border-bottom: 1px solid var(--line); }
+.sample-head h4 { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border-bottom: 0; overflow-wrap: anywhere; }
+.sample-head .copy-btn { flex: 0 0 auto; border-color: var(--line); color: var(--muted); background: transparent; padding: 2px 8px; font-size: .62rem; white-space: nowrap; }
+.sample-head .copy-btn:hover { color: var(--ink); border-color: var(--muted); background: color-mix(in srgb, var(--paper-3) 55%, transparent); }
 .sample pre { margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: .78rem; line-height: 1.6; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
 .editor-card { margin-top: 18px; border: 1px solid #2d2d2d; border-radius: 12px; overflow: hidden; background: var(--editor-bg); box-shadow: 0 14px 34px rgba(0, 0, 0, .24); }
 .editor-bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--editor-bar); border-bottom: 1px solid var(--editor-line); color: #c8c8c8; font-size: .72rem; }

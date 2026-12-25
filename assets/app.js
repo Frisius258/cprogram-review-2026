@@ -1319,6 +1319,12 @@
     return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}${scoreText}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
   }
 
+  function sampleBlockHtml(label, content, extraClass = '') {
+    const cls = extraClass ? `sample ${extraClass}` : 'sample';
+    const safeLabel = esc(label);
+    return `<div class="${cls}"><div class="sample-head"><h4>${safeLabel}</h4><button class="sample-copy copy-btn" type="button" aria-label="复制${safeLabel}">复制</button></div><pre>${esc(content || '')}</pre></div>`;
+  }
+
   function writtenSamplesHtml(q) {
     const samples = Array.isArray(q.samples) ? q.samples : [];
     if (!samples.length) return '';
@@ -1328,10 +1334,10 @@
       ${samples.map((s, i) => `<div class="sample-case">
         <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${inline(s.note)}` : ''}</div>
         <div class="sample-grid">
-          <div class="sample"><h4>${esc(labels.input || '输入')}</h4><pre>${esc(s.input || '')}</pre></div>
-          <div class="sample"><h4>${esc(labels.output || '输出')}</h4><pre>${esc(s.output || '')}</pre></div>
+          ${sampleBlockHtml(labels.input || '输入', s.input || '')}
+          ${sampleBlockHtml(labels.output || '输出', s.output || '')}
         </div>
-        ${s.file ? `<div class="sample sample-file"><h4>文件 ${esc(s.file)}</h4><pre>${esc(s.fileOutput || '')}</pre></div>` : ''}
+        ${s.file ? sampleBlockHtml('文件 ' + s.file, s.fileOutput || '', 'sample-file') : ''}
       </div>`).join('')}
     </div>`;
   }
@@ -1987,8 +1993,8 @@
     const samples = sampleItems.map((s, i) => `<div class="sample-case">
       <div class="sample-case-title">样例 ${i + 1}${s.note ? ` · ${inline(s.note)}` : ''}</div>
       <div class="sample-grid">
-        <div class="sample"><h4>${s.file ? `文件 ${esc(s.file)}` : '输入'}</h4><pre>${esc(s.input || '')}</pre></div>
-        <div class="sample"><h4>输出</h4><pre>${esc(s.output || '')}</pre></div>
+        ${sampleBlockHtml(s.file ? '文件 ' + s.file : '输入', s.input || '')}
+        ${sampleBlockHtml('输出', s.output || '')}
       </div>
     </div>`).join('');
     const userCode = (state.machine.code && state.machine.code[p.id]) || p.starter || '';
@@ -2229,7 +2235,7 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
         done();
-      } catch (e) { toast('复制失败，请手动选择代码'); }
+      } catch (e) { toast('复制失败，请手动选择内容'); }
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
     else fallback();
@@ -2250,7 +2256,13 @@
     if (copyBtn) {
       const block = copyBtn.closest('.codeblock');
       const codeEl = block ? block.querySelector('code') : null;
-      if (codeEl) copyText(codeEl.textContent || '');
+      if (codeEl) {
+        copyText(codeEl.textContent || '');
+        return;
+      }
+      const sample = copyBtn.closest('.sample');
+      const pre = sample ? sample.querySelector('pre') : null;
+      if (pre) copyText(pre.textContent || '');
       return;
     }
 
