@@ -387,7 +387,7 @@
       "num": "G5",
       "title": "本质上升序列",
       "score": 20,
-      "difficulty": "极难",
+      "difficulty": "困难+",
       "tags": [
         "DP",
         "子序列",
