@@ -207,7 +207,7 @@
       "num": "D3",
       "title": "外观数列",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "中等",
       "tags": [
         "字符串",
         "计数",
@@ -297,7 +297,7 @@
       "num": "D4",
       "title": "数正方形",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "中等+",
       "tags": [
         "数学",
         "循环",
