@@ -6,7 +6,7 @@
   "id": "machineG",
   "label": "G",
   "title": "2026 Fall 机考预测卷（G）",
-  "subtitle": "5 道完整程序题 · 区间覆盖、合并果子、玩具蛇、本质上升序列、子串分值",
+  "subtitle": "5 道完整程序题 · 按难度递增 · 子串分值、区间覆盖、合并果子、玩具蛇、本质上升序列",
   "minutes": 120,
   "total": 100,
   "confidence": "参考 2025–2026 机考与题库风格编制",
@@ -19,11 +19,101 @@
   ],
   "problems": [
     {
-      "id": "t1",
+      "id": "t5",
       "num": "G1",
+      "title": "子串分值",
+      "score": 20,
+      "difficulty": "中等",
+      "tags": [
+        "字符串",
+        "枚举",
+        "计数"
+      ],
+      "timeLimitMs": 1000,
+      "testCount": 10,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "给定一个小写字母字符串 s。对于 s 的一个子串，其分值为该子串中恰好出现一次的字符个数。求 s 所有子串的分值之和。"
+        },
+        {
+          "type": "h3",
+          "text": "输入格式"
+        },
+        {
+          "type": "p",
+          "text": "一个只含小写字母的字符串 s。"
+        },
+        {
+          "type": "h3",
+          "text": "输出格式"
+        },
+        {
+          "type": "p",
+          "text": "输出一个整数，表示所有子串的分值之和。"
+        },
+        {
+          "type": "h3",
+          "text": "参考给分点"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "理解子串分值的定义（4 分）",
+            "正确枚举所有子串（6 分）",
+            "维护恰好出现一次的字符个数（6 分）",
+            "正确处理重复字符与数据范围（4 分）"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "数据范围"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "1 ≤ |s| ≤ 2000",
+            "时间限制 1000ms"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "提示"
+        },
+        {
+          "type": "p",
+          "text": "固定左端点，让右端点从左向右扩展，同时维护每个字符的出现次数和“恰好出现一次”的字符个数。"
+        }
+      ],
+      "samples": [
+        {
+          "input": "a\n",
+          "output": "1",
+          "note": "单个字符"
+        },
+        {
+          "input": "ab\n",
+          "output": "4",
+          "note": "ab"
+        },
+        {
+          "input": "aba\n",
+          "output": "8",
+          "note": "aba"
+        }
+      ],
+      "reference": "枚举左端点，右端点依次扩张并统计每个字符次数；维护恰好出现一次的字符数，把它累加到总分。",
+      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char s[2005];\n    int n, l, r;\n    long long total = 0;\n    if (scanf(\"%2004s\", s) != 1) return 0;\n    for (n = 0; s[n] != '\\0'; n++) { }\n    for (l = 0; l < n; l++) {\n        int cnt[26] = {0};\n        int single = 0;\n        for (r = l; r < n; r++) {\n            int c = s[r] - 'a';\n            if (cnt[c] == 0) single++;\n            else if (cnt[c] == 1) single--;\n            cnt[c]++;\n            total += single;\n        }\n    }\n    printf(\"%lld\\n\", total);\n    return 0;\n}",
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
+    },
+    {
+      "id": "t1",
+      "num": "G2",
       "title": "区间覆盖",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "中等+",
       "tags": [
         "贪心",
         "区间",
@@ -112,7 +202,7 @@
     },
     {
       "id": "t2",
-      "num": "G2",
+      "num": "G3",
       "title": "合并果子",
       "score": 20,
       "difficulty": "困难",
@@ -204,10 +294,10 @@
     },
     {
       "id": "t3",
-      "num": "G3",
+      "num": "G4",
       "title": "玩具蛇",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "困难+",
       "tags": [
         "递归",
         "搜索",
@@ -294,10 +384,10 @@
     },
     {
       "id": "t4",
-      "num": "G4",
+      "num": "G5",
       "title": "本质上升序列",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "极难",
       "tags": [
         "DP",
         "子序列",
@@ -380,96 +470,6 @@
       ],
       "reference": "用 $dp[26]$ 记录以每个字母结尾的本质不同递增子序列数量。每读到一个字符 $c$，就令 $dp[c] = 1 + ∑_{d<c} dp[d]$；最后把所有 $dp$ 相加。",
       "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char s[205];\n    long long dp[26] = {0};\n    const long long MOD = 1000000007LL;\n    int i, j;\n    long long ans = 0;\n    if (scanf(\"%204s\", s) != 1) return 0;\n    for (i = 0; s[i] != '\\0'; i++) {\n        int c = s[i] - 'a';\n        if (c < 0 || c >= 26) continue;\n        long long v = 1;\n        for (j = 0; j < c; j++) v = (v + dp[j]) % MOD;\n        dp[c] = v;\n    }\n    for (j = 0; j < 26; j++) ans = (ans + dp[j]) % MOD;\n    printf(\"%lld\\n\", ans);\n    return 0;\n}",
-      "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
-    },
-    {
-      "id": "t5",
-      "num": "G5",
-      "title": "子串分值",
-      "score": 20,
-      "difficulty": "困难",
-      "tags": [
-        "字符串",
-        "枚举",
-        "计数"
-      ],
-      "timeLimitMs": 1000,
-      "testCount": 10,
-      "blocks": [
-        {
-          "type": "p",
-          "text": "给定一个小写字母字符串 s。对于 s 的一个子串，其分值为该子串中恰好出现一次的字符个数。求 s 所有子串的分值之和。"
-        },
-        {
-          "type": "h3",
-          "text": "输入格式"
-        },
-        {
-          "type": "p",
-          "text": "一个只含小写字母的字符串 s。"
-        },
-        {
-          "type": "h3",
-          "text": "输出格式"
-        },
-        {
-          "type": "p",
-          "text": "输出一个整数，表示所有子串的分值之和。"
-        },
-        {
-          "type": "h3",
-          "text": "参考给分点"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "理解子串分值的定义（4 分）",
-            "正确枚举所有子串（6 分）",
-            "维护恰好出现一次的字符个数（6 分）",
-            "正确处理重复字符与数据范围（4 分）"
-          ]
-        },
-        {
-          "type": "h3",
-          "text": "数据范围"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "1 ≤ |s| ≤ 2000",
-            "时间限制 1000ms"
-          ]
-        },
-        {
-          "type": "h3",
-          "text": "提示"
-        },
-        {
-          "type": "p",
-          "text": "固定左端点，让右端点从左向右扩展，同时维护每个字符的出现次数和“恰好出现一次”的字符个数。"
-        }
-      ],
-      "samples": [
-        {
-          "input": "a\n",
-          "output": "1",
-          "note": "单个字符"
-        },
-        {
-          "input": "ab\n",
-          "output": "4",
-          "note": "ab"
-        },
-        {
-          "input": "aba\n",
-          "output": "8",
-          "note": "aba"
-        }
-      ],
-      "reference": "枚举左端点，右端点依次扩张并统计每个字符次数；维护恰好出现一次的字符数，把它累加到总分。",
-      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    char s[2005];\n    int n, l, r;\n    long long total = 0;\n    if (scanf(\"%2004s\", s) != 1) return 0;\n    for (n = 0; s[n] != '\\0'; n++) { }\n    for (l = 0; l < n; l++) {\n        int cnt[26] = {0};\n        int single = 0;\n        for (r = l; r < n; r++) {\n            int c = s[r] - 'a';\n            if (cnt[c] == 0) single++;\n            else if (cnt[c] == 1) single--;\n            cnt[c]++;\n            total += single;\n        }\n    }\n    printf(\"%lld\\n\", total);\n    return 0;\n}",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     }
   ]

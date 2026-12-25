@@ -811,5 +811,133 @@ signed main(void){
     return 0;
 }
 `
+  },
+  r1: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+
+#define maxn 100005
+int a[maxn];
+
+signed main(void){
+    int n;
+    scanf("%d", &n);
+    for(int i = 0; i < n; i ++)
+        scanf("%d", &a[i]);
+
+    int max_reach = 0, ans = 0, cur_reach = 0;
+    for(int i = 0; i < n; i ++){
+        if (a[i] + i > max_reach) max_reach = a[i] + i;
+        if (i == cur_reach){
+            if (i == max_reach) break;
+            cur_reach = max_reach, ans ++;
+            if (max_reach >= n - 1) break;
+        }
+    }
+    if(max_reach >= n - 1) printf("%d", ans);
+    else printf("-1");
+    return 0;
+}
+`
+  },
+  r2: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define maxn 1005
+
+char *s[maxn];
+
+int cmp(const void *pa, const void *pb) {
+    const char *a = *(const char * const *)pa;
+    const char *b = *(const char * const *)pb;
+    int la = strlen(a), lb = strlen(b);
+    for (int i = 0; i < la + lb; i++){
+        //Fake cat
+        char ca = i < la ? a[i] : b[i - la];
+        char cb = i < lb ? b[i] : a[i - lb];
+        if (ca != cb) return ca < cb ? -1 : 1;
+    }
+    return 0;
+}
+
+int main(void){
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++){
+        s[i] = (char *)malloc(12);
+        scanf("%s", s[i]);
+    }
+    qsort(s, n, sizeof(char *), cmp);
+    for (int i = 0; i < n; i++){
+        printf("%s", s[i]);
+        free(s[i]);
+    }
+    return 0;
+}
+`
+  },
+  r3: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+
+int is_run(int n){
+    if (n % 100 == 0)
+        return n % 400 == 0;
+    return n % 4 == 0;
+}
+
+int has2(int n){
+    while(n){
+        if (n % 10 == 2) return 1;
+        n /= 10;
+    }
+    return 0;
+}
+
+signed main(void){
+    int a, b;
+    scanf("%d%d", &a, &b);
+    int ans = 0;
+    for(int i = a; i <= b; i ++){
+        if (has2(i))
+            ans += 365 + is_run(i);
+        else
+            ans += 179 + is_run(i);
+    }
+    printf("%d", ans);
+    return 0;
+}
+`
+  },
+  r4: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+
+#define maxn 10000002
+
+int ntp[maxn];
+void init(int n){
+    ntp[1] = 1;
+    for (int i = 2; i <= n; i++)
+        if (! ntp[i])
+            for(int j = i << 1; j <= n; j += i)
+                ntp[j] =  1;
+}
+
+signed main(void){
+    int L, R;
+    scanf("%d%d", &L, &R);
+    init(R);
+    int ans = 0;
+    if (L == 1) --ans;
+    for (int i = L; i <= R; i++)
+        if(ntp[i]) ans ++;
+    printf("%d", ans);
+    return 0;
+}
+`
   }
 });

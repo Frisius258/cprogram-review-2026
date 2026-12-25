@@ -1,4 +1,4 @@
-/* 2026 Fall 机考预测卷（F）：较难 */
+/* 2026 Fall 机考预测卷（F） */
 (() => {
   window.EXAMS = window.EXAMS || {};
   window.EXAMS.machineSets = window.EXAMS.machineSets || [];
@@ -6,7 +6,7 @@
   "id": "machineF",
   "label": "F",
   "title": "2026 Fall 机考预测卷（F）",
-  "subtitle": "5 道完整程序题 · 较难 · 分段函数、成绩排序、拼数、互质数对、语法符号",
+  "subtitle": "5 道完整程序题 · 按难度递增 · 分段函数、语法符号、成绩排序、拼数、互质数对",
   "minutes": 120,
   "total": 100,
   "confidence": "依据 2025-2026 机考与题库风格编制",
@@ -23,7 +23,7 @@
       "num": "F1",
       "title": "分段函数",
       "score": 20,
-      "difficulty": "中等",
+      "difficulty": "基础",
       "tags": [
         "分支",
         "浮点",
@@ -109,8 +109,98 @@
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
     {
-      "id": "s2",
+      "id": "s5",
       "num": "F2",
+      "title": "语法符号",
+      "score": 20,
+      "difficulty": "基础+",
+      "tags": [
+        "字符串",
+        "迭代",
+        "递推"
+      ],
+      "timeLimitMs": 1000,
+      "testCount": 10,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "构建一个字符序列：第 1 行为 \"0\"；从第 2 行起，把上一行中的字符 0 替换为 \"01\"，字符 1 替换为 \"10\"。例如第 1 行为 0，第 2 行为 01，第 3 行为 0110。"
+        },
+        {
+          "type": "h3",
+          "text": "输入格式"
+        },
+        {
+          "type": "p",
+          "text": "一个整数 n。"
+        },
+        {
+          "type": "h3",
+          "text": "输出格式"
+        },
+        {
+          "type": "p",
+          "text": "输出第 n 行的完整字符序列。"
+        },
+        {
+          "type": "h3",
+          "text": "参考给分点"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "正确理解替换规则（5 分）",
+            "正确生成下一行（7 分）",
+            "正确处理迭代次数与边界（5 分）",
+            "输出完整字符串（3 分）"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "数据范围"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "1 ≤ n ≤ 20",
+            "时间限制 1000ms"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "提示"
+        },
+        {
+          "type": "p",
+          "text": "行长度每轮翻倍，$n=20$ 时长度为 $2^{19}$；使用两个字符数组交替保存当前行与下一行。"
+        }
+      ],
+      "samples": [
+        {
+          "input": "1\n",
+          "output": "0",
+          "note": "第 1 行"
+        },
+        {
+          "input": "2\n",
+          "output": "01",
+          "note": "第 2 行"
+        },
+        {
+          "input": "3\n",
+          "output": "0110",
+          "note": "第 3 行"
+        }
+      ],
+      "reference": "用字符数组保存当前行。每一轮遍历当前行，遇到 0 就追加 01，遇到 1 就追加 10，重复 n-1 轮后输出。",
+      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, step, i, k;\n    static char a[1 << 20], b[1 << 20];\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 20) return 0;\n    a[0] = '0'; a[1] = '\\0';\n    for (step = 2; step <= n; step++) {\n        k = 0;\n        for (i = 0; a[i] != '\\0'; i++) {\n            if (a[i] == '0') { b[k++] = '0'; b[k++] = '1'; }\n            else { b[k++] = '1'; b[k++] = '0'; }\n        }\n        b[k] = '\\0';\n        for (i = 0; i <= k; i++) a[i] = b[i];\n    }\n    printf(\"%s\\n\", a);\n    return 0;\n}",
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
+    },
+    {
+      "id": "s2",
+      "num": "F3",
       "title": "成绩排序",
       "score": 20,
       "difficulty": "中等",
@@ -202,7 +292,7 @@
     },
     {
       "id": "s3",
-      "num": "F3",
+      "num": "F4",
       "title": "拼数",
       "score": 20,
       "difficulty": "困难",
@@ -293,10 +383,10 @@
     },
     {
       "id": "s4",
-      "num": "F4",
+      "num": "F5",
       "title": "互质数对",
       "score": 20,
-      "difficulty": "困难",
+      "difficulty": "困难+",
       "tags": [
         "数论",
         "欧拉函数",
@@ -378,96 +468,6 @@
       ],
       "reference": "用线性或埃氏筛法求出 1 到 n 的欧拉函数 $φ(k)$，然后把 $φ(2)$ 到 $φ(n)$ 相加。答案可能超过 32 位，使用 long long。",
       "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, i, j;\n    if (scanf(\"%d\", &n) != 1 || n < 1) return 0;\n    long long *phi = (long long *)malloc(sizeof(long long) * (n + 1));\n    if (phi == NULL) return 0;\n    for (i = 0; i <= n; i++) phi[i] = i;\n    for (i = 2; i <= n; i++)\n        if (phi[i] == i)\n            for (j = i; j <= n; j += i) phi[j] -= phi[j] / i;\n    long long ans = 0;\n    for (i = 2; i <= n; i++) ans += phi[i];\n    printf(\"%lld\\n\", ans);\n    free(phi);\n    return 0;\n}",
-      "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
-    },
-    {
-      "id": "s5",
-      "num": "F5",
-      "title": "语法符号",
-      "score": 20,
-      "difficulty": "困难",
-      "tags": [
-        "字符串",
-        "迭代",
-        "递推"
-      ],
-      "timeLimitMs": 1000,
-      "testCount": 10,
-      "blocks": [
-        {
-          "type": "p",
-          "text": "构建一个字符序列：第 1 行为 \"0\"；从第 2 行起，把上一行中的字符 0 替换为 \"01\"，字符 1 替换为 \"10\"。例如第 1 行为 0，第 2 行为 01，第 3 行为 0110。"
-        },
-        {
-          "type": "h3",
-          "text": "输入格式"
-        },
-        {
-          "type": "p",
-          "text": "一个整数 n。"
-        },
-        {
-          "type": "h3",
-          "text": "输出格式"
-        },
-        {
-          "type": "p",
-          "text": "输出第 n 行的完整字符序列。"
-        },
-        {
-          "type": "h3",
-          "text": "参考给分点"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "正确理解替换规则（5 分）",
-            "正确生成下一行（7 分）",
-            "正确处理迭代次数与边界（5 分）",
-            "输出完整字符串（3 分）"
-          ]
-        },
-        {
-          "type": "h3",
-          "text": "数据范围"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "1 ≤ n ≤ 20",
-            "时间限制 1000ms"
-          ]
-        },
-        {
-          "type": "h3",
-          "text": "提示"
-        },
-        {
-          "type": "p",
-          "text": "行长度每轮翻倍，$n=20$ 时长度为 $2^{19}$；使用两个字符数组交替保存当前行与下一行。"
-        }
-      ],
-      "samples": [
-        {
-          "input": "1\n",
-          "output": "0",
-          "note": "第 1 行"
-        },
-        {
-          "input": "2\n",
-          "output": "01",
-          "note": "第 2 行"
-        },
-        {
-          "input": "3\n",
-          "output": "0110",
-          "note": "第 3 行"
-        }
-      ],
-      "reference": "用字符数组保存当前行。每一轮遍历当前行，遇到 0 就追加 01，遇到 1 就追加 10，重复 n-1 轮后输出。",
-      "referenceCode": "#include <stdio.h>\n\nint main(void) {\n    int n, step, i, k;\n    static char a[1 << 20], b[1 << 20];\n    if (scanf(\"%d\", &n) != 1 || n < 1 || n > 20) return 0;\n    a[0] = '0'; a[1] = '\\0';\n    for (step = 2; step <= n; step++) {\n        k = 0;\n        for (i = 0; a[i] != '\\0'; i++) {\n            if (a[i] == '0') { b[k++] = '0'; b[k++] = '1'; }\n            else { b[k++] = '1'; b[k++] = '0'; }\n        }\n        b[k] = '\\0';\n        for (i = 0; i <= k; i++) a[i] = b[i];\n    }\n    printf(\"%s\\n\", a);\n    return 0;\n}",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     }
   ]
