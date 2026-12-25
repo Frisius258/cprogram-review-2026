@@ -45,6 +45,7 @@ node server.mjs
 - **判题反馈**：按测试点标注 AC（通过）、WA（答案错误）、TLE（超时）、MLE（内存超限）、RE（运行错误），编译错误标注 CE；单个测试点超时不会阻断其余测试点。
 - **第二参考代码**：机考 A/B/C/D 卷每道题附带第二套独立实现，显示为“参考代码 2（人类写法）”。
 - **资料链接**：集中列出课程资料站中的 26 份已知资料，按历年试卷、答案与解析、复习资料、题库与专题练习等分组，直接链接到原文件页面。
+- **东方Project 悬浮小人**：右下角常驻一个 Q 版角色，点击按顺序切换 11 位角色（博丽灵梦、雾雨魔理沙、琪露诺、小恶魔、十六夜咲夜、蕾米莉亚·斯卡蕾特、芙兰朵露·斯卡蕾特、八云紫、东风谷早苗、古明地觉、古明地恋），可拖动，悬停或键盘聚焦显示原名；位置与角色保存在本机浏览器 localStorage。
 - **学习记录**保存在本机浏览器 localStorage，不上传服务器。
 
 ## 静态判题
@@ -168,6 +169,8 @@ assets/
   machine.js, machineB.js, machineC.js   机考预测卷 A/B/C
   resources.js          资料链接数据
   app.js                路由、阅读、检索、自测、判题前台
+  touhou-float.js       东方Project悬浮小人
+  touhou/*.png          悬浮小人的 11 张角色图
   judge-worker.js      浏览器内静态判题 Worker
   clang-wasm.global.js  clang-wasm 浏览器 IIFE API
 clang/                  clang-wasm 编译器与 sysroot 资源（约 29 MB）
