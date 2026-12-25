@@ -340,7 +340,7 @@ kbd {
 .hover-trigger.inline-trigger:hover { color: var(--ink); }
 .hover-panel { position: absolute; right: calc(100% + 8px); top: 50%; z-index: 30; display: flex; align-items: center; gap: 6px; width: max-content; max-width: min(360px, calc(100vw - 32px)); padding: 4px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 26px rgba(0, 0, 0, .18); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-50%) translateX(4px); transition: opacity .16s ease, visibility .16s ease, transform .16s ease; }
 .hover-panel .chip-row { margin: 0; flex-wrap: nowrap; }
-.hover-panel.diff-panel { padding: 4px 10px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.hover-panel.diff-panel { left: calc(100% + 8px); right: auto; padding: 4px 10px; font-size: .74rem; font-weight: 700; white-space: nowrap; transform: translateY(-50%) translateX(-4px); }
 .hover-pop:hover > .hover-panel,
 .hover-trigger:focus-visible + .hover-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%) translateX(0); }
 @media (hover: none) {

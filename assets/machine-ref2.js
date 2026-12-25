@@ -644,5 +644,172 @@ int main(void) {
     return 0;
 }
 `
+  },
+  q1: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+#include <stdlib.h>
+
+#define maxn 100005
+
+typedef struct span{
+    int s;
+    int e;
+}span;
+span a[maxn];
+
+int cmp(const void *a, const void *b){
+    const span *x = (const span *)a;
+    const span *y = (const span *)b;
+    if (x->e != y->e) return x->e - y->e;
+    return x->s - y->s;
+}
+
+signed main(void){
+    int n;
+    scanf("%d" ,&n);
+    for(int i = 1; i <= n; i++)
+        scanf("%d%d", &a[i].s, &a[i].e);
+    qsort(a + 1, n, sizeof(span), cmp);
+    int ans = 1;
+    int e = a[1].e;
+    for(int i = 2; i <= n; i++){
+        if(a[i].s >= e) ans ++, e = a[i].e;
+    }
+    printf("%d", ans);
+
+    return 0;
+}
+`
+  },
+  q2: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+
+#define maxn 100005
+#define elif else if
+#define int long long
+int a[maxn], b[maxn];
+
+signed main(void) {
+    int n, ans = 0;
+    scanf("%lld", &n);
+    for(int i = 0; i < n; i ++){
+        scanf("%lld", &a[i]);
+        b[i] = 1;
+    }
+    for(int i = 1; i < n; i ++)
+        if(a[i] > a[i - 1] && b[i] <= b[i - 1]) b[i] = b[i - 1] + 1;
+    for(int i = n - 2; ~i; i --)
+        if(a[i] > a[i + 1] && b[i] <= b[i + 1]) b[i] = b[i + 1] + 1;
+    if(a[0] > a[n - 1] && b[0] <= b[n - 1]){
+        b[0] = b[n - 1] + 1;
+        for(int i = 1; i < n; i ++)
+            if(a[i] > a[i - 1] && b[i] <= b[i - 1]) b[i] = b[i - 1] + 1;
+            else break;
+    }
+    elif (a[n - 1] > a[0] && b[n - 1] <= b[0]){
+        b[n - 1] = b[0] + 1;
+        for(int i = n - 2; ~i; i --)
+            if(a[i] > a[i + 1] && b[i] <= b[i + 1]) b[i] = b[i + 1] + 1;
+            else break;
+    }
+    for(int i = 0; i < n; i ++) ans += b[i];
+    printf("%lld", ans);
+
+    return 0;
+}
+`
+  },
+  q3: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+#include <string.h>
+
+#define maxn 5005
+
+char from[maxn];
+char to[maxn];
+
+int main(void) {
+    from[0] = '1';
+    int n;
+    scanf("%d", &n);
+    for(int step = 1; step < n; step++){
+        int l = strlen(from);
+        int num = from[0], cnt = 1, ncnt = 0;
+        for(int i = 1; i < l; i ++){
+            if(num == from[i])
+                cnt ++;
+            else{
+                to[ncnt++] = cnt + '0';
+                to[ncnt++] = num;
+                num = from[i], cnt = 1;
+            }
+        }
+        to[ncnt++] = cnt + '0';
+        to[ncnt] = num;
+        memcpy(from, to, sizeof(from));
+    }
+    printf("%s", from);
+    return 0;
+}
+`
+  },
+  q4: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+
+#define mod 1000000007
+#define int long long
+
+signed main(void){
+    int n, m;
+    scanf("%lld %lld", &n, &m);
+    int k = n > m ? m : n;
+    int Sumi = (k + 1) * k / 2 % mod;
+    int Sumi_square = (k + 1) * k * (k * 2 + 1) / 6 % mod;
+    int ans = n * m % mod * Sumi % mod - (n + m) % mod * Sumi_square % mod + Sumi * Sumi % mod;
+    ans %= mod;
+    if (ans < 0) ans += mod;
+    printf("%lld\n", ans);
+    return 0;
+}
+`
+  },
+  q5: {
+    label: '参考代码 2（人类写法）',
+    code: String.raw`#include <stdio.h>
+
+#define int long long
+#define mod 1000000007
+#define maxn 1002
+
+int primes[maxn / 2], pcnt;
+int is_not_p[maxn];
+int fac[maxn / 2];
+void init(int n){
+    is_not_p[1] = 1;
+    for(int i = 2; i <= n; i ++){
+        if(is_not_p[i]) continue;
+        primes[++pcnt] = i;
+        for(int j = i << 1; j <= n; j += i)
+            is_not_p[j] = 1;
+    }
+}
+
+signed main(void){
+    int n, ans = 1;
+    scanf("%lld", &n);
+    init(n);
+    for(int i = 2, t = 2; i <= n; i ++, t = i)
+        for(int j = 1; j <= pcnt && t; j ++)
+            while(t % primes[j] == 0) t /= primes[j], ++ fac[j];
+    for(int i = 1; i <= pcnt; i ++)
+        ans = ans * (fac[i] + 1) % mod;
+    printf("%lld", ans);
+    return 0;
+}
+`
   }
 });
