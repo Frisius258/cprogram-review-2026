@@ -6,7 +6,7 @@
   "id": "machineF",
   "label": "F",
   "title": "2026 Fall 机考预测卷（F）",
-  "subtitle": "5 道完整程序题 · 按难度递增 · 分段函数、语法符号、成绩排序、拼数、互质数对",
+  "subtitle": "5 道完整程序题 · 按难度递增 · 分段函数、语法符号、成绩排序、删数问题、互质数对",
   "minutes": 120,
   "total": 100,
   "confidence": "依据 2025-2026 机考与题库风格编制",
@@ -266,7 +266,7 @@
         },
         {
           "type": "p",
-          "text": "用结构体保存记录；比较函数先比较总分，再比较学号。"
+          "text": "用结构体保存记录；冒泡比较时先比较总分，再比较学号。"
         }
       ],
       "samples": [
@@ -286,27 +286,27 @@
           "note": "一名学生"
         }
       ],
-      "reference": "定义结构体保存学号、姓名与总分。用 qsort 排序：总分不同按总分降序；总分相同按学号升序（strcmp）。",
-      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char id[20];\n    char name[20];\n    int total;\n} Student;\nstatic int cmp(const void *a, const void *b) {\n    const Student *x = (const Student *)a, *y = (const Student *)b;\n    if (x->total != y->total) return y->total - x->total;\n    return strcmp(x->id, y->id);\n}\nint main(void) {\n    int n, i;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    Student *st = (Student *)malloc(sizeof(Student) * n);\n    if (st == NULL) return 0;\n    for (i = 0; i < n; i++) {\n        int a, b, c;\n        if (scanf(\"%19s%19s%d%d%d\", st[i].id, st[i].name, &a, &b, &c) != 5) return 0;\n        st[i].total = a + b + c;\n    }\n    qsort(st, n, sizeof(Student), cmp);\n    for (i = 0; i < n; i++) printf(\"%s %s %d\\n\", st[i].id, st[i].name, st[i].total);\n    free(st);\n    return 0;\n}",
+      "reference": "定义结构体保存学号、姓名与总分。用冒泡排序：相邻两人比较，总分低者后移；总分相同则学号大者后移。最后依次输出。",
+      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char id[20];\n    char name[20];\n    int total;\n} Student;\n\nint main(void) {\n    int n, i, j;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    Student *st = (Student *)malloc(sizeof(Student) * n);\n    if (st == NULL) return 0;\n    for (i = 0; i < n; i++) {\n        int a, b, c;\n        if (scanf(\"%19s%19s%d%d%d\", st[i].id, st[i].name, &a, &b, &c) != 5) return 0;\n        st[i].total = a + b + c;\n    }\n    for (i = 0; i < n - 1; i++) {\n        for (j = 0; j < n - 1 - i; j++) {\n            if (st[j].total < st[j + 1].total ||\n                (st[j].total == st[j + 1].total && strcmp(st[j].id, st[j + 1].id) > 0)) {\n                Student tmp = st[j];\n                st[j] = st[j + 1];\n                st[j + 1] = tmp;\n            }\n        }\n    }\n    for (i = 0; i < n; i++) printf(\"%s %s %d\\n\", st[i].id, st[i].name, st[i].total);\n    free(st);\n    return 0;\n}\n",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
     {
       "id": "s3",
       "num": "F4",
-      "title": "拼数",
+      "title": "删数问题",
       "score": 20,
       "difficulty": "困难",
       "tags": [
-        "字符串",
-        "排序",
-        "自定义比较"
+        "贪心",
+        "栈",
+        "字符串"
       ],
       "timeLimitMs": 1000,
       "testCount": 10,
       "blocks": [
         {
           "type": "p",
-          "text": "给定 n 个正整数，把它们按任意顺序拼接成一个数，求能拼出的最大数。"
+          "text": "给定一个数字串 $s$ 和一个整数 $k$。请从 $s$ 中删除 $k$ 个数字，使剩下的数字按原顺序组成的新整数尽可能小。"
         },
         {
           "type": "h3",
@@ -314,7 +314,7 @@
         },
         {
           "type": "p",
-          "text": "第一行一个整数 n；第二行 n 个正整数（每个数不超过 10 位，且不含前导零）。"
+          "text": "第一行一个数字串 $s$（只含数字 0–9，长度不超过 1000，可能含前导零）；第二行一个整数 $k$。"
         },
         {
           "type": "h3",
@@ -322,7 +322,7 @@
         },
         {
           "type": "p",
-          "text": "输出拼接后的最大数。"
+          "text": "输出删除 $k$ 个数字后能得到的最小整数。结果不含前导零；若剩余数字全为 0，输出 0。"
         },
         {
           "type": "h3",
@@ -332,9 +332,9 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "写出比较 a+b 与 b+a 的规则（8 分）",
-            "正确排序并拼接（6 分）",
-            "处理相同前缀、单个数等边界（3 分）",
+            "正确维护单调栈（8 分）",
+            "正确处理遍历结束后剩余的删除次数（5 分）",
+            "处理前导零与全零结果（4 分）",
             "输出格式（3 分）"
           ]
         },
@@ -346,8 +346,8 @@
           "type": "list",
           "ordered": false,
           "items": [
-            "1 ≤ n ≤ 1000",
-            "每个数最多 10 位",
+            "2 ≤ |s| ≤ 1000",
+            "1 ≤ k < |s|",
             "时间限制 1000ms"
           ]
         },
@@ -357,28 +357,28 @@
         },
         {
           "type": "p",
-          "text": "对于 a 和 b，如果 ab > ba，则 a 应排在 b 前；按字符串比较，不要直接按数值大小排序。"
+          "text": "从左到右扫描，用一个栈保存已经保留的数字；如果当前数字比栈顶小且还可以删除，就不断弹出栈顶。扫描结束后如果还没删够，再从栈尾删除。"
         }
       ],
       "samples": [
         {
-          "input": "3\n3 30 34\n",
-          "output": "34330",
-          "note": "3、30、34"
+          "input": "1432219\n3\n",
+          "output": "1219",
+          "note": "删去 4、3、2"
         },
         {
-          "input": "5\n9 91 90 99 9\n",
-          "output": "99999190",
-          "note": "9、91、90、99、9"
+          "input": "10200\n1\n",
+          "output": "200",
+          "note": "删去 1，剩下 0200，去掉前导零"
         },
         {
-          "input": "1\n7\n",
-          "output": "7",
-          "note": "只有一个数"
+          "input": "10\n1\n",
+          "output": "0",
+          "note": "删去 1，结果为 0"
         }
       ],
-      "reference": "把每个数作为字符串保存。比较 a、b 时，比较字符串 ab 与 ba 的字典序：若 ab > ba，则 a 应排在 b 前。排序后依次输出。",
-      "referenceCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct { char s[16]; } Num;\nstatic int cmp(const void *a, const void *b) {\n    const Num *x = (const Num *)a, *y = (const Num *)b;\n    char ab[33], ba[33];\n    strcpy(ab, x->s); strcat(ab, y->s);\n    strcpy(ba, y->s); strcat(ba, x->s);\n    return -strcmp(ab, ba);\n}\nint main(void) {\n    int n, i;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    Num *nums = (Num *)malloc(sizeof(Num) * n);\n    if (nums == NULL) return 0;\n    for (i = 0; i < n; i++) if (scanf(\"%15s\", nums[i].s) != 1) return 0;\n    qsort(nums, n, sizeof(Num), cmp);\n    for (i = 0; i < n; i++) printf(\"%s\", nums[i].s);\n    printf(\"\\n\");\n    free(nums);\n    return 0;\n}",
+      "reference": "用字符数组模拟栈。从左到右扫描 $s$：当还可以删除且栈顶数字大于当前数字时不断弹栈；把当前数字入栈。遍历结束后若还需删除，就从栈尾删除。最后去掉前导零，全为 0 时输出 0。",
+      "referenceCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[1005], st[1005];\n    int k, top = 0, i, start = 0;\n    if (scanf(\"%1000s\", s) != 1) return 0;\n    if (scanf(\"%d\", &k) != 1 || k < 0) return 0;\n    for (i = 0; s[i] != '\\0'; i++) {\n        while (k > 0 && top > 0 && st[top - 1] > s[i]) {\n            top--;\n            k--;\n        }\n        st[top++] = s[i];\n    }\n    while (k > 0 && top > 0) {\n        top--;\n        k--;\n    }\n    while (start < top && st[start] == '0') start++;\n    if (start == top) {\n        printf(\"0\\n\");\n    } else {\n        for (i = start; i < top; i++) putchar(st[i]);\n        putchar('\\n');\n    }\n    return 0;\n}\n",
       "starter": "#include <stdio.h>\n\nint main(void) {\n    /* 在此编写你的程序 */\n    return 0;\n}"
     },
     {
