@@ -1032,7 +1032,8 @@
   const searchResults = document.getElementById('searchResults');
 
   function stripMarkup(s) {
-    return String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/`/g, ' ').replace(/\*\*/g, ' ');
+    // 只去掉实际使用的 HTML 标签；不能用 <[^>]*>，否则 C 的 <、> 比较会把整段文字吞掉。
+    return String(s == null ? '' : s).replace(/<\/?strong>/gi, ' ').replace(/`/g, ' ').replace(/\*\*/g, ' ');
   }
   function blocksToPlain(blocks) {
     const out = [];
