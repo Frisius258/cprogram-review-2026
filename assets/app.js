@@ -986,7 +986,10 @@
         const info = chapterMap.get(w.chapterId);
         return !!(info && (info.c.quiz || []).some((q) => q.id === w.qid));
       }
-      if (w.kind === 'written') return !!findWrittenQuestion(w.qid);
+      if (w.kind === 'written') {
+        const found = findWrittenQuestion(w.qid);
+        return !!(found && ['single', 'multi'].includes(found.q.type));
+      }
       return true;
     });
     if (state.wrong.length !== before) saveState();
@@ -1231,10 +1234,9 @@
     let auto = 0, self = 0, autoMax = 0, selfMax = 0;
     ((currentWrittenSet() || {}).sections || []).forEach((sec) => {
       (sec.questions || []).forEach((q) => {
-        if (['single', 'multi', 'read', 'fill'].includes(q.type)) {
+        if (['single', 'multi'].includes(q.type)) {
           autoMax += q.marks;
           if (writtenIsCorrect(q)) auto += q.marks;
-          else if (q.type === 'fill') auto += writtenFillScore(q);
         } else {
           selfMax += q.marks;
           const v = Number(W().self[q.id] || 0);
@@ -1248,10 +1250,12 @@
   function writtenAutoRecordWrong() {
     ((currentWrittenSet() || {}).sections || []).forEach((sec) => {
       (sec.questions || []).forEach((q) => {
-        if (['single', 'multi', 'read', 'fill'].includes(q.type)) {
-          const key = `written::${q.id}`;
+        const key = `written::${q.id}`;
+        if (['single', 'multi'].includes(q.type)) {
           if (writtenIsCorrect(q)) removeWrong(key);
           else recordWrong('written', '', q.id);
+        } else {
+          removeWrong(key);
         }
       });
     });
@@ -1308,15 +1312,12 @@
 
   function writtenResultBox(q) {
     if (!W().submitted) return '';
-    if (!['single', 'multi', 'read', 'fill'].includes(q.type)) return '';
+    if (!['single', 'multi'].includes(q.type)) return '';
     const ok = writtenIsCorrect(q);
     let correctText = '';
     if (q.type === 'single') correctText = `正确答案：${LETTERS[q.answer]}`;
     else if (q.type === 'multi') correctText = `正确答案：${q.answer.map((i) => LETTERS[i]).join('、')}`;
-    else if (q.type === 'read') correctText = `参考答案：<code class="read-answer">${esc(q.answer)}</code>`;
-    else if (q.type === 'fill') correctText = `参考答案：${q.blanks.map((b) => `${esc(b.label)} <code>${esc(b.answer)}</code>`).join('；')}`;
-    const scoreText = q.type === 'fill' && !ok ? `（得分 ${writtenFillScore(q).toFixed(1)} / ${q.marks}）` : '';
-    return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}${scoreText}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
+    return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
   }
 
   function sampleBlockHtml(label, content, extraClass = '') {
@@ -1342,10 +1343,19 @@
     </div>`;
   }
 
+  function writtenReferenceAnswer(q) {
+    if (q.type === 'read') return `参考答案：<code class="read-answer">${esc(q.answer)}</code>`;
+    if (q.type === 'fill') return `参考答案：${q.blanks.map((b) => `${esc(b.label)} <code>${esc(b.answer)}</code>`).join('；')}`;
+    return '';
+  }
+
   function writtenSubjectiveBox(q) {
     if (!W().submitted) return '';
     const refImages = q.referenceImages || (q.referenceImage ? [q.referenceImage] : []);
     let html = `<div class="reference show"><h4>参考答案与评分要点</h4>`;
+    if (q.type === 'read' || q.type === 'fill') html += `<p>本题不自动判分，请对照参考答案自评。</p>`;
+    if (q.type === 'read' || q.type === 'fill') html += `<p>${writtenReferenceAnswer(q)}</p>`;
+    if (q.explain) html += `<p>${inline(q.explain)}</p>`;
     if (q.reference) html += `<p>${inline(q.reference)}</p>`;
     if (q.referenceCode) html += codeBlock('参考代码', q.referenceCode);
     html += writtenSamplesHtml(q);
@@ -1359,7 +1369,7 @@
   function writtenScorePanel() {
     if (!W().submitted) return '';
     const s = writtenScoreInfo();
-    return `<div class="score-panel show" id="writtenScorePanel"><strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 主观题自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分会自动更新。</p></div>`;
+    return `<div class="score-panel show" id="writtenScorePanel"><strong>${s.total.toFixed(1)} / 100</strong><p>选择题自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目对照参考答案自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p></div>`;
   }
 
   function renderWrittenQuestion(sec, q, idx) {
@@ -1389,8 +1399,9 @@
     } else {
       body = `<textarea class="q-input text" data-wessay="${esc(q.id)}" placeholder="在此填写思路或代码（可选；提交后对照参考答案自评）" ${submitted ? 'disabled' : ''}>${esc(typeof a === 'string' ? a : '')}</textarea>`;
     }
-    const feedback = submitted && ['single', 'multi', 'read', 'fill'].includes(q.type) ? writtenResultBox(q) : '';
-    const reference = submitted && !['single', 'multi', 'read', 'fill'].includes(q.type) ? writtenSubjectiveBox(q) : '';
+    const isChoice = q.type === 'single' || q.type === 'multi';
+    const feedback = submitted && isChoice ? writtenResultBox(q) : '';
+    const reference = submitted && !isChoice ? writtenSubjectiveBox(q) : '';
     return `<div class="q-card" data-written-q="${esc(q.id)}">
       <div class="q-head"><span class="q-num">${idx + 1}.</span><span class="q-marks">${q.marks} 分</span></div>
       ${q.stem ? `<p class="q-stem">${inline(fillStem(q, q.stem))}</p>` : ''}
@@ -1410,7 +1421,7 @@
     const structure = sections.map((sec) => `<li><button type="button" class="rail-jump" data-scroll="${esc(sec.id)}">${esc(sec.title)} · ${sec.marks} 分</button></li>`).join('');
     rail.innerHTML = `
       <div class="rail-card"><h3>本卷结构</h3><ul class="rail-list">${structure}</ul></div>
-      ${s ? `<div class="rail-card"><h3>当前得分</h3><div class="rail-quote"><strong style="font-size:1.6rem;color:var(--ink)">${s.total.toFixed(1)}</strong> / ${set ? set.total : 100}<br><span style="font-size:.72rem">自动 ${s.auto.toFixed(1)} + 自评 ${s.self.toFixed(1)}</span></div></div>` : ''}
+      ${s ? `<div class="rail-card"><h3>当前得分</h3><div class="rail-quote"><strong style="font-size:1.6rem;color:var(--ink)">${s.total.toFixed(1)}</strong> / ${set ? set.total : 100}<br><span style="font-size:.72rem">选择 ${s.auto.toFixed(1)} + 自评 ${s.self.toFixed(1)}</span></div></div>` : ''}
       <div class="rail-card"><h3>操作</h3><div class="rail-actions"><a class="rail-btn" href="#/machine/m1">机考预测</a><a class="rail-btn" href="#/wrong">错题本</a><a class="rail-btn" href="#/cards">复习闪卡</a><button class="rail-btn" type="button" onclick="window.print()">打印本卷</button></div></div>`;
   }
 
@@ -1455,12 +1466,12 @@
         </div>
         ${sectionsHtml}
         <div class="exam-actions">
-          ${submitted ? `<button class="btn small ghost" type="button" data-written-reset-answers>重新作答</button>` : `<button class="btn primary" type="button" data-written-submit>交卷并判分</button>`}
+          ${submitted ? `<button class="btn small ghost" type="button" data-written-reset-answers>重新作答</button>` : `<button class="btn primary" type="button" data-written-submit>交卷（选择题判分）</button>`}
           <button class="btn small ghost" type="button" onclick="window.print()">打印本卷</button>
-          <span style="color:var(--muted);font-size:.74rem">交卷后客观题自动判分，主观题按评分要点自评。</span>
+          <span style="color:var(--muted);font-size:.74rem">交卷后选择题自动判分，其余题目对照参考答案自评。</span>
         </div>
         ${writtenScorePanel()}
-        <p class="exam-footnote">自动判分适用于单选、多选、读程序与程序填空；画流程图题需交卷后对照参考流程自评。建议先独立完成，再核对答案。</p>
+        <p class="exam-footnote">自动判分仅适用于单选题和多选题；填空题、读程序题、程序填空题与画流程图题交卷后显示参考答案，供对照自评。建议先独立完成，再核对答案。</p>
       </div>
     </div>`;
     renderRailWritten();
@@ -2178,7 +2189,7 @@
     const panel = document.getElementById('writtenScorePanel');
     if (panel) {
       const s = writtenScoreInfo();
-      panel.innerHTML = `<strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 主观题自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分会自动更新。</p>`;
+      panel.innerHTML = `<strong>${s.total.toFixed(1)} / 100</strong><p>选择题自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目对照参考答案自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p>`;
     }
     if (routeState().name === 'written') renderRailWritten();
   }
@@ -2443,7 +2454,7 @@
     if (t.closest('[data-written-pause]')) { pauseWrittenTimer(); return; }
     if (t.closest('[data-written-reset-timer]')) { resetWrittenTimer(); return; }
     if (t.closest('[data-written-submit]')) {
-      if (window.confirm('交卷后将显示参考答案并自动判分。确认交卷？')) submitWritten();
+      if (window.confirm('交卷后将显示参考答案；仅单选题和多选题自动判分。确认交卷？')) submitWritten();
       return;
     }
     if (t.closest('[data-written-reset-answers]')) {
