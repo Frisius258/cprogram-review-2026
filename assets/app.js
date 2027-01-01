@@ -1313,7 +1313,7 @@
     let correctText = '';
     if (q.type === 'single') correctText = `正确答案：${LETTERS[q.answer]}`;
     else if (q.type === 'multi') correctText = `正确答案：${q.answer.map((i) => LETTERS[i]).join('、')}`;
-    else if (q.type === 'read') correctText = `参考答案：<code>${esc(q.answer)}</code>`;
+    else if (q.type === 'read') correctText = `参考答案：<code class="read-answer">${esc(q.answer)}</code>`;
     else if (q.type === 'fill') correctText = `参考答案：${q.blanks.map((b) => `${esc(b.label)} <code>${esc(b.answer)}</code>`).join('；')}`;
     const scoreText = q.type === 'fill' && !ok ? `（得分 ${writtenFillScore(q).toFixed(1)} / ${q.marks}）` : '';
     return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}${scoreText}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
@@ -1380,7 +1380,7 @@
         return `<button type="button" class="${cls}" data-wopt="${i}" data-wqid="${esc(q.id)}" ${submitted ? 'disabled' : ''}><span class="opt-letter">${LETTERS[i]}</span><span>${inline(opt)}</span></button>`;
       }).join('') + '</div>';
     } else if (q.type === 'read') {
-      body = `<input class="q-input" data-winput="${esc(q.id)}" value="${esc(a || '')}" placeholder="输入运行结果" ${submitted ? 'disabled' : ''}>`;
+      body = `<textarea class="q-input text read-input" rows="5" data-winput="${esc(q.id)}" placeholder="输入运行结果，每行对应一行输出，可直接按回车换行" spellcheck="false" ${submitted ? 'disabled' : ''}>${esc(a || '')}</textarea>`;
     } else if (q.type === 'fill') {
       const obj = (a && typeof a === 'object') ? a : {};
       body = `<div class="blank-grid">` + q.blanks.map((b) => `<div class="blank-item"><label>${esc(b.label)}</label><input data-wblank="${esc(b.id)}" data-wqid="${esc(q.id)}" value="${esc(obj[b.id] || '')}" ${submitted ? 'disabled' : ''}></div>`).join('') + '</div>';
