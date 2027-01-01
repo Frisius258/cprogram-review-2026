@@ -56,7 +56,18 @@
       const key = from + '|' + port + '|' + to;
       if (seenEdges.has(key)) return;
       seenEdges.add(key);
-      edges.push({ id: String(e.id || ('e' + (edges.length + 1))), from, fromPort: port, to });
+      const via = [];
+      if (Array.isArray(e.via)) {
+        e.via.forEach((p) => {
+          if (!p) return;
+          const x = Number(p.x), y = Number(p.y);
+          if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+          via.push({ x: Math.max(0, x), y: clamp(y, 0, CANVAS_HEIGHT) });
+        });
+      }
+      const edge = { id: String(e.id || ('e' + (edges.length + 1))), from, fromPort: port, to };
+      if (via.length) edge.via = via;
+      edges.push(edge);
     });
     let nextId = Number(raw.nextId) || 1;
     for (const x of [...nodes.map((n) => n.id), ...edges.map((e) => e.id)]) {
@@ -84,10 +95,10 @@
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
-    let title = '点击下方圆点开始连线，上方圆点为连线入口；点击文字编辑；按住拖动移动';
+    let title = '点击下方圆点开始连线，连线时点击画布空白处可添加拐点；点击文字编辑；按住拖动移动';
     if (type === 'start') title = '点击下方圆点开始连线；点击文字编辑；按住拖动移动';
     else if (type === 'end') title = '上方圆点为连线入口；点击文字编辑；按住拖动移动';
-    else if (type === 'decision') title = '点击左右圆点分别开始“是/否”分支连线；上方圆点为连线入口；点击文字编辑；按住拖动移动';
+    else if (type === 'decision') title = '点击左右圆点分别开始“是/否”分支连线；连线时点击画布空白处可添加拐点；点击文字编辑；按住拖动移动';
     const dots = [];
     if (!readOnly) {
       if (type !== 'start') dots.push('<span class="flow-connect in" data-flow-in="in" title="连线从这里进入"></span>');
@@ -126,7 +137,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点下方的圆点开始连线，再点击变色的可进入节点完成连接（判断节点左右圆点分别为“是/否”分支）；上方圆点为连线入口；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点下方的圆点开始连线，在画布空白处点击可添加拐点（可多次），最后点击变色的可进入节点完成连接（判断节点左右圆点分别为“是/否”分支）；有拐点的连线自动按直角走线；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -153,10 +164,70 @@
     };
   }
 
+  function samePoint(a, b) {
+    return Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
+  }
+
+  function simplifyOrtho(points) {
+    const out = [];
+    points.forEach((p) => {
+      if (!out.length || !samePoint(out[out.length - 1], p)) out.push(p);
+    });
+    for (let i = out.length - 2; i > 0; i--) {
+      const a = out[i - 1], b = out[i], c = out[i + 1];
+      const sameX = Math.abs(a.x - b.x) < 0.5 && Math.abs(b.x - c.x) < 0.5;
+      const sameY = Math.abs(a.y - b.y) < 0.5 && Math.abs(b.y - c.y) < 0.5;
+      if (sameX || sameY) {
+        out.splice(i, 1);
+        i--;
+      }
+    }
+    return out;
+  }
+
+  function orthoRoute(s, t, via, fromPort) {
+    const raw = [];
+    const push = (p) => {
+      if (!raw.length || !samePoint(raw[raw.length - 1], p)) raw.push(p);
+    };
+    push(s);
+    let cur = s;
+    via.forEach((w, i) => {
+      if (i === 0 && (fromPort === 'yes' || fromPort === 'no')) {
+        push({ x: w.x, y: cur.y });
+      } else {
+        push({ x: cur.x, y: w.y });
+      }
+      push(w);
+      cur = w;
+    });
+    if (Math.abs(cur.x - t.x) < 0.5) {
+      push(t);
+    } else {
+      let midY = (cur.y + t.y) / 2;
+      if (Math.abs(cur.y - t.y) < 0.5) midY = t.y - 24;
+      if (midY < 0) midY = t.y + 24;
+      push({ x: cur.x, y: midY });
+      push({ x: t.x, y: midY });
+      push(t);
+    }
+    const points = simplifyOrtho(raw);
+    const first = points.length > 1 ? points[1] : s;
+    const dx = first.x - s.x, dy = first.y - s.y;
+    const len = Math.hypot(dx, dy);
+    const lead = len > 0.5 ? Math.min(24, len / 2) : 0;
+    return {
+      points,
+      d: points.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' '),
+      labelX: s.x + (len > 0.5 ? dx / len * lead : 0),
+      labelY: s.y + (len > 0.5 ? dy / len * lead : 0)
+    };
+  }
+
   function layout(editor, qid, state, readOnly) {
     const svg = editor.querySelector('.flow-svg');
     if (!svg) return;
-    svg.querySelectorAll('.flow-edge, .flow-edge-label, .flow-temp').forEach((el) => el.remove());
+    svg.querySelectorAll('.flow-edge, .flow-edge-label, .flow-temp, .flow-via').forEach((el) => el.remove());
     const markerId = markerIdFor(qid);
     const byId = new Map(state.nodes.map((n) => [n.id, n]));
     for (const e of state.edges) {
@@ -165,7 +236,8 @@
       if (!from || !to) continue;
       const s = portPoint(from, e.fromPort, 'out');
       const t = portPoint(to, 'in', 'in');
-      const geo = edgePath(s, t);
+      const via = Array.isArray(e.via) ? e.via : [];
+      const geo = via.length ? orthoRoute(s, t, via, e.fromPort) : edgePath(s, t);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'flow-edge');
       path.setAttribute('data-flow-edge', e.id);
@@ -181,6 +253,16 @@
         text.setAttribute('y', geo.labelY);
         text.textContent = e.fromPort === 'yes' ? '是' : '否';
         svg.appendChild(text);
+      }
+      if (!readOnly) {
+        via.forEach((p) => {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('class', 'flow-via');
+          dot.setAttribute('cx', p.x);
+          dot.setAttribute('cy', p.y);
+          dot.setAttribute('r', '3.5');
+          svg.appendChild(dot);
+        });
       }
     }
   }
@@ -216,6 +298,7 @@
       window.removeEventListener('pointerdown', pending.onDown, true);
       window.removeEventListener('keydown', pending.onKey);
       if (pending.temp && pending.temp.parentNode) pending.temp.remove();
+      editor.querySelectorAll('.flow-temp-via').forEach((el) => el.remove());
       if (pending.sourceEl) pending.sourceEl.classList.remove('flow-source');
       editor.querySelectorAll('.flow-target').forEach((el) => el.classList.remove('flow-target'));
       editor.classList.remove('flow-connecting');
@@ -255,7 +338,14 @@
       }
       const fromPort = pending.fromPort;
       if (!state.edges.some((e) => e.from === source.id && e.fromPort === fromPort && e.to === target.id)) {
-        state.edges.push({ id: 'e' + state.nextId++, from: source.id, fromPort, to: target.id });
+        const edge = { id: 'e' + state.nextId++, from: source.id, fromPort, to: target.id };
+        if (pending.via.length) {
+          edge.via = pending.via.map((p) => ({
+            x: Math.round(p.x * 10) / 10,
+            y: Math.round(p.y * 10) / 10
+          }));
+        }
+        state.edges.push(edge);
         commit();
       }
       cancelPending();
@@ -273,7 +363,10 @@
       const update = (ev) => {
         const rect = canvasRect();
         const s = portPoint(node, fromPort, 'out');
-        const geo = edgePath(s, { x: ev.clientX - rect.left, y: ev.clientY - rect.top });
+        const cursor = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+        const geo = pending && pending.via.length
+          ? orthoRoute(s, cursor, pending.via, fromPort)
+          : edgePath(s, cursor);
         temp.setAttribute('d', geo.d);
       };
       const onMove = (ev) => update(ev);
@@ -286,6 +379,7 @@
         sourceId: node.id,
         fromPort,
         temp,
+        via: [],
         onMove,
         onDown,
         onKey,
@@ -300,6 +394,25 @@
       });
       editor.classList.add('flow-connecting');
       update(event);
+    }
+
+    function addPendingWaypoint(event) {
+      if (!pending) return;
+      const rect = canvasRect();
+      const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      const last = pending.via[pending.via.length - 1];
+      if (last && samePoint(last, point)) return;
+      pending.via.push(point);
+      const svg = editor.querySelector('.flow-svg');
+      if (svg) {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('class', 'flow-temp-via');
+        dot.setAttribute('cx', point.x);
+        dot.setAttribute('cy', point.y);
+        dot.setAttribute('r', '4');
+        svg.appendChild(dot);
+      }
+      pending.onMove(event);
     }
 
     editor.addEventListener('click', (event) => {
@@ -388,8 +501,13 @@
             finishConnection(targetNode.getAttribute('data-flow-node'));
             return;
           }
+          if (event.target.closest('.flow-canvas')) {
+            event.preventDefault();
+            addPendingWaypoint(event);
+            return;
+          }
           cancelPending();
-          if (!event.target.closest('[data-flow-add]') && !event.target.closest('[data-flow-clear]') && !event.target.closest('[data-flow-edge]')) return;
+          return;
         }
       }
       if (event.target.closest('[data-flow-del]') || event.target.closest('.flow-toolbar')) return;

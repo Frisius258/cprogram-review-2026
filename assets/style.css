@@ -663,6 +663,8 @@ kbd {
 .flow-svg .flow-edge:hover { stroke: var(--tangerine, #c2542d); stroke-width: 2.4; }
 .flow-svg .flow-temp { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
 .flow-svg .flow-edge-label { fill: var(--teal); font-size: 11px; font-family: var(--sans); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; text-anchor: middle; }
+.flow-svg .flow-via { fill: var(--paper); stroke: var(--teal); stroke-width: 1.5; pointer-events: none; }
+.flow-svg .flow-temp-via { fill: var(--teal); stroke: var(--paper); stroke-width: 1.5; pointer-events: none; }
 .flow-svg marker path { fill: var(--teal); }
 .flow-node { position: absolute; z-index: 2; box-sizing: border-box; }
 .flow-node .flow-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
