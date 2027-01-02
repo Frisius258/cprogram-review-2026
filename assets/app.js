@@ -1427,8 +1427,7 @@
       let detail = '';
       if (ev.ok) detail = multi ? `（${ev.okCount} / ${ev.blanks.length} 空）` : '';
       else detail = multi ? `（答对 ${ev.okCount} / ${ev.blanks.length} 空，得 ${writtenFillScore(q).toFixed(1)} / ${q.marks} 分）` : '';
-      const orderNote = q.anyOrder ? '<span class="explain">各空答案顺序可互换，已按答案集合匹配。</span>' : '';
-      return `<div class="q-result show ${ev.ok ? 'ok' : 'bad'}">${ev.ok ? '回答正确' : '回答错误'}${detail}。${writtenReferenceAnswer(q)}${orderNote}</div>`;
+      return `<div class="q-result show ${ev.ok ? 'ok' : 'bad'}">${ev.ok ? '回答正确' : '回答错误'}${detail}。${writtenReferenceAnswer(q)}</div>`;
     }
     return '';
   }
