@@ -93,6 +93,9 @@
   const rail = document.getElementById('rail');
   const toc = document.getElementById('toc');
   const toastEl = document.getElementById('toast');
+  const toolsDrawer = document.getElementById('toolsDrawer');
+  const toolsOverlay = document.getElementById('toolsOverlay');
+  const toolsBtn = document.getElementById('toolsBtn');
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -295,7 +298,10 @@
       else if (type === 'h2') {
         const hid = `${ctx.id || 'sec'}-sec-${idx}`;
         headings.push({ id: hid, text: b.text });
-        html += `<h2 id="${hid}">${inline(b.text)}</h2>`;
+        const numbered = /^([0-9]+(?:\.[0-9]+)*)\s+([\s\S]+)$/.exec(String(b.text));
+        html += numbered
+          ? `<h2 id="${hid}"><span class="h2-index">${esc(numbered[1])}</span>${inline(numbered[2])}</h2>`
+          : `<h2 id="${hid}">${inline(b.text)}</h2>`;
       } else if (type === 'h3') html += `<h3>${inline(b.text)}</h3>`;
       else if (type === 'list') {
         const tag = b.ordered ? 'ol' : 'ul';
@@ -443,19 +449,84 @@
     });
   }
 
+  function updateTopNav(route) {
+    const key = route.name === 'chapter' || route.name === 'home' ? 'review' : route.name;
+    $$('.top-nav [data-topnav]').forEach((a) => {
+      const active = a.dataset.topnav === key;
+      a.classList.toggle('active', active);
+      if (active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  const raf = (cb) => (window.requestAnimationFrame ? window.requestAnimationFrame(cb) : setTimeout(cb, 16));
+  let pageTocFrame = 0;
+  function schedulePageToc() {
+    if (pageTocFrame) return;
+    pageTocFrame = raf(() => {
+      pageTocFrame = 0;
+      updatePageTocActive();
+    });
+  }
+  function updatePageTocActive() {
+    const links = $$('.page-toc a[data-page-toc]');
+    if (!links.length) return;
+    const topbar = document.querySelector('.topbar');
+    const offset = (topbar ? topbar.offsetHeight : 60) + 96;
+    let current = links[0].dataset.pageToc;
+    links.forEach((a) => {
+      const el = document.getElementById(a.dataset.pageToc);
+      if (el && el.getBoundingClientRect().top <= offset) current = a.dataset.pageToc;
+    });
+    links.forEach((a) => a.classList.toggle('active', a.dataset.pageToc === current));
+    $$('.page-section-links a[data-scroll]').forEach((a) => {
+      a.classList.toggle('active', a.dataset.scroll === current);
+    });
+  }
+
   function closeMobileSidebar() {
     sidebar.classList.remove('open');
     mobileOverlay.classList.remove('show');
+    const btn = document.getElementById('menuBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
   function toggleMobileSidebar() {
-    sidebar.classList.toggle('open');
-    mobileOverlay.classList.toggle('show');
+    const open = !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
+    mobileOverlay.classList.toggle('show', open);
+    const btn = document.getElementById('menuBtn');
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    if (open) closeTools();
+  }
+
+  function closeTools() {
+    if (!toolsDrawer) return;
+    toolsDrawer.classList.remove('open');
+    toolsDrawer.setAttribute('aria-hidden', 'true');
+    toolsOverlay.classList.remove('show');
+    if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openTools() {
+    if (!toolsDrawer) return;
+    closeMobileSidebar();
+    toolsDrawer.classList.add('open');
+    toolsDrawer.setAttribute('aria-hidden', 'false');
+    toolsOverlay.classList.add('show');
+    if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'true');
+    const close = document.getElementById('toolsClose');
+    if (close) close.focus({ preventScroll: true });
   }
 
   function applyTheme() {
     document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light';
     const btn = document.getElementById('themeBtn');
-    if (btn) btn.textContent = state.theme === 'dark' ? '☀' : '☾';
+    if (btn) {
+      const label = state.theme === 'dark' ? '日间' : '夜间';
+      const hint = state.theme === 'dark' ? '切换到日间模式' : '切换到夜间模式';
+      btn.textContent = label;
+      btn.title = hint;
+      btn.setAttribute('aria-label', hint);
+    }
   }
   function applyFontScale() {
     document.documentElement.style.setProperty('--scale', String(state.fontScale));
@@ -743,15 +814,12 @@
     return rec;
   }
 
-  function normText(s) {
-    return String(s == null ? '' : s).replace(/\s+/g, '').replace(/;+$/g, '').toLowerCase();
+  function resultHtml(className, ok, content) {
+    return `<div class="${className} show ${ok ? 'ok' : 'bad'}">${content}</div>`;
   }
 
   function quizCorrect(q, rec) {
-    if (q.type === 'fill') {
-      const accepted = q.accept && q.accept.length ? q.accept : [q.answer];
-      return accepted.some((a) => normText(a) === normText(rec.value));
-    }
+    if (q.type === 'fill') return fillBlankAccepted(q, rec.value);
     if (q.type === 'single') return rec.selected === q.answer;
     if (q.type === 'multi') {
       const a = Array.isArray(rec.selected) ? [...rec.selected].sort((x, y) => x - y) : [];
@@ -799,7 +867,7 @@
       const ansText = q.type === 'fill'
         ? `参考答案：<code>${esc(q.answer)}</code>`
         : `正确答案：${(Array.isArray(q.answer) ? q.answer : [q.answer]).map((i) => letters[i]).join('、')}`;
-      feedback = `<div class="feedback show ${rec.correct ? 'ok' : 'bad'}">${rec.correct ? '回答正确。' : '回答错误。'}${ansText}<span class="explain">${inline(q.explain || '')}</span></div>`;
+      feedback = resultHtml('feedback', rec.correct, `${rec.correct ? '回答正确。' : '回答错误。'}${ansText}<span class="explain">${inline(q.explain || '')}</span>`);
     }
     let actions = '';
     if (!rec.checked) {
@@ -836,15 +904,30 @@
     const prev = chapters[info.i - 1];
     const next = chapters[info.i + 1];
     const { html, headings } = renderBlocks(ch.blocks, { id: ch.id });
+    const firstHeading = headings[0];
+    const firstLabel = firstHeading ? firstHeading.text : ch.title;
+    const tagsHtml = (ch.tags || []).length
+      ? `<div class="chapter-tags chip-row">${ch.tags.map((t) => `<span class="chip${/P0|高频|必读/.test(t) ? ' hot' : ''}">${esc(t)}</span>`).join('')}</div>`
+      : '';
+    const pageToc = headings.length
+      ? `<nav class="page-toc" aria-label="本页目录"><span class="page-toc-label">页内目录</span>${headings.map((h, i) => `<a href="#/chapter/${ch.id}" data-scroll="${h.id}" data-page-toc="${h.id}"${i === 0 ? ' class="active"' : ''}>${esc(h.text)}</a>`).join('')}</nav>`
+      : '';
     view.innerHTML = `<article class="paper chapter">
       <header class="chapter-head">
-        <div class="chapter-part">${esc(ch.part)} · 第 ${esc(ch.num)} 章</div>
+        <nav class="chapter-crumbs" aria-label="面包屑">
+          <a href="#/home">课程复习</a><span class="sep">/</span>
+          <span>第 ${esc(ch.num)} 章</span><span class="sep">/</span>
+          ${firstHeading ? `<a href="#/chapter/${ch.id}" data-scroll="${firstHeading.id}">${esc(firstLabel)}</a>` : `<span>${esc(ch.title)}</span>`}
+        </nav>
         <h1 class="chapter-title">${esc(ch.title)}</h1>
         <p class="chapter-sub">${esc(ch.subtitle || '')}</p>
         <div class="chapter-meta">
-          <span>预计 ${ch.minutes || 8} 分钟</span><span class="dot"></span>
-          <span class="chip-row">${(ch.tags || []).map((t) => `<span class="chip${/P0|高频|必读/.test(t) ? ' hot' : ''}">${esc(t)}</span>`).join('')}</span>
+          <span>${esc(ch.part)}</span><span class="dot"></span>
+          <span>${headings.length} 节</span><span class="dot"></span>
+          <span>约 ${ch.minutes || 8} 分钟</span>
         </div>
+        ${tagsHtml}
+        ${pageToc}
       </header>
       <div class="prose">${html}</div>
       ${renderQuizSection(ch)}
@@ -1294,9 +1377,8 @@
       for (let i = 0; i < values.length; i += 1) {
         tryMatch(i, new Array(blanks.length).fill(false));
       }
-      const matchedInputs = new Set(matchBlank.filter((v) => v >= 0));
-      const checks = blanks.map((b, i) => matchedInputs.has(i));
-      const okCount = matchedInputs.size;
+      const checks = matchBlank.map((v) => v >= 0);
+      const okCount = checks.filter(Boolean).length;
       return { blanks, checks, okCount, ok: okCount === blanks.length, anyOrder: true };
     }
     const checks = blanks.map((b) => fillBlankAccepted(b, obj[b.id]));
@@ -1322,9 +1404,12 @@
     return false;
   }
 
-  function writtenFillScore(q) {
-    const ev = evaluateWrittenFill(q);
+  function writtenFillScoreFrom(q, ev) {
     return ev.blanks.length ? q.marks * ev.okCount / ev.blanks.length : 0;
+  }
+
+  function writtenFillScore(q) {
+    return writtenFillScoreFrom(q, evaluateWrittenFill(q));
   }
 
   function writtenScoreInfo() {
@@ -1408,28 +1493,33 @@
     render();
   }
 
-  function writtenResultBox(q) {
-    if (!W().submitted) return '';
-    if (q.type === 'single' || q.type === 'multi') {
-      const ok = writtenIsCorrect(q);
-      let correctText = '';
-      if (q.type === 'single') correctText = `正确答案：${LETTERS[q.answer]}`;
-      else if (q.type === 'multi') correctText = `正确答案：${q.answer.map((i) => LETTERS[i]).join('、')}`;
-      return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
-    }
-    if (q.type === 'read') {
-      const ok = writtenIsCorrect(q);
-      return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}。${writtenReferenceAnswer(q)}</div>`;
-    }
+  function writtenCorrectAnswerText(q) {
+    if (q.type === 'single') return `正确答案：${LETTERS[q.answer]}`;
+    if (q.type === 'multi') return `正确答案：${q.answer.map((i) => LETTERS[i]).join('、')}`;
+    return '';
+  }
+
+  // 自动判分题的提交结果统一从 writtenOutcome 生成，避免各题型重复拼装判分文案。
+  function writtenOutcome(q) {
+    if (!writtenIsAuto(q)) return null;
     if (q.type === 'fill') {
       const ev = evaluateWrittenFill(q);
       const multi = ev.blanks.length > 1;
       let detail = '';
       if (ev.ok) detail = multi ? `（${ev.okCount} / ${ev.blanks.length} 空）` : '';
-      else detail = multi ? `（答对 ${ev.okCount} / ${ev.blanks.length} 空，得 ${writtenFillScore(q).toFixed(1)} / ${q.marks} 分）` : '';
-      return `<div class="q-result show ${ev.ok ? 'ok' : 'bad'}">${ev.ok ? '回答正确' : '回答错误'}${detail}。${writtenReferenceAnswer(q)}</div>`;
+      else detail = multi ? `（答对 ${ev.okCount} / ${ev.blanks.length} 空，得 ${writtenFillScoreFrom(q, ev).toFixed(1)} / ${q.marks} 分）` : '';
+      return { ok: ev.ok, content: `${ev.ok ? '回答正确' : '回答错误'}${detail}。${writtenReferenceAnswer(q)}` };
     }
-    return '';
+    const ok = writtenIsCorrect(q);
+    const head = ok ? '回答正确' : '回答错误';
+    if (q.type === 'read') return { ok, content: `${head}。${writtenReferenceAnswer(q)}` };
+    return { ok, content: `${head}。${writtenCorrectAnswerText(q)}<span class="explain">${inline(q.explain || '')}</span>` };
+  }
+
+  function writtenResultBox(q) {
+    if (!W().submitted) return '';
+    const outcome = writtenOutcome(q);
+    return outcome ? resultHtml('q-result', outcome.ok, outcome.content) : '';
   }
 
   function sampleBlockHtml(label, content, extraClass = '') {
@@ -1477,10 +1567,13 @@
     return `<div class="reference show"><h4>${auto ? '解析与参考' : '参考答案与评分要点'}</h4>${html}</div>`;
   }
 
+  function writtenScoreDetailHtml(s) {
+    return `<strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p>`;
+  }
+
   function writtenScorePanel() {
     if (!W().submitted) return '';
-    const s = writtenScoreInfo();
-    return `<div class="score-panel show" id="writtenScorePanel"><strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p></div>`;
+    return `<div class="score-panel show" id="writtenScorePanel">${writtenScoreDetailHtml(writtenScoreInfo())}</div>`;
   }
 
   function renderWrittenQuestion(sec, q, idx) {
@@ -2307,10 +2400,7 @@
 
   function refreshWrittenScoreUI() {
     const panel = document.getElementById('writtenScorePanel');
-    if (panel) {
-      const s = writtenScoreInfo();
-      panel.innerHTML = `<strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p>`;
-    }
+    if (panel) panel.innerHTML = writtenScoreDetailHtml(writtenScoreInfo());
     if (routeState().name === 'written') renderRailWritten();
   }
 
@@ -2338,6 +2428,7 @@
       writtenTimerId = null;
     }
     closeMobileSidebar();
+    closeTools();
     if (route.name === 'chapter') renderChapter(route.id);
     else if (route.name === 'written') renderWritten(route.setId);
     else if (route.name === 'machine') renderMachine(route.problemId);
@@ -2347,11 +2438,13 @@
     else renderHome();
     buildTOC();
     updateTOCActive(route);
+    updateTopNav(route);
     updateTopProgress();
     const pending = pendingSearchQuery;
     pendingSearchQuery = '';
     if (pending) applySearchHighlight(pending);
     else window.scrollTo(0, 0);
+    if (route.name === 'chapter') schedulePageToc();
   }
 
   /* ---------- global interactions ---------- */
@@ -2380,6 +2473,7 @@
     const scrollLink = t.closest('[data-scroll]');
     if (scrollLink) {
       e.preventDefault();
+      if (toolsDrawer && toolsDrawer.contains(scrollLink)) closeTools();
       const target = document.getElementById(scrollLink.dataset.scroll);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
@@ -2402,6 +2496,10 @@
     if (t.closest('#menuBtn')) { toggleMobileSidebar(); return; }
     if (t.closest('#mobileOverlay')) { closeMobileSidebar(); return; }
     if (t.closest('.toc-link')) { closeMobileSidebar(); return; }
+    if (t.closest('#toolsBtn')) { openTools(); return; }
+    if (t.closest('#toolsClose')) { closeTools(); return; }
+    if (t.closest('#toolsOverlay')) { closeTools(); return; }
+    if (t.closest('#rail a[href]')) { closeTools(); return; }
     if (t.closest('#themeBtn')) {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyTheme(); saveState(); return;
@@ -2670,6 +2768,7 @@
     }
     if (e.key === 'Escape') {
       if (!searchModal.hidden) closeSearch();
+      if (toolsDrawer && toolsDrawer.classList.contains('open')) closeTools();
       closeMobileSidebar();
       return;
     }
@@ -2695,6 +2794,8 @@
     const t = e.target;
     if (t && t.id === 'codeEditor') syncEditorScroll(t);
   }, true);
+  window.addEventListener('scroll', schedulePageToc, { passive: true });
+  window.addEventListener('resize', schedulePageToc);
 
   function init() {
     applyTheme();
