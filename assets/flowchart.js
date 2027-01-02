@@ -12,6 +12,7 @@
   };
   const TYPE_ORDER = ['start', 'end', 'io', 'process', 'decision', 'point'];
   const GRID = 20;
+  const PORT_RADIUS = 8;
   const states = new Map();
 
   function esc(value) {
@@ -28,20 +29,29 @@
     return Math.round(value / GRID) * GRID;
   }
 
-  function snappedNodeCenter(value, size, extent) {
+  function snappedNodeCenter(value, size, extent, margin) {
     const half = size / 2;
-    const min = Math.ceil(half / GRID) * GRID;
-    const max = Math.floor((extent - half) / GRID) * GRID;
-    if (min > max) return Math.max(half, Math.min(value, extent - half));
+    const keep = margin || 0;
+    const min = Math.ceil((half + keep) / GRID) * GRID;
+    const max = Math.floor((extent - half - keep) / GRID) * GRID;
+    if (min > max) return Math.max(half + keep, Math.min(value, extent - half - keep));
     return clamp(snap(value), min, max);
   }
 
   function snapNodePosition(x, y, type, canvasWidth, canvasHeight) {
     const dims = TYPES[validType(type)];
+    const margin = type === 'point' ? 0 : Math.max(portGap(type, 'v'), portGap(type, 'h')) + PORT_RADIUS;
     return {
-      x: snappedNodeCenter(x + dims.w / 2, dims.w, canvasWidth) - dims.w / 2,
-      y: snappedNodeCenter(y + dims.h / 2, dims.h, canvasHeight) - dims.h / 2
+      x: snappedNodeCenter(x + dims.w / 2, dims.w, canvasWidth, margin) - dims.w / 2,
+      y: snappedNodeCenter(y + dims.h / 2, dims.h, canvasHeight, margin) - dims.h / 2
     };
+  }
+
+  function portGap(type, axis) {
+    const dims = TYPES[validType(type)];
+    const half = (axis === 'h' ? dims.w : dims.h) / 2;
+    const gap = (GRID - (half % GRID)) % GRID;
+    return gap || GRID;
   }
 
   function defaultState() {
@@ -105,8 +115,9 @@
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
+    const portVars = `--port-gap-v:${portGap(type, 'v')}px;--port-gap-h:${portGap(type, 'h')}px;`;
     if (type === 'point') {
-      return `<div class="flow-node type-point" data-flow-node="${esc(n.id)}" title="${readOnly ? '转折点' : '转折点：拖动可移动（中心吸附 20px 网格）；点击圆点开始连线；把连线拖到这里可作为拐角'}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px">
+      return `<div class="flow-node type-point" data-flow-node="${esc(n.id)}" title="${readOnly ? '转折点' : '转折点：拖动可移动（中心吸附 20px 网格）；点击圆点开始连线；把连线拖到这里可作为拐角'}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px;${portVars}">
         <span class="flow-point-dot" aria-hidden="true"></span>
         ${readOnly ? '' : `<button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除转折点">×</button>`}
       </div>`;
@@ -125,7 +136,7 @@
         dots.push('<span class="flow-connect" data-flow-connect="out" title="点击圆点开始连线"></span>');
       }
     }
-    return `<div class="flow-node type-${type}" data-flow-node="${esc(n.id)}" title="${title}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px">
+    return `<div class="flow-node type-${type}" data-flow-node="${esc(n.id)}" title="${title}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px;${portVars}">
       <svg class="flow-shape" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">${shapeSvg(type)}</svg>
       ${readOnly ? '' : `<button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除节点">×</button>`}
       <div class="flow-text" contenteditable="${readOnly ? 'false' : 'plaintext-only'}" spellcheck="false" data-flow-text="${esc(n.id)}">${esc(n.text)}</div>
@@ -153,22 +164,24 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点，节点中心吸附 20px 网格；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；连线为直线，连线过程中点击空白处会在最近的格点创建转折点并接上它，可拖动转折点调整位置；在转折点处可以拐弯；上下模块用直线连接时自动对齐；连线未完成时按 Esc 或右键取消；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点，节点中心吸附 20px 网格；各模块的连接圆点位于模块外，圆心也落在 20px 网格交点上；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；连线为直线，连线过程中点击空白处会在最近的格点创建转折点并接上它，可拖动转折点调整位置；在转折点处可以拐弯；上下模块用直线连接时自动对齐；连线未完成时按 Esc 或右键取消；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
     return 'flow-arrow-' + String(qid).replace(/[^A-Za-z0-9_-]/g, '_');
   }
 
-  function portPoint(n, port, direction) {
+  function portPoint(n, port, direction, attach) {
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
+    const gapV = attach ? 0 : portGap(type, 'v');
+    const gapH = attach ? 0 : portGap(type, 'h');
     if (type === 'point') return { x: n.x + w / 2, y: n.y + h / 2 };
-    if (direction === 'in') return { x: n.x + w / 2, y: n.y };
-    if (port === 'yes') return { x: n.x, y: n.y + h / 2 };
-    if (port === 'no') return { x: n.x + w, y: n.y + h / 2 };
-    return { x: n.x + w / 2, y: n.y + h };
+    if (direction === 'in') return { x: n.x + w / 2, y: n.y - gapV };
+    if (port === 'yes') return { x: n.x - gapH, y: n.y + h / 2 };
+    if (port === 'no') return { x: n.x + w + gapH, y: n.y + h / 2 };
+    return { x: n.x + w / 2, y: n.y + h + gapV };
   }
 
   function edgePath(s, t) {
@@ -189,8 +202,8 @@
       const from = byId.get(e.from);
       const to = byId.get(e.to);
       if (!from || !to) continue;
-      const s = portPoint(from, e.fromPort, 'out');
-      const t = portPoint(to, 'in', 'in');
+      const s = portPoint(from, e.fromPort, 'out', readOnly);
+      const t = portPoint(to, 'in', 'in', readOnly);
       const geo = edgePath(s, t);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'flow-edge');
@@ -276,16 +289,15 @@
 
     function alignDirectTarget(source, target, fromPort) {
       if (fromPort !== 'out') return;
-      const sourceWidth = TYPES[validType(source.type)].w;
-      const sourceHeight = TYPES[validType(source.type)].h;
       const targetWidth = TYPES[validType(target.type)].w;
-      const sourceCenterX = source.x + sourceWidth / 2;
-      const dx = target.x + targetWidth / 2 - sourceCenterX;
-      const dy = target.y - (source.y + sourceHeight);
+      const sourcePort = portPoint(source, fromPort, 'out');
+      const targetPort = portPoint(target, 'in', 'in');
+      const dx = targetPort.x - sourcePort.x;
+      const dy = targetPort.y - sourcePort.y;
       if (dy <= 0 || Math.abs(dx) >= dy) return;
       const canvas = editor.querySelector('.flow-canvas');
       const maxX = Math.max(0, canvas.clientWidth - targetWidth);
-      const alignedX = sourceCenterX - targetWidth / 2;
+      const alignedX = sourcePort.x - targetWidth / 2;
       if (alignedX < 0 || alignedX > maxX) return;
       if (Math.abs(target.x - alignedX) < 0.01) return;
       target.x = alignedX;
