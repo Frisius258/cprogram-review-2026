@@ -7,9 +7,10 @@
     end: { label: '结束', w: 136, h: 48 },
     io: { label: '输入/输出', w: 156, h: 56 },
     process: { label: '处理', w: 156, h: 56 },
-    decision: { label: '条件？', w: 164, h: 88 }
+    decision: { label: '条件？', w: 164, h: 88 },
+    point: { label: '转折点', w: 28, h: 28 }
   };
-  const TYPE_ORDER = ['start', 'end', 'io', 'process', 'decision'];
+  const TYPE_ORDER = ['start', 'end', 'io', 'process', 'decision', 'point'];
   const GRID = 20;
   const states = new Map();
 
@@ -104,6 +105,12 @@
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
+    if (type === 'point') {
+      return `<div class="flow-node type-point" data-flow-node="${esc(n.id)}" title="${readOnly ? '转折点' : '转折点：拖动可移动（中心吸附 20px 网格）；点击圆点开始连线；把连线拖到这里可作为拐角'}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px">
+        <span class="flow-point-dot" aria-hidden="true"></span>
+        ${readOnly ? '' : `<button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除转折点">×</button>`}
+      </div>`;
+    }
     let title = '点击下方圆点开始连线，也可直接拖到目标节点；右键取消连线；点击文字编辑；按住拖动移动（节点中心吸附 20px 网格）';
     if (type === 'start') title = '点击下方圆点开始连线，也可直接拖到目标节点；点击文字编辑；按住拖动移动（节点中心吸附 20px 网格）';
     else if (type === 'end') title = '上方圆点为连线入口；点击文字编辑；按住拖动移动（节点中心吸附 20px 网格）';
@@ -146,7 +153,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点，节点中心吸附 20px 网格；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；连线为直线，上下模块用直线连接时自动对齐；连线未完成时按 Esc 或右键取消；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点，节点中心吸附 20px 网格；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；连线为直线，连线过程中点击空白处会在最近的格点创建转折点并接上它，可拖动转折点调整位置；在转折点处可以拐弯；上下模块用直线连接时自动对齐；连线未完成时按 Esc 或右键取消；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -154,8 +161,10 @@
   }
 
   function portPoint(n, port, direction) {
-    const w = TYPES[validType(n.type)].w;
-    const h = TYPES[validType(n.type)].h;
+    const type = validType(n.type);
+    const w = TYPES[type].w;
+    const h = TYPES[type].h;
+    if (type === 'point') return { x: n.x + w / 2, y: n.y + h / 2 };
     if (direction === 'in') return { x: n.x + w / 2, y: n.y };
     if (port === 'yes') return { x: n.x, y: n.y + h / 2 };
     if (port === 'no') return { x: n.x + w, y: n.y + h / 2 };
@@ -173,7 +182,7 @@
   function layout(editor, qid, state, readOnly) {
     const svg = editor.querySelector('.flow-svg');
     if (!svg) return;
-    svg.querySelectorAll('.flow-edge, .flow-edge-label, .flow-temp').forEach((el) => el.remove());
+    svg.querySelectorAll('.flow-edge, .flow-edge-label').forEach((el) => el.remove());
     const markerId = markerIdFor(qid);
     const byId = new Map(state.nodes.map((n) => [n.id, n]));
     for (const e of state.edges) {
@@ -187,7 +196,7 @@
       path.setAttribute('class', 'flow-edge');
       path.setAttribute('data-flow-edge', e.id);
       path.setAttribute('d', geo.d);
-      path.setAttribute('marker-end', `url(#${markerId})`);
+      if (validType(to.type) !== 'point') path.setAttribute('marker-end', `url(#${markerId})`);
       path.setAttribute('vector-effect', 'non-scaling-stroke');
       if (!readOnly) path.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'title')).textContent = '点击删除连线';
       svg.appendChild(path);
@@ -324,6 +333,7 @@
       const onDown = (ev) => { if (!editor.contains(ev.target)) cancelPending(); };
       const onUp = (ev) => {
         if (!pending) return;
+        if (editor.classList.contains('flow-dragging')) return;
         if (ev.button !== undefined && ev.button !== 0) return;
         const el = document.elementFromPoint(ev.clientX, ev.clientY);
         if (!el || !editor.contains(el)) return;
@@ -367,6 +377,32 @@
       });
       editor.classList.add('flow-connecting');
       update(event);
+    }
+
+    function createTurnNode(event) {
+      if (!pending || readOnly) return;
+      const canvas = editor.querySelector('.flow-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dims = TYPES.point;
+      const centerX = snappedNodeCenter(event.clientX - rect.left, dims.w, canvas.clientWidth);
+      const centerY = snappedNodeCenter(event.clientY - rect.top, dims.h, canvas.clientHeight);
+      const old = pending;
+      const point = {
+        id: 'n' + state.nextId++,
+        type: 'point',
+        x: centerX - dims.w / 2,
+        y: centerY - dims.h / 2,
+        text: ''
+      };
+      const edge = { id: 'e' + state.nextId++, from: old.sourceId, fromPort: old.fromPort, to: point.id };
+      cancelPending();
+      state.nodes.push(point);
+      state.edges.push(edge);
+      commit();
+      editor.innerHTML = editorBody(qid, state, readOnly);
+      layout(editor, qid, state, readOnly);
+      startConnection(point, 'out', event);
     }
 
     editor.addEventListener('click', (event) => {
@@ -450,17 +486,23 @@
         } else {
           const targetNode = event.target.closest('.flow-node');
           if (targetNode) {
+            const targetId = targetNode.getAttribute('data-flow-node');
+            if (targetId !== pending.sourceId) {
+              event.preventDefault();
+              event.stopPropagation();
+              finishConnection(targetId);
+              return;
+            }
+            // Clicking the pending source falls through so it can still be dragged.
+          } else if (event.target.closest('.flow-canvas')) {
+            if (event.target.closest('.flow-edge, .flow-edge-label')) return;
             event.preventDefault();
-            event.stopPropagation();
-            finishConnection(targetNode.getAttribute('data-flow-node'));
+            createTurnNode(event);
+            return;
+          } else {
+            cancelPending();
             return;
           }
-          if (event.target.closest('.flow-canvas')) {
-            event.preventDefault();
-            return;
-          }
-          cancelPending();
-          return;
         }
       }
       if (event.target.closest('[data-flow-del]') || event.target.closest('.flow-toolbar')) return;
@@ -501,6 +543,7 @@
         const el = editor.querySelector('.flow-node[data-flow-node="' + id + '"]');
         if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
         layout(editor, qid, state, readOnly);
+        if (pending && pending.sourceId === node.id) pending.onMove(ev);
       };
       const up = (ev) => {
         window.removeEventListener('pointermove', move);

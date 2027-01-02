@@ -688,6 +688,13 @@ kbd {
 .flow-node.type-decision > .flow-connect[data-flow-connect="no"] { right: -7px; top: 50%; transform: translateY(-50%); }
 .flow-node > .flow-connect.in { left: 50%; top: -7px; transform: translateX(-50%); background: var(--tangerine, #c2542d); box-shadow: 0 0 0 1px var(--tangerine, #c2542d); cursor: crosshair; }
 .flow-node > .flow-connect.in:hover { background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.flow-node.type-point { z-index: 3; cursor: grab; }
+.flow-node.type-point:active { cursor: grabbing; }
+.flow-node.type-point .flow-point-dot { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; box-sizing: border-box; transform: translate(-50%, -50%); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--teal); pointer-events: none; }
+.flow-node.type-point:hover .flow-point-dot { background: var(--tangerine, #c2542d); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--tangerine, #c2542d); }
+.flow-node.type-point.flow-source .flow-point-dot { background: var(--teal-soft); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--teal-soft), 0 0 0 5px var(--teal); }
+.flow-node.type-point.flow-target .flow-point-dot { background: var(--tangerine, #c2542d); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--tangerine, #c2542d); }
+.flow-node.type-point .flow-del { right: -5px; top: -6px; width: 16px; height: 16px; font-size: 12px; line-height: 15px; }
 .flow-node.flow-target .flow-shape .shape-bg { stroke: var(--tangerine, #c2542d); stroke-width: 2; }
 .flow-hint { margin-top: 7px; color: var(--muted); font-size: .72rem; line-height: 1.6; }
 .written-diagram, .flow-ref-image { margin: 12px 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); }
