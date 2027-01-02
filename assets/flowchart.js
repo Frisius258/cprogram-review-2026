@@ -13,6 +13,8 @@
   const TYPE_ORDER = ['start', 'end', 'io', 'process', 'decision', 'point'];
   const GRID = 20;
   const PORT_RADIUS = 8;
+  const TURN_RADIUS = 10;
+  const TURN_HANDLE = 0.5523;
   const states = new Map();
 
   function esc(value) {
@@ -117,7 +119,7 @@
     const h = TYPES[type].h;
     const portVars = `--port-gap-v:${portGap(type, 'v')}px;--port-gap-h:${portGap(type, 'h')}px;`;
     if (type === 'point') {
-      return `<div class="flow-node type-point" data-flow-node="${esc(n.id)}" title="${readOnly ? '转折点' : '转折点：拖动可移动（中心吸附 20px 网格）；点击圆点开始连线；把连线拖到这里可作为拐角'}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px;${portVars}">
+      return `<div class="flow-node type-point" data-flow-node="${esc(n.id)}" title="${readOnly ? '转折点' : '转折点：拖动可移动（中心吸附 20px 网格）；点击节点开始连线；把连线拖到这里可作为拐角'}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px;${portVars}">
         <span class="flow-point-dot" aria-hidden="true"></span>
         ${readOnly ? '' : `<button type="button" class="flow-del" data-flow-del="${esc(n.id)}" title="删除转折点">×</button>`}
       </div>`;
@@ -164,7 +166,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点，节点中心吸附 20px 网格；各模块的连接圆点位于模块外，圆心也落在 20px 网格交点上；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；连线为直线，连线过程中点击空白处会在最近的格点创建转折点并接上它，可拖动转折点调整位置；在转折点处可以拐弯；上下模块用直线连接时自动对齐；连线未完成时按 Esc 或右键取消；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点，节点中心吸附 20px 网格；各模块的连接圆点位于模块外并用细线接回模块，圆心也落在 20px 网格交点上；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；连线由直线段组成，在转折点处自动用一小段弧线平滑拐弯；上下模块用直线连接时自动对齐；连线过程中点击空白处会在最近的格点创建转折点并接上它，可拖动转折点调整位置；连线未完成时按 Esc 或右键取消；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -192,19 +194,93 @@
     };
   }
 
+  function nodeCenter(n) {
+    const dims = TYPES[validType(n.type)];
+    return { x: n.x + dims.w / 2, y: n.y + dims.h / 2 };
+  }
+
+  function unitVector(from, to) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const len = Math.hypot(dx, dy);
+    if (!len) return null;
+    return { x: dx / len, y: dy / len, len };
+  }
+
+  function coords(value) {
+    return Math.round(value * 100) / 100;
+  }
+
+  function turnPoints(byId, edges, readOnly) {
+    const incoming = new Map();
+    const outgoing = new Map();
+    for (const e of edges) {
+      if (!byId.has(e.from) || !byId.has(e.to)) continue;
+      if (!incoming.has(e.to)) incoming.set(e.to, []);
+      incoming.get(e.to).push(e);
+      if (!outgoing.has(e.from)) outgoing.set(e.from, []);
+      outgoing.get(e.from).push(e);
+    }
+    const turns = new Map();
+    for (const node of byId.values()) {
+      if (node.type !== 'point') continue;
+      const ins = incoming.get(node.id) || [];
+      const outs = outgoing.get(node.id) || [];
+      if (ins.length !== 1 || outs.length !== 1) continue;
+      const inEdge = ins[0];
+      const outEdge = outs[0];
+      if (inEdge.id === outEdge.id) continue;
+      const inFrom = byId.get(inEdge.from);
+      const outTo = byId.get(outEdge.to);
+      if (!inFrom || !outTo) continue;
+      const p = nodeCenter(node);
+      const a = inFrom.type === 'point' ? nodeCenter(inFrom) : portPoint(inFrom, inEdge.fromPort, 'out', readOnly);
+      const b = outTo.type === 'point' ? nodeCenter(outTo) : portPoint(outTo, 'in', 'in', readOnly);
+      const vIn = unitVector(a, p);
+      const vOut = unitVector(p, b);
+      if (!vIn || !vOut) continue;
+      if (Math.abs(vIn.x * vOut.y - vIn.y * vOut.x) < 0.02) continue;
+      const r = Math.min(TURN_RADIUS, vIn.len / 2, vOut.len / 2);
+      if (r < 1) continue;
+      const tin = { x: p.x - vIn.x * r, y: p.y - vIn.y * r };
+      const tout = { x: p.x + vOut.x * r, y: p.y + vOut.y * r };
+      const c1 = { x: tin.x + vIn.x * r * TURN_HANDLE, y: tin.y + vIn.y * r * TURN_HANDLE };
+      const c2 = { x: tout.x - vOut.x * r * TURN_HANDLE, y: tout.y - vOut.y * r * TURN_HANDLE };
+      turns.set(node.id, { p, tin, tout, c1, c2 });
+    }
+    return turns;
+  }
+
+  function routedEdgePath(s, t, fromTurn, toTurn) {
+    const start = fromTurn ? fromTurn.tout : s;
+    const straightEnd = toTurn ? toTurn.tin : t;
+    let d = `M ${coords(start.x)} ${coords(start.y)} L ${coords(straightEnd.x)} ${coords(straightEnd.y)}`;
+    if (toTurn) {
+      d += ` C ${coords(toTurn.c1.x)} ${coords(toTurn.c1.y)} ${coords(toTurn.c2.x)} ${coords(toTurn.c2.y)} ${coords(toTurn.tout.x)} ${coords(toTurn.tout.y)}`;
+    }
+    return {
+      d,
+      labelX: (start.x + straightEnd.x) / 2,
+      labelY: (start.y + straightEnd.y) / 2
+    };
+  }
+
   function layout(editor, qid, state, readOnly) {
     const svg = editor.querySelector('.flow-svg');
     if (!svg) return;
     svg.querySelectorAll('.flow-edge, .flow-edge-label').forEach((el) => el.remove());
     const markerId = markerIdFor(qid);
     const byId = new Map(state.nodes.map((n) => [n.id, n]));
+    const turns = turnPoints(byId, state.edges, readOnly);
     for (const e of state.edges) {
       const from = byId.get(e.from);
       const to = byId.get(e.to);
       if (!from || !to) continue;
       const s = portPoint(from, e.fromPort, 'out', readOnly);
       const t = portPoint(to, 'in', 'in', readOnly);
-      const geo = edgePath(s, t);
+      const fromTurn = from.type === 'point' ? turns.get(from.id) : null;
+      const toTurn = to.type === 'point' ? turns.get(to.id) : null;
+      const geo = routedEdgePath(s, t, fromTurn, toTurn);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'flow-edge');
       path.setAttribute('data-flow-edge', e.id);
