@@ -93,9 +93,6 @@
   const rail = document.getElementById('rail');
   const toc = document.getElementById('toc');
   const toastEl = document.getElementById('toast');
-  const toolsDrawer = document.getElementById('toolsDrawer');
-  const toolsOverlay = document.getElementById('toolsOverlay');
-  const toolsBtn = document.getElementById('toolsBtn');
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -298,10 +295,7 @@
       else if (type === 'h2') {
         const hid = `${ctx.id || 'sec'}-sec-${idx}`;
         headings.push({ id: hid, text: b.text });
-        const numbered = /^([0-9]+(?:\.[0-9]+)*)\s+([\s\S]+)$/.exec(String(b.text));
-        html += numbered
-          ? `<h2 id="${hid}"><span class="h2-index">${esc(numbered[1])}</span>${inline(numbered[2])}</h2>`
-          : `<h2 id="${hid}">${inline(b.text)}</h2>`;
+        html += `<h2 id="${hid}">${inline(b.text)}</h2>`;
       } else if (type === 'h3') html += `<h3>${inline(b.text)}</h3>`;
       else if (type === 'list') {
         const tag = b.ordered ? 'ol' : 'ul';
@@ -449,84 +443,19 @@
     });
   }
 
-  function updateTopNav(route) {
-    const key = route.name === 'chapter' || route.name === 'home' ? 'review' : route.name;
-    $$('.top-nav [data-topnav]').forEach((a) => {
-      const active = a.dataset.topnav === key;
-      a.classList.toggle('active', active);
-      if (active) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-  }
-
-  const raf = (cb) => (window.requestAnimationFrame ? window.requestAnimationFrame(cb) : setTimeout(cb, 16));
-  let pageTocFrame = 0;
-  function schedulePageToc() {
-    if (pageTocFrame) return;
-    pageTocFrame = raf(() => {
-      pageTocFrame = 0;
-      updatePageTocActive();
-    });
-  }
-  function updatePageTocActive() {
-    const links = $$('.page-toc a[data-page-toc]');
-    if (!links.length) return;
-    const topbar = document.querySelector('.topbar');
-    const offset = (topbar ? topbar.offsetHeight : 60) + 96;
-    let current = links[0].dataset.pageToc;
-    links.forEach((a) => {
-      const el = document.getElementById(a.dataset.pageToc);
-      if (el && el.getBoundingClientRect().top <= offset) current = a.dataset.pageToc;
-    });
-    links.forEach((a) => a.classList.toggle('active', a.dataset.pageToc === current));
-    $$('.page-section-links a[data-scroll]').forEach((a) => {
-      a.classList.toggle('active', a.dataset.scroll === current);
-    });
-  }
-
   function closeMobileSidebar() {
     sidebar.classList.remove('open');
     mobileOverlay.classList.remove('show');
-    const btn = document.getElementById('menuBtn');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
   function toggleMobileSidebar() {
-    const open = !sidebar.classList.contains('open');
-    sidebar.classList.toggle('open', open);
-    mobileOverlay.classList.toggle('show', open);
-    const btn = document.getElementById('menuBtn');
-    if (btn) btn.setAttribute('aria-expanded', String(open));
-    if (open) closeTools();
-  }
-
-  function closeTools() {
-    if (!toolsDrawer) return;
-    toolsDrawer.classList.remove('open');
-    toolsDrawer.setAttribute('aria-hidden', 'true');
-    toolsOverlay.classList.remove('show');
-    if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
-  }
-  function openTools() {
-    if (!toolsDrawer) return;
-    closeMobileSidebar();
-    toolsDrawer.classList.add('open');
-    toolsDrawer.setAttribute('aria-hidden', 'false');
-    toolsOverlay.classList.add('show');
-    if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'true');
-    const close = document.getElementById('toolsClose');
-    if (close) close.focus({ preventScroll: true });
+    sidebar.classList.toggle('open');
+    mobileOverlay.classList.toggle('show');
   }
 
   function applyTheme() {
     document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light';
     const btn = document.getElementById('themeBtn');
-    if (btn) {
-      const label = state.theme === 'dark' ? '日间' : '夜间';
-      const hint = state.theme === 'dark' ? '切换到日间模式' : '切换到夜间模式';
-      btn.textContent = label;
-      btn.title = hint;
-      btn.setAttribute('aria-label', hint);
-    }
+    if (btn) btn.textContent = state.theme === 'dark' ? '☀' : '☾';
   }
   function applyFontScale() {
     document.documentElement.style.setProperty('--scale', String(state.fontScale));
@@ -904,30 +833,15 @@
     const prev = chapters[info.i - 1];
     const next = chapters[info.i + 1];
     const { html, headings } = renderBlocks(ch.blocks, { id: ch.id });
-    const firstHeading = headings[0];
-    const firstLabel = firstHeading ? firstHeading.text : ch.title;
-    const tagsHtml = (ch.tags || []).length
-      ? `<div class="chapter-tags chip-row">${ch.tags.map((t) => `<span class="chip${/P0|高频|必读/.test(t) ? ' hot' : ''}">${esc(t)}</span>`).join('')}</div>`
-      : '';
-    const pageToc = headings.length
-      ? `<nav class="page-toc" aria-label="本页目录"><span class="page-toc-label">页内目录</span>${headings.map((h, i) => `<a href="#/chapter/${ch.id}" data-scroll="${h.id}" data-page-toc="${h.id}"${i === 0 ? ' class="active"' : ''}>${esc(h.text)}</a>`).join('')}</nav>`
-      : '';
     view.innerHTML = `<article class="paper chapter">
       <header class="chapter-head">
-        <nav class="chapter-crumbs" aria-label="面包屑">
-          <a href="#/home">课程复习</a><span class="sep">/</span>
-          <span>第 ${esc(ch.num)} 章</span><span class="sep">/</span>
-          ${firstHeading ? `<a href="#/chapter/${ch.id}" data-scroll="${firstHeading.id}">${esc(firstLabel)}</a>` : `<span>${esc(ch.title)}</span>`}
-        </nav>
+        <div class="chapter-part">${esc(ch.part)} · 第 ${esc(ch.num)} 章</div>
         <h1 class="chapter-title">${esc(ch.title)}</h1>
         <p class="chapter-sub">${esc(ch.subtitle || '')}</p>
         <div class="chapter-meta">
-          <span>${esc(ch.part)}</span><span class="dot"></span>
-          <span>${headings.length} 节</span><span class="dot"></span>
-          <span>约 ${ch.minutes || 8} 分钟</span>
+          <span>预计 ${ch.minutes || 8} 分钟</span><span class="dot"></span>
+          <span class="chip-row">${(ch.tags || []).map((t) => `<span class="chip${/P0|高频|必读/.test(t) ? ' hot' : ''}">${esc(t)}</span>`).join('')}</span>
         </div>
-        ${tagsHtml}
-        ${pageToc}
       </header>
       <div class="prose">${html}</div>
       ${renderQuizSection(ch)}
@@ -2428,7 +2342,6 @@
       writtenTimerId = null;
     }
     closeMobileSidebar();
-    closeTools();
     if (route.name === 'chapter') renderChapter(route.id);
     else if (route.name === 'written') renderWritten(route.setId);
     else if (route.name === 'machine') renderMachine(route.problemId);
@@ -2438,13 +2351,11 @@
     else renderHome();
     buildTOC();
     updateTOCActive(route);
-    updateTopNav(route);
     updateTopProgress();
     const pending = pendingSearchQuery;
     pendingSearchQuery = '';
     if (pending) applySearchHighlight(pending);
     else window.scrollTo(0, 0);
-    if (route.name === 'chapter') schedulePageToc();
   }
 
   /* ---------- global interactions ---------- */
@@ -2473,7 +2384,6 @@
     const scrollLink = t.closest('[data-scroll]');
     if (scrollLink) {
       e.preventDefault();
-      if (toolsDrawer && toolsDrawer.contains(scrollLink)) closeTools();
       const target = document.getElementById(scrollLink.dataset.scroll);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
@@ -2496,10 +2406,6 @@
     if (t.closest('#menuBtn')) { toggleMobileSidebar(); return; }
     if (t.closest('#mobileOverlay')) { closeMobileSidebar(); return; }
     if (t.closest('.toc-link')) { closeMobileSidebar(); return; }
-    if (t.closest('#toolsBtn')) { openTools(); return; }
-    if (t.closest('#toolsClose')) { closeTools(); return; }
-    if (t.closest('#toolsOverlay')) { closeTools(); return; }
-    if (t.closest('#rail a[href]')) { closeTools(); return; }
     if (t.closest('#themeBtn')) {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyTheme(); saveState(); return;
@@ -2768,7 +2674,6 @@
     }
     if (e.key === 'Escape') {
       if (!searchModal.hidden) closeSearch();
-      if (toolsDrawer && toolsDrawer.classList.contains('open')) closeTools();
       closeMobileSidebar();
       return;
     }
@@ -2794,8 +2699,6 @@
     const t = e.target;
     if (t && t.id === 'codeEditor') syncEditorScroll(t);
   }, true);
-  window.addEventListener('scroll', schedulePageToc, { passive: true });
-  window.addEventListener('resize', schedulePageToc);
 
   function init() {
     applyTheme();

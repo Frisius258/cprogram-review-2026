@@ -7,11 +7,11 @@
   <title>计算机程序设计 · 2026 Fall 学期总复习</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=3">
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=8">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <header class="topbar">
-    <button class="icon-btn only-mobile" id="menuBtn" type="button" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <button class="icon-btn only-mobile" id="menuBtn" aria-label="打开目录">☰</button>
     <a class="brand" href="#/home" aria-label="返回封面">
       <img class="brand-mark brand-logo" src="assets/logo.svg" alt="">
       <span class="brand-text">
@@ -20,26 +20,15 @@
       </span>
     </a>
 
-    <nav class="top-nav" aria-label="主导航">
-      <a href="#/home" data-topnav="review">课程复习</a>
-      <a href="#/written" data-topnav="written">笔试预测</a>
-      <a href="#/machine/m1" data-topnav="machine">机考预测</a>
-      <a href="#/cards" data-topnav="cards">闪卡</a>
-      <a href="#/wrong" data-topnav="wrong">错题本</a>
-    </nav>
-
     <div class="topbar-actions">
-      <button class="search-trigger" id="searchBtn" type="button" aria-label="搜索全书">
-        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+      <button class="search-trigger" id="searchBtn" aria-label="搜索全书">
+        <span class="search-icon">⌕</span>
         <span class="search-label">搜索知识点、题目…</span>
         <kbd>Ctrl K</kbd>
       </button>
-      <button class="icon-btn" id="fontMinus" type="button" title="减小字号" aria-label="减小字号">A−</button>
-      <button class="icon-btn" id="fontPlus" type="button" title="增大字号" aria-label="增大字号">A+</button>
-      <button class="icon-btn tools-btn" id="toolsBtn" type="button" title="学习工具" aria-label="打开学习工具" aria-controls="toolsDrawer" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M14 4v16"></path><path d="M17 8h1M17 12h1"></path></svg>
-      </button>
-      <button class="icon-btn" id="themeBtn" type="button" title="切换到夜间模式" aria-label="切换到夜间模式">夜间</button>
+      <button class="icon-btn" id="fontMinus" title="减小字号" aria-label="减小字号">A−</button>
+      <button class="icon-btn" id="fontPlus" title="增大字号" aria-label="增大字号">A+</button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">☾</button>
     </div>
   </header>
   <div class="progress-strip"><span id="topProgress"></span></div>
@@ -47,37 +36,30 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar" aria-label="全书目录">
       <div class="sidebar-scroll">
-        <div class="side-label">章节目录 / 11 章</div>
-        <nav id="toc" aria-label="章节目录"></nav>
+        <div class="side-label">全书目录</div>
+        <nav id="toc"></nav>
         <div class="sidebar-note">
-          <strong>复习方式：<b>查漏补缺</b></strong>
-          <p>从薄弱章节进入，按页内目录继续。</p>
+          <strong>提示</strong>
+          <p>Ctrl/⌘ + K 搜索；← → 切换章节。</p>
         </div>
       </div>
     </aside>
 
     <main id="view" class="view" tabindex="-1"></main>
+
+    <aside class="rail" id="rail" aria-label="学习工具"></aside>
   </div>
 
   <div class="mobile-overlay" id="mobileOverlay"></div>
-  <div class="tools-overlay" id="toolsOverlay"></div>
-  <aside class="tools-drawer" id="toolsDrawer" aria-label="学习工具" aria-hidden="true">
-    <div class="tools-drawer-head">
-      <span>学习工具</span>
-      <button class="icon-btn" id="toolsClose" type="button" aria-label="关闭学习工具">✕</button>
-    </div>
-    <div class="rail" id="rail"></div>
-  </aside>
-
   <div class="search-modal" id="searchModal" hidden>
     <div class="search-dialog" role="dialog" aria-modal="true" aria-label="全书搜索">
       <div class="search-head">
-        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+        <span class="search-icon">⌕</span>
         <input id="searchInput" type="search" placeholder="输入关键词，如：指针、链表、sizeof…" autocomplete="off" spellcheck="false">
-        <button class="icon-btn" id="searchClose" type="button" aria-label="关闭搜索">✕</button>
+        <button class="icon-btn" id="searchClose" aria-label="关闭搜索">✕</button>
       </div>
       <div class="search-results" id="searchResults"></div>
-      <div class="search-foot">在章节标题与正文中检索 · Ctrl/⌘ + K 打开 · Enter 打开第一条</div>
+      <div class="search-foot">在章节标题与正文中检索 · Enter 打开第一条</div>
     </div>
   </div>
 
@@ -101,6 +83,6 @@
 <script src="assets/resources.js"></script>
 <script src="assets/flowchart.js?v=4"></script>
 <script src="assets/katex/katex.min.js"></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 <script src="assets/touhou-float.js?v=2"></script>
 </html>
