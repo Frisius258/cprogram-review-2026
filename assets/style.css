@@ -611,6 +611,8 @@ kbd {
 .blank-item { display: flex; align-items: center; gap: 7px; }
 .blank-item label { font-family: var(--mono); font-size: .74rem; color: var(--muted); flex: 0 0 auto; }
 .blank-item input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper-2); font-family: var(--mono); font-size: .82rem; }
+.blank-item.ok input { border-color: var(--ok); background: var(--ok-soft); }
+.blank-item.bad input { border-color: var(--danger); background: var(--danger-soft); }
 .q-result { margin-top: 10px; border-radius: 10px; padding: 9px 12px; font-size: .82rem; display: none; }
 .q-result.show { display: block; }
 .q-result.ok { background: var(--ok-soft); color: var(--ok); }
@@ -799,6 +801,7 @@ kbd {
 .wrong-item .wi-meta { font-size: .7rem; color: var(--muted); margin-bottom: 3px; }
 .wrong-item .wi-q { color: var(--ink); font-size: .9rem; }
 .wrong-item .wi-a { margin-top: 6px; font-size: .82rem; color: var(--ink-soft); line-height: 1.65; }
+.wrong-item .wi-a code.wrong-answer { display: block; margin-top: 3px; white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: .8rem; }
 .wrong-item .wi-a strong { color: var(--ok); }
 .wrong-item .wi-a em { color: var(--danger); font-style: normal; }
 .print-btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }

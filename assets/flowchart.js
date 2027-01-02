@@ -11,6 +11,7 @@
   };
   const TYPE_ORDER = ['start', 'end', 'io', 'process', 'decision'];
   const CANVAS_HEIGHT = 560;
+  const GRID = 20;
   const states = new Map();
 
   function esc(value) {
@@ -21,6 +22,10 @@
 
   function validType(type) {
     return Object.prototype.hasOwnProperty.call(TYPES, type) ? type : 'process';
+  }
+
+  function snap(value) {
+    return Math.round(value / GRID) * GRID;
   }
 
   function defaultState() {
@@ -95,10 +100,10 @@
     const type = validType(n.type);
     const w = TYPES[type].w;
     const h = TYPES[type].h;
-    let title = '点击下方圆点开始连线，连线时点击画布空白处可添加拐点；点击文字编辑；按住拖动移动';
-    if (type === 'start') title = '点击下方圆点开始连线；点击文字编辑；按住拖动移动';
-    else if (type === 'end') title = '上方圆点为连线入口；点击文字编辑；按住拖动移动';
-    else if (type === 'decision') title = '点击左右圆点分别开始“是/否”分支连线；连线时点击画布空白处可添加拐点；点击文字编辑；按住拖动移动';
+    let title = '点击下方圆点开始连线，也可直接拖到目标节点；连线时点击画布空白处可添加拐点，右键取消；点击文字编辑；按住拖动移动（自动吸附网格）';
+    if (type === 'start') title = '点击下方圆点开始连线，也可直接拖到目标节点；点击文字编辑；按住拖动移动（自动吸附网格）';
+    else if (type === 'end') title = '上方圆点为连线入口；点击文字编辑；按住拖动移动（自动吸附网格）';
+    else if (type === 'decision') title = '点击左右圆点分别开始“是/否”分支连线，也可直接拖到目标节点；连线时点击画布空白处可添加拐点，右键取消；点击文字编辑；按住拖动移动（自动吸附网格）';
     const dots = [];
     if (!readOnly) {
       if (type !== 'start') dots.push('<span class="flow-connect in" data-flow-in="in" title="连线从这里进入"></span>');
@@ -137,7 +142,7 @@
         </svg>
         ${state.nodes.map((n) => nodeHtml(n, readOnly)).join('')}
       </div>
-      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点；点击节点文字编辑内容，按住节点拖动；点击节点下方的圆点开始连线，在画布空白处点击可添加拐点（可多次），最后点击变色的可进入节点完成连接（判断节点左右圆点分别为“是/否”分支）；有拐点的连线自动按直角走线；点击连线可删除。</div>'}`;
+      ${readOnly ? '' : '<div class="flow-hint">点击上方模块添加节点（自动吸附网格）；点击节点文字编辑内容，按住节点拖动；点击节点圆点开始连线，也可直接拖到目标节点；在画布空白处点击可添加拐点（可多次），连线未完成时右键取消；上下模块用直线连接时自动对齐，有拐点的连线自动按最近轴直角走线；点击连线可删除。</div>'}`;
   }
 
   function markerIdFor(qid) {
@@ -154,13 +159,10 @@
   }
 
   function edgePath(s, t) {
-    const dy = Math.max(28, Math.abs(t.y - s.y) * 0.45);
-    const c1y = s.y + (t.y >= s.y ? dy : -dy);
-    const c2y = t.y - (t.y >= s.y ? dy : -dy);
     return {
-      d: `M ${s.x} ${s.y} C ${s.x} ${c1y}, ${t.x} ${c2y}, ${t.x} ${t.y}`,
-      labelX: (s.x + 3 * s.x + 3 * t.x + t.x) / 8,
-      labelY: (s.y + 3 * c1y + 3 * c2y + t.y) / 8
+      d: `M ${s.x} ${s.y} L ${t.x} ${t.y}`,
+      labelX: (s.x + t.x) / 2,
+      labelY: (s.y + t.y) / 2
     };
   }
 
@@ -185,32 +187,49 @@
     return out;
   }
 
-  function orthoRoute(s, t, via, fromPort) {
+  function orthoRoute(s, t, via, fromPort, options) {
+    const finalVertical = !!(options && options.finalVertical);
     const raw = [];
     const push = (p) => {
       if (!raw.length || !samePoint(raw[raw.length - 1], p)) raw.push(p);
     };
     push(s);
     let cur = s;
-    via.forEach((w, i) => {
-      if (i === 0 && (fromPort === 'yes' || fromPort === 'no')) {
-        push({ x: w.x, y: cur.y });
-      } else {
-        push({ x: cur.x, y: w.y });
+    let lastAxis = (fromPort === 'yes' || fromPort === 'no') ? 'h' : 'v';
+    const anchors = via.concat([t]);
+    anchors.forEach((next, index) => {
+      const dx = next.x - cur.x;
+      const dy = next.y - cur.y;
+      const isFinalAnchor = index === anchors.length - 1;
+      if (finalVertical && isFinalAnchor) {
+        if (Math.abs(dx) >= 0.5) push({ x: next.x, y: cur.y });
+        push(next);
+        cur = next;
+        return;
       }
-      push(w);
-      cur = w;
+      if (Math.abs(dx) < 0.5) {
+        push({ x: cur.x, y: next.y });
+        lastAxis = 'v';
+      } else if (Math.abs(dy) < 0.5) {
+        push({ x: next.x, y: cur.y });
+        lastAxis = 'h';
+      } else {
+        const adx = Math.abs(dx), ady = Math.abs(dy);
+        let lead;
+        if (adx > ady) lead = 'h';
+        else if (ady > adx) lead = 'v';
+        else lead = lastAxis === 'h' ? 'v' : 'h';
+        if (lead === 'h') {
+          push({ x: next.x, y: cur.y });
+          lastAxis = 'v';
+        } else {
+          push({ x: cur.x, y: next.y });
+          lastAxis = 'h';
+        }
+      }
+      push(next);
+      cur = next;
     });
-    if (Math.abs(cur.x - t.x) < 0.5) {
-      push(t);
-    } else {
-      let midY = (cur.y + t.y) / 2;
-      if (Math.abs(cur.y - t.y) < 0.5) midY = t.y - 24;
-      if (midY < 0) midY = t.y + 24;
-      push({ x: cur.x, y: midY });
-      push({ x: t.x, y: midY });
-      push(t);
-    }
     const points = simplifyOrtho(raw);
     const first = points.length > 1 ? points[1] : s;
     const dx = first.x - s.x, dy = first.y - s.y;
@@ -237,7 +256,7 @@
       const s = portPoint(from, e.fromPort, 'out');
       const t = portPoint(to, 'in', 'in');
       const via = Array.isArray(e.via) ? e.via : [];
-      const geo = via.length ? orthoRoute(s, t, via, e.fromPort) : edgePath(s, t);
+      const geo = via.length ? orthoRoute(s, t, via, e.fromPort, { finalVertical: true }) : edgePath(s, t);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'flow-edge');
       path.setAttribute('data-flow-edge', e.id);
@@ -296,6 +315,9 @@
       if (!pending) return;
       window.removeEventListener('pointermove', pending.onMove);
       window.removeEventListener('pointerdown', pending.onDown, true);
+      window.removeEventListener('pointerup', pending.onUp);
+      window.removeEventListener('pointercancel', pending.onCancel);
+      window.removeEventListener('contextmenu', pending.onContext, true);
       window.removeEventListener('keydown', pending.onKey);
       if (pending.temp && pending.temp.parentNode) pending.temp.remove();
       editor.querySelectorAll('.flow-temp-via').forEach((el) => el.remove());
@@ -328,6 +350,28 @@
       if (sel) { sel.removeAllRanges(); sel.addRange(range); }
     }
 
+    function alignDirectTarget(source, target, fromPort) {
+      if (fromPort !== 'out') return;
+      const sourceWidth = TYPES[validType(source.type)].w;
+      const sourceHeight = TYPES[validType(source.type)].h;
+      const targetWidth = TYPES[validType(target.type)].w;
+      const sourceCenterX = source.x + sourceWidth / 2;
+      const dx = target.x + targetWidth / 2 - sourceCenterX;
+      const dy = target.y - (source.y + sourceHeight);
+      if (dy <= 0 || Math.abs(dx) >= dy) return;
+      const canvas = editor.querySelector('.flow-canvas');
+      const maxX = Math.max(0, canvas.clientWidth - targetWidth);
+      const alignedX = sourceCenterX - targetWidth / 2;
+      if (alignedX < 0 || alignedX > maxX) return;
+      if (Math.abs(target.x - alignedX) < 0.01) return;
+      target.x = alignedX;
+      const targetEl = editor.querySelector('.flow-node[data-flow-node="' + target.id + '"]');
+      if (targetEl) {
+        targetEl.style.left = target.x + 'px';
+        targetEl.style.top = target.y + 'px';
+      }
+    }
+
     function finishConnection(targetId) {
       if (!pending) return;
       const source = state.nodes.find((n) => n.id === pending.sourceId);
@@ -346,6 +390,7 @@
           }));
         }
         state.edges.push(edge);
+        if (!edge.via) alignDirectTarget(source, target, fromPort);
         commit();
       }
       cancelPending();
@@ -371,9 +416,29 @@
       };
       const onMove = (ev) => update(ev);
       const onDown = (ev) => { if (!editor.contains(ev.target)) cancelPending(); };
+      const onUp = (ev) => {
+        if (!pending) return;
+        if (ev.button !== undefined && ev.button !== 0) return;
+        const el = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (!el || !editor.contains(el)) return;
+        const targetEl = el.closest('.flow-node');
+        if (!targetEl) return;
+        const targetId = targetEl.getAttribute('data-flow-node');
+        if (!targetId || targetId === pending.sourceId) return;
+        finishConnection(targetId);
+      };
+      const onCancel = () => cancelPending();
+      const onContext = (ev) => {
+        if (!pending) return;
+        ev.preventDefault();
+        cancelPending();
+      };
       const onKey = (ev) => { if (ev.key === 'Escape') cancelPending(); };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerdown', onDown, true);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+      window.addEventListener('contextmenu', onContext, true);
       window.addEventListener('keydown', onKey);
       pending = {
         sourceId: node.id,
@@ -382,6 +447,9 @@
         via: [],
         onMove,
         onDown,
+        onUp,
+        onCancel,
+        onContext,
         onKey,
         sourceEl: editor.querySelector(`.flow-node[data-flow-node="${node.id}"]`)
       };
@@ -544,8 +612,8 @@
           moved = true;
           editor.classList.add('flow-dragging');
         }
-        node.x = clamp(nodeX + ev.clientX - startX, 0, maxX);
-        node.y = clamp(nodeY + ev.clientY - startY, 0, maxY);
+        node.x = clamp(snap(nodeX + ev.clientX - startX), 0, maxX);
+        node.y = clamp(snap(nodeY + ev.clientY - startY), 0, maxY);
         const el = editor.querySelector('.flow-node[data-flow-node="' + id + '"]');
         if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
         layout(editor, qid, state, readOnly);
@@ -586,19 +654,17 @@
       x: pos ? pos.x : 34 + (count % 3) * 186,
       y: pos ? pos.y : 34 + Math.floor(count / 3) * 112
     };
-    const node = {
-      id: 'n' + state.nextId++,
-      type,
-      x: Math.max(0, Math.round(base.x)),
-      y: Math.max(0, Math.round(base.y)),
-      text: TYPES[type].label
-    };
-    state.nodes.push(node);
     const canvas = editor.querySelector('.flow-canvas');
     const maxX = Math.max(0, canvas.clientWidth - TYPES[type].w);
     const maxY = Math.max(0, canvas.clientHeight - TYPES[type].h);
-    node.x = clamp(node.x, 0, maxX);
-    node.y = clamp(node.y, 0, maxY);
+    const node = {
+      id: 'n' + state.nextId++,
+      type,
+      x: clamp(snap(base.x), 0, maxX),
+      y: clamp(snap(base.y), 0, maxY),
+      text: TYPES[type].label
+    };
+    state.nodes.push(node);
     const readOnly = editor.dataset.flowReadonly === '1';
     editor.innerHTML = editorBody(editor.dataset.flowQid, state, readOnly);
     layout(editor, editor.dataset.flowQid, state, readOnly);

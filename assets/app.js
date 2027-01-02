@@ -973,6 +973,12 @@
     return '见参考答案（主观题）';
   }
 
+  function writtenAnswerHtml(q) {
+    const text = writtenAnswerText(q);
+    if (q.type === 'read' || q.type === 'fill') return `<code class="wrong-answer">${esc(text)}</code>`;
+    return esc(text);
+  }
+
   function renderRailWrong() {
     rail.innerHTML = `
       <div class="rail-card"><h3>错题本</h3><p class="rail-quote">共 ${state.wrong.length} 条记录。</p></div>
@@ -988,7 +994,7 @@
       }
       if (w.kind === 'written') {
         const found = findWrittenQuestion(w.qid);
-        return !!(found && ['single', 'multi'].includes(found.q.type));
+        return !!(found && writtenIsAuto(found.q));
       }
       return true;
     });
@@ -1008,7 +1014,7 @@
         const found = findWrittenQuestion(w.qid);
         if (!found) return;
         const q = found.q;
-        items.push(`<div class="wrong-item"><div class="wi-meta">${esc(found.set.title || '笔试预测卷')} · ${esc(found.section.title)}</div><div class="wi-q">${q.stem ? inline(fillStem(q, q.stem)) : ''}${q.code ? codeBlock('题目代码', q.code) : ''}${q.stemAfter ? `<p class="q-stem">${inline(fillStem(q, q.stemAfter))}</p>` : ''}</div><div class="wi-a"><strong>正确答案 / 参考：</strong>${writtenAnswerText(q)}<br><span>${inline(q.explain || '')}</span></div><div class="quiz-actions"><button class="btn small ghost" type="button" data-remove-wrong="${esc(w.key)}">移出错题本</button><a class="btn small soft" href="${writtenRouteFor(found.set.id)}">回到预测卷</a></div></div>`);
+        items.push(`<div class="wrong-item"><div class="wi-meta">${esc(found.set.title || '笔试预测卷')} · ${esc(found.section.title)}</div><div class="wi-q">${q.stem ? inline(fillStem(q, q.stem)) : ''}${q.code ? codeBlock('题目代码', q.code) : ''}${q.stemAfter ? `<p class="q-stem">${inline(fillStem(q, q.stemAfter))}</p>` : ''}</div><div class="wi-a"><strong>正确答案 / 参考：</strong>${writtenAnswerHtml(q)}<br><span>${inline(q.explain || '')}</span></div><div class="quiz-actions"><button class="btn small ghost" type="button" data-remove-wrong="${esc(w.key)}">移出错题本</button><a class="btn small soft" href="${writtenRouteFor(found.set.id)}">回到预测卷</a></div></div>`);
       }
     });
     document.title = '错题本 · 计算机程序设计复习';
@@ -1199,6 +1205,105 @@
     return q.type === 'multi' ? [] : '';
   }
 
+  const WRITTEN_AUTO_TYPES = ['single', 'multi', 'fill', 'read'];
+
+  function writtenIsAuto(q) {
+    return !!q && WRITTEN_AUTO_TYPES.includes(q.type);
+  }
+
+  // 判题先做“排版归一”：全角/半角、常见数学符号、智能引号只影响写法，不改变答案。
+  function normalizeWrittenTypography(value) {
+    let s = String(value == null ? '' : value);
+    try { s = s.normalize('NFKC'); } catch (err) { /* 老浏览器没有 normalize 时退回原文 */ }
+    return s
+      .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/[\u2013\u2014\u2212]/g, '-')
+      .replace(/\u00D7/g, '*')
+      .replace(/\u00F7/g, '/')
+      .replace(/\u2264/g, '<=')
+      .replace(/\u2265/g, '>=')
+      .replace(/\u2260/g, '!=')
+      .replace(/\u3002/g, '.')
+      .replace(/\u3001/g, ',');
+  }
+
+  // 填空代码里引号内的空格可能有意义（例如 ' '），只去掉引号外的空白。
+  function stripWhitespaceOutsideQuotes(text) {
+    let out = '';
+    let quote = '';
+    let escaped = false;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (quote) {
+        out += ch;
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === quote) quote = '';
+      } else if (/\s/.test(ch)) {
+        continue;
+      } else {
+        out += ch;
+        if (ch === '"' || ch === "'") quote = ch;
+      }
+    }
+    return out;
+  }
+
+  function normalizeFillText(value) {
+    return stripWhitespaceOutsideQuotes(normalizeWrittenTypography(value)).replace(/;+$/g, '');
+  }
+
+  // 读程序题允许把换行写成空格、把 \n 写成字面量，保留词与词之间的分隔。
+  function normalizeReadText(value) {
+    let s = normalizeWrittenTypography(value);
+    s = s.replace(/\\[nrt]/g, ' ');
+    s = s.replace(/\s+/g, ' ');
+    s = s.replace(/\s*([=,;:()\[\]{}<>+\-*/%&|!?^~])\s*/g, '$1');
+    return s.trim();
+  }
+
+  function fillBlankAccepted(blank, value) {
+    const key = normalizeFillText(value);
+    if (!key) return false;
+    const accepted = blank && blank.accept && blank.accept.length ? blank.accept : [blank && blank.answer];
+    return accepted.some((item) => normalizeFillText(item) === key);
+  }
+
+  function evaluateWrittenFill(q) {
+    const a = W().answers[q.id];
+    const obj = (a && typeof a === 'object') ? a : {};
+    const blanks = Array.isArray(q.blanks) ? q.blanks : [];
+    if (!blanks.length) return { blanks, checks: [], okCount: 0, ok: false, anyOrder: false };
+    if (q.anyOrder && blanks.length > 1) {
+      // 题目声明空位可互换时，用二分图最大匹配判断；每空分别按其 accept 集合验收。
+      const values = blanks.map((b) => obj[b.id]);
+      const matchBlank = new Array(blanks.length).fill(-1);
+      const tryMatch = (valueIndex, seen) => {
+        for (let j = 0; j < blanks.length; j += 1) {
+          if (seen[j] || !fillBlankAccepted(blanks[j], values[valueIndex])) continue;
+          seen[j] = true;
+          if (matchBlank[j] === -1 || tryMatch(matchBlank[j], seen)) {
+            matchBlank[j] = valueIndex;
+            return true;
+          }
+        }
+        return false;
+      };
+      for (let i = 0; i < values.length; i += 1) {
+        tryMatch(i, new Array(blanks.length).fill(false));
+      }
+      const matchedInputs = new Set(matchBlank.filter((v) => v >= 0));
+      const checks = blanks.map((b, i) => matchedInputs.has(i));
+      const okCount = matchedInputs.size;
+      return { blanks, checks, okCount, ok: okCount === blanks.length, anyOrder: true };
+    }
+    const checks = blanks.map((b) => fillBlankAccepted(b, obj[b.id]));
+    const okCount = checks.filter(Boolean).length;
+    return { blanks, checks, okCount, ok: okCount === blanks.length, anyOrder: false };
+  }
+
   function writtenIsCorrect(q) {
     const a = writtenAnswer(q);
     if (q.type === 'single') return a === q.answer;
@@ -1208,36 +1313,28 @@
       return x.length === y.length && x.every((v, i) => v === y[i]);
     }
     if (q.type === 'read') {
+      const key = normalizeReadText(a);
+      if (!key) return false;
       const accepted = q.accept && q.accept.length ? q.accept : [q.answer];
-      return accepted.some((v) => normText(v) === normText(a));
+      return accepted.some((v) => normalizeReadText(v) === key);
     }
-    if (q.type === 'fill') {
-      const obj = (a && typeof a === 'object') ? a : {};
-      return q.blanks.every((b) => {
-        const accepted = b.accept && b.accept.length ? b.accept : [b.answer];
-        return accepted.some((v) => normText(v) === normText(obj[b.id]));
-      });
-    }
+    if (q.type === 'fill') return evaluateWrittenFill(q).ok;
     return false;
   }
 
   function writtenFillScore(q) {
-    const a = W().answers[q.id];
-    const obj = (a && typeof a === 'object') ? a : {};
-    const ok = q.blanks.filter((b) => {
-      const accepted = b.accept && b.accept.length ? b.accept : [b.answer];
-      return accepted.some((v) => normText(v) === normText(obj[b.id]));
-    }).length;
-    return q.marks * ok / q.blanks.length;
+    const ev = evaluateWrittenFill(q);
+    return ev.blanks.length ? q.marks * ev.okCount / ev.blanks.length : 0;
   }
 
   function writtenScoreInfo() {
     let auto = 0, self = 0, autoMax = 0, selfMax = 0;
     ((currentWrittenSet() || {}).sections || []).forEach((sec) => {
       (sec.questions || []).forEach((q) => {
-        if (['single', 'multi'].includes(q.type)) {
+        if (writtenIsAuto(q)) {
           autoMax += q.marks;
-          if (writtenIsCorrect(q)) auto += q.marks;
+          if (q.type === 'fill') auto += writtenFillScore(q);
+          else if (writtenIsCorrect(q)) auto += q.marks;
         } else {
           selfMax += q.marks;
           const v = Number(W().self[q.id] || 0);
@@ -1252,7 +1349,7 @@
     ((currentWrittenSet() || {}).sections || []).forEach((sec) => {
       (sec.questions || []).forEach((q) => {
         const key = `written::${q.id}`;
-        if (['single', 'multi'].includes(q.type)) {
+        if (writtenIsAuto(q)) {
           if (writtenIsCorrect(q)) removeWrong(key);
           else recordWrong('written', '', q.id);
         } else {
@@ -1313,12 +1410,27 @@
 
   function writtenResultBox(q) {
     if (!W().submitted) return '';
-    if (!['single', 'multi'].includes(q.type)) return '';
-    const ok = writtenIsCorrect(q);
-    let correctText = '';
-    if (q.type === 'single') correctText = `正确答案：${LETTERS[q.answer]}`;
-    else if (q.type === 'multi') correctText = `正确答案：${q.answer.map((i) => LETTERS[i]).join('、')}`;
-    return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
+    if (q.type === 'single' || q.type === 'multi') {
+      const ok = writtenIsCorrect(q);
+      let correctText = '';
+      if (q.type === 'single') correctText = `正确答案：${LETTERS[q.answer]}`;
+      else if (q.type === 'multi') correctText = `正确答案：${q.answer.map((i) => LETTERS[i]).join('、')}`;
+      return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}。${correctText}<span class="explain">${inline(q.explain || '')}</span></div>`;
+    }
+    if (q.type === 'read') {
+      const ok = writtenIsCorrect(q);
+      return `<div class="q-result show ${ok ? 'ok' : 'bad'}">${ok ? '回答正确' : '回答错误'}。${writtenReferenceAnswer(q)}</div>`;
+    }
+    if (q.type === 'fill') {
+      const ev = evaluateWrittenFill(q);
+      const multi = ev.blanks.length > 1;
+      let detail = '';
+      if (ev.ok) detail = multi ? `（${ev.okCount} / ${ev.blanks.length} 空）` : '';
+      else detail = multi ? `（答对 ${ev.okCount} / ${ev.blanks.length} 空，得 ${writtenFillScore(q).toFixed(1)} / ${q.marks} 分）` : '';
+      const orderNote = q.anyOrder ? '<span class="explain">各空答案顺序可互换，已按答案集合匹配。</span>' : '';
+      return `<div class="q-result show ${ev.ok ? 'ok' : 'bad'}">${ev.ok ? '回答正确' : '回答错误'}${detail}。${writtenReferenceAnswer(q)}${orderNote}</div>`;
+    }
+    return '';
   }
 
   function sampleBlockHtml(label, content, extraClass = '') {
@@ -1352,25 +1464,24 @@
 
   function writtenSubjectiveBox(q) {
     if (!W().submitted) return '';
+    const auto = writtenIsAuto(q);
     const refImages = q.referenceImages || (q.referenceImage ? [q.referenceImage] : []);
-    let html = `<div class="reference show"><h4>参考答案与评分要点</h4>`;
-    if (q.type === 'read' || q.type === 'fill') html += `<p>本题不自动判分，请对照参考答案自评。</p>`;
-    if (q.type === 'read' || q.type === 'fill') html += `<p>${writtenReferenceAnswer(q)}</p>`;
+    let html = '';
     if (q.explain) html += `<p>${inline(q.explain)}</p>`;
     if (q.reference) html += `<p>${inline(q.reference)}</p>`;
     if (q.referenceCode) html += codeBlock('参考代码', q.referenceCode);
     html += writtenSamplesHtml(q);
     if (refImages.length) html += refImages.map((src) => `<div class="flow-ref-image"><img src="${esc(src)}" alt="参考流程图" loading="lazy"></div>`).join('');
     if (q.rubric && q.rubric.length) html += `<ul class="rubric">${q.rubric.map((r) => `<li>${inline(r)}</li>`).join('')}</ul>`;
-    html += `<div class="self-grade"><label for="self-${esc(q.id)}">自评得分（0–${q.marks}）</label><input type="number" id="self-${esc(q.id)}" data-self-qid="${esc(q.id)}" min="0" max="${q.marks}" step="0.5" value="${W().self[q.id] ?? ''}"></div>`;
-    html += '</div>';
-    return html;
+    if (!auto) html += `<div class="self-grade"><label for="self-${esc(q.id)}">自评得分（0–${q.marks}）</label><input type="number" id="self-${esc(q.id)}" data-self-qid="${esc(q.id)}" min="0" max="${q.marks}" step="0.5" value="${W().self[q.id] ?? ''}"></div>`;
+    if (!html) return '';
+    return `<div class="reference show"><h4>${auto ? '解析与参考' : '参考答案与评分要点'}</h4>${html}</div>`;
   }
 
   function writtenScorePanel() {
     if (!W().submitted) return '';
     const s = writtenScoreInfo();
-    return `<div class="score-panel show" id="writtenScorePanel"><strong>${s.total.toFixed(1)} / 100</strong><p>选择题自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目对照参考答案自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p></div>`;
+    return `<div class="score-panel show" id="writtenScorePanel"><strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p></div>`;
   }
 
   function renderWrittenQuestion(sec, q, idx) {
@@ -1394,14 +1505,23 @@
       body = `<textarea class="q-input text read-input" rows="5" data-winput="${esc(q.id)}" placeholder="输入运行结果，每行对应一行输出，可直接按回车换行" spellcheck="false" ${submitted ? 'disabled' : ''}>${esc(a || '')}</textarea>`;
     } else if (q.type === 'fill') {
       const obj = (a && typeof a === 'object') ? a : {};
-      body = `<div class="blank-grid">` + q.blanks.map((b) => `<div class="blank-item"><label>${esc(b.label)}</label><input data-wblank="${esc(b.id)}" data-wqid="${esc(q.id)}" value="${esc(obj[b.id] || '')}" ${submitted ? 'disabled' : ''}></div>`).join('') + '</div>';
+      const fillEval = submitted ? evaluateWrittenFill(q) : null;
+      body = `<div class="blank-grid">` + q.blanks.map((b, i) => {
+        let cls = 'blank-item';
+        if (fillEval) {
+          if (fillEval.anyOrder) cls += fillEval.ok ? ' ok' : '';
+          else cls += fillEval.checks[i] ? ' ok' : ' bad';
+        }
+        return `<div class="${cls}"><label>${esc(b.label)}</label><input data-wblank="${esc(b.id)}" data-wqid="${esc(q.id)}" value="${esc(obj[b.id] || '')}" ${submitted ? 'disabled' : ''}></div>`;
+      }).join('') + '</div>';
     } else if (q.type === 'flowchart') {
       body = window.FlowChartEditor ? window.FlowChartEditor.render(q, a, submitted) : '';
     } else {
       body = `<textarea class="q-input text" data-wessay="${esc(q.id)}" placeholder="在此填写思路或代码（可选；提交后对照参考答案自评）" ${submitted ? 'disabled' : ''}>${esc(typeof a === 'string' ? a : '')}</textarea>`;
     }
     const isChoice = q.type === 'single' || q.type === 'multi';
-    const feedback = submitted && isChoice ? writtenResultBox(q) : '';
+    const isAuto = writtenIsAuto(q);
+    const feedback = submitted && isAuto ? writtenResultBox(q) : '';
     const reference = submitted && !isChoice ? writtenSubjectiveBox(q) : '';
     return `<div class="q-card" data-written-q="${esc(q.id)}">
       <div class="q-head"><span class="q-num">${idx + 1}.</span><span class="q-marks">${q.marks} 分</span></div>
@@ -1422,7 +1542,7 @@
     const structure = sections.map((sec) => `<li><button type="button" class="rail-jump" data-scroll="${esc(sec.id)}">${esc(sec.title)} · ${sec.marks} 分</button></li>`).join('');
     rail.innerHTML = `
       <div class="rail-card"><h3>本卷结构</h3><ul class="rail-list">${structure}</ul></div>
-      ${s ? `<div class="rail-card"><h3>当前得分</h3><div class="rail-quote"><strong style="font-size:1.6rem;color:var(--ink)">${s.total.toFixed(1)}</strong> / ${set ? set.total : 100}<br><span style="font-size:.72rem">选择 ${s.auto.toFixed(1)} + 自评 ${s.self.toFixed(1)}</span></div></div>` : ''}
+      ${s ? `<div class="rail-card"><h3>当前得分</h3><div class="rail-quote"><strong style="font-size:1.6rem;color:var(--ink)">${s.total.toFixed(1)}</strong> / ${set ? set.total : 100}<br><span style="font-size:.72rem">自动 ${s.auto.toFixed(1)} + 自评 ${s.self.toFixed(1)}</span></div></div>` : ''}
       <div class="rail-card"><h3>操作</h3><div class="rail-actions"><a class="rail-btn" href="#/machine/m1">机考预测</a><a class="rail-btn" href="#/wrong">错题本</a><a class="rail-btn" href="#/cards">复习闪卡</a><button class="rail-btn" type="button" onclick="window.print()">打印本卷</button></div></div>`;
   }
 
@@ -1467,12 +1587,12 @@
         </div>
         ${sectionsHtml}
         <div class="exam-actions">
-          ${submitted ? `<button class="btn small ghost" type="button" data-written-reset-answers>重新作答</button>` : `<button class="btn primary" type="button" data-written-submit>交卷（选择题判分）</button>`}
+          ${submitted ? `<button class="btn small ghost" type="button" data-written-reset-answers>重新作答</button>` : `<button class="btn primary" type="button" data-written-submit>交卷（自动判分）</button>`}
           <button class="btn small ghost" type="button" onclick="window.print()">打印本卷</button>
-          <span style="color:var(--muted);font-size:.74rem">交卷后选择题自动判分，其余题目对照参考答案自评。</span>
+          <span style="color:var(--muted);font-size:.74rem">交卷后选择题、填空题和读程序题自动判分，画流程图题对照参考答案自评。</span>
         </div>
         ${writtenScorePanel()}
-        <p class="exam-footnote">自动判分仅适用于单选题和多选题；填空题、读程序题、程序填空题与画流程图题交卷后显示参考答案，供对照自评。建议先独立完成，再核对答案。</p>
+        <p class="exam-footnote">自动判分适用于单选题、多选题、填空题（含程序填空）和读程序题；画流程图题交卷后对照参考流程自评。建议先独立完成，再核对答案。</p>
       </div>
     </div>`;
     renderRailWritten();
@@ -2190,7 +2310,7 @@
     const panel = document.getElementById('writtenScorePanel');
     if (panel) {
       const s = writtenScoreInfo();
-      panel.innerHTML = `<strong>${s.total.toFixed(1)} / 100</strong><p>选择题自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目对照参考答案自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p>`;
+      panel.innerHTML = `<strong>${s.total.toFixed(1)} / 100</strong><p>自动判分 ${s.auto.toFixed(1)} / ${s.autoMax} · 其余题目自评 ${s.self.toFixed(1)} / ${s.selfMax}。修改自评分数后，总分自动更新。</p>`;
     }
     if (routeState().name === 'written') renderRailWritten();
   }
@@ -2455,7 +2575,7 @@
     if (t.closest('[data-written-pause]')) { pauseWrittenTimer(); return; }
     if (t.closest('[data-written-reset-timer]')) { resetWrittenTimer(); return; }
     if (t.closest('[data-written-submit]')) {
-      if (window.confirm('交卷后将显示参考答案；仅单选题和多选题自动判分。确认交卷？')) submitWritten();
+      if (window.confirm('交卷后将显示参考答案；选择题、填空题（含程序填空）和读程序题自动判分，画流程图题需自评。确认交卷？')) submitWritten();
       return;
     }
     if (t.closest('[data-written-reset-answers]')) {
